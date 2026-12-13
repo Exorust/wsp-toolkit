@@ -1,0 +1,41 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+
+# Node / archived web frontend
+node_modules/
+.vite/
+archive/legacy_web_app/web/dist/
+
+# LaTeX build intermediates
+*.aux
+*.out
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS & local artifacts
+.DS_Store
+.env
+.env.*
+.wsp_data/
+*.db
+*.sqlite3
+logs/
+LEDGER.jsonl
+
+# Model weights & arrays
+*.pt
+*.pth
+*.npz
+*.npy
+*.safetensors

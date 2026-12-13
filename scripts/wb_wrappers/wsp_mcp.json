@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "wsp": {
+      "command": "/opt/wb-agent-venv-stdlib/bin/python",
+      "args": ["-m", "wsp_toolkit.mcp_server"]
+    }
+  }
+}

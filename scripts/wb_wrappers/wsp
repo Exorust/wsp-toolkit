@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /opt/wb-agent-venv-stdlib/bin/python -m wsp_toolkit.cli "$@"

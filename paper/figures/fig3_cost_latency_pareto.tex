@@ -1,0 +1,100 @@
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={
+        group size=2 by 1,
+        horizontal sep=1.95cm,
+    },
+    height=5.2cm,
+    width=7.8cm,
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    title style={font=\footnotesize\bfseries, yshift=1pt},
+]
+
+% ==================== PANEL (a): Dead-Neuron Pruning (n=3) Efficiency ====================
+\nextgroupplot[
+    title={(a) Dead-Neuron Pruning (Completed-Run Means)},
+    ybar,
+    bar width=10pt,
+    ymin=0, ymax=395,
+    ylabel={Mean Wall-Clock Time (s)},
+    ymajorgrids=true,
+    grid style={dashed, gray!30},
+    symbolic x coords={raw, hints, sdk, cli, mcp},
+    xtick=data,
+    xticklabels={\shortstack{\texttt{raw}\\(0/3)}, \shortstack{\texttt{hints}\\(1/3)}, \shortstack{\texttt{sdk}\\(3/3)}, \shortstack{\texttt{cli}\\(3/3)}, \shortstack{\texttt{mcp}\\(3/3)}},
+    enlarge x limits=0.16,
+    nodes near coords style={font=\tiny, anchor=south},
+]
+\addplot[fill=teal!60, draw=teal!80!black, nodes near coords, point meta=explicit symbolic] coordinates {
+    (raw, 0) [TO]
+    (hints, 337.2) [337s]
+    (sdk, 82.2) [82s]
+    (cli, 21.8) [21.8s]
+    (mcp, 21.4) [21.4s]
+};
+\node[font=\tiny, red!75!black, align=center] at (axis cs:raw, 95) {3/3 timed\\out (420s)};
+\node[font=\tiny, orange!80!black, align=center, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt] at (axis cs:hints, 235) {$n{=}1$ done\\\$0.0169\\16.2k out};
+\node[font=\tiny, blue!75!black, align=center] at (axis cs:sdk, 188) {\$0.0106\\7.4k out};
+\node[font=\tiny\bfseries, teal!75!black, align=center] at (axis cs:cli, 95) {\$0.0048\\1.7k out};
+\node[font=\tiny\bfseries, violet!75!black, align=center] at (axis cs:mcp, 95) {\$0.0053\\1.9k out};
+\draw[teal!70!black, line width=0.6pt] ([xshift=-0.22cm]axis cs:cli, 146) -- ([xshift=0.22cm]axis cs:mcp, 146);
+\node[font=\tiny\bfseries, teal!75!black, align=center, anchor=south] at ($(axis cs:cli,149)!0.5!(axis cs:mcp,149)$) {3.8$\times$ faster\\2.0--2.2$\times$ cheaper};
+
+% ==================== PANEL (b): Cost-Score Frontier (6-bit & 8-bit Outlier Migration) ====================
+\nextgroupplot[
+    title={(b) Outlier Migration Cost-Score Frontier ($n{=}3$)},
+    xmode=log,
+    xmin=0.004, xmax=0.22,
+    ymin=-0.012, ymax=0.245,
+    xlabel={Mean API Cost per Run (USD, log scale)},
+    ylabel={Mean Effective $S_{\text{WB}}$},
+    scaled y ticks=false,
+    y tick label style={/pgf/number format/fixed, /pgf/number format/precision=2},
+    grid=major,
+    grid style={dashed, gray!30},
+    xtick={0.005, 0.01, 0.05, 0.1, 0.2},
+    xticklabels={\$0.005, \$0.01, \$0.05, \$0.10, \$0.20},
+    legend style={
+        at={(0.98,0.03)},
+        anchor=south east,
+        font=\tiny,
+        draw=gray!50,
+        fill=white,
+        fill opacity=0.92,
+    },
+]
+% 6-bit Outlier Migration Haiku (n=3 means: cli r1-r3, mcp r1-r3, sdk/hints/raw n=3)
+\addplot[only marks, mark=*, mark size=2.6pt, teal!75!black] coordinates {
+    (0.0061, 0.1969) (0.0070, 0.1717) (0.0133, 0.1328) (0.0151, 0.1593) (0.0092, 0.0000)
+};
+\addlegendentry{6-bit Haiku 5.5}
+
+% 6-bit Outlier Migration Sonnet (n=3 means: cli r1-r3, mcp r1-r3, sdk/hints/raw n=3)
+\addplot[only marks, mark=square*, mark size=2.4pt, blue!75!black] coordinates {
+    (0.0628, 0.1711) (0.0668, 0.1969) (0.1209, 0.1736) (0.1335, 0.1671) (0.0926, 0.1291)
+};
+\addlegendentry{6-bit Sonnet 5.5}
+
+% 8-bit Outlier Migration Haiku (n=3 means)
+\addplot[only marks, mark=triangle*, mark size=3.0pt, violet!75!black] coordinates {
+    (0.0064, 0.0827) (0.0067, 0.0644) (0.0113, 0.0564) (0.0101, 0.0415) (0.0094, 0.0000)
+};
+\addlegendentry{8-bit Haiku 5.5}
+
+% 8-bit Outlier Migration Sonnet (n=3 means)
+\addplot[only marks, mark=diamond*, mark size=2.8pt, orange!80!black] coordinates {
+    (0.0683, 0.0824) (0.0628, 0.0620) (0.0931, 0.0608) (0.0854, 0.0747) (0.0859, 0.0161)
+};
+\addlegendentry{8-bit Sonnet 5.5}
+
+\node[font=\tiny\bfseries, teal!75!black, anchor=south west] at (axis cs:0.0043, 0.214) {Haiku \texttt{cli} (\$0.0061)};
+\draw[->, thin, teal!75!black] (axis cs:0.0061, 0.214) -- (axis cs:0.0061, 0.201);
+\node[font=\tiny\bfseries, violet!75!black, anchor=west] at (axis cs:0.0085, 0.094) {Haiku \texttt{cli} (\$0.0064)};
+\node[font=\tiny, blue!75!black, anchor=south east] at (axis cs:0.205, 0.214) {Sonnet \texttt{mcp} \$0.0668};
+\draw[->, thin, blue!75!black] (axis cs:0.075, 0.214) -- (axis cs:0.0668, 0.201);
+\draw[red!70!black, dashed, line width=0.7pt] (axis cs:0.004, 0.1621) -- (axis cs:0.22, 0.1621);
+\node[font=\tiny, red!70!black, anchor=north east] at (axis cs:0.21, 0.159) {Opus 6-bit (0.162)};
+
+\end{groupplot}
+\end{tikzpicture}
