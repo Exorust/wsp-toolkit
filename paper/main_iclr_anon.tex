@@ -154,7 +154,7 @@ Figure~\ref{fig:regimes} compares raw, knowledge, and execution scores for every
 \begin{figure}[!b]
     \centering
     \input{figures/fig_regimes_main.tex}
-    \caption{Raw (gray circle), knowledge (blue square), and execution (orange diamond) scores for the 14 task--model pairs where knowledge or execution improves on raw agents. Knowledge is the \texttt{hints} arm; execution averages the \texttt{sdk}, \texttt{cli}, and \texttt{mcp} runs that called the primitives, excluding runs made before the ergonomic fixes of Section~\ref{sec:design}, as in Table~\ref{tab:main_scoreboard}. Rows are grouped by regime, top to bottom: execution needed (4 pairs) and knowledge enough (10). Figure~\ref{fig:regimes_full} in Appendix~\ref{app:regimes} adds the 14 pairs where neither helps. A light line spans each pair's range, and markers are offset vertically so tied scores stay visible.}
+    \caption{Scores for the 14 task--model pairs where knowledge (\texttt{hints}) or execution (mean of tool-calling \texttt{sdk}/\texttt{cli}/\texttt{mcp} post-fix runs) improves on raw agents, grouped into execution needed (4) and knowledge enough (10). Appendix~\ref{app:regimes} shows all 28 pairs.}
     \label{fig:regimes}
 \end{figure}
 
@@ -280,7 +280,7 @@ Table~\ref{tab:primitives} summarizes the five static-algebra primitive families
 
 \begin{table}[h]
 \centering
-\caption{Five static-algebra primitive families in \texttt{wsp\_stdlib} (3,614 LoC across 13 modules; 34 SDK functions, 9 CLI subcommands, 9 MCP tools).}
+\caption{Five static-algebra primitive families in \texttt{wsp\_toolkit} (3,614 LoC across 13 modules; 34 SDK functions, 9 CLI/MCP tools).}
 \label{tab:primitives}
 \footnotesize
 \renewcommand{\arraystretch}{1.22}
@@ -309,7 +309,7 @@ Table~\ref{tab:surface_map} lists the 1-to-1 mapping across \texttt{tool\_ops.py
 
 \begin{table}[h]
 \centering
-\caption{Exact mapping across the three \texttt{wsp\_stdlib} exposure surfaces. All nine CLI subcommands and all nine MCP tools invoke identical file-backed functions in \texttt{tool\_ops.py} over core SDK primitives.}
+\caption{1-to-1 mapping across \texttt{wsp\_toolkit}'s CLI (\texttt{wsp}), stdio MCP (\texttt{wsp\_*}), and NumPy/SciPy SDK primitives.}
 \label{tab:surface_map}
 \scriptsize
 \renewcommand{\arraystretch}{1.16}
@@ -360,7 +360,7 @@ Table~\ref{tab:prompt_lengths} reports exact word and character counts for all f
 
 \begin{table}[h]
 \centering
-\caption{Prompt guide lengths (ratios computed as $\text{arm words} / \text{hints words}$) and \texttt{agent\_guard} CI verification across all five experimental arms on exercised synthetic fixtures.}
+\caption{Prompt guide lengths and \texttt{agent\_guard} CI verification across all five arms.}
 \label{tab:prompt_lengths}
 \scriptsize
 \renewcommand{\arraystretch}{1.16}
@@ -498,7 +498,7 @@ Figure~\ref{fig:regimes_full} extends Figure~\ref{fig:regimes} (Section~\ref{sec
 \begin{figure}[h]
     \centering
     \input{figures/fig_regimes.tex}
-    \caption{Raw (gray circle), knowledge (blue square), and execution (orange diamond) scores for all 28 task--model pairs with both a raw and an execution measurement, grouped by regime: execution needed (4 pairs), knowledge enough (10), and neither helps (14). Figure~\ref{fig:regimes} in Section~\ref{sec:uplift} shows the first two groups. Markers and lines follow Figure~\ref{fig:regimes}.}
+    \caption{Scores for all 28 task--model pairs with raw and execution runs, grouped into execution needed (4), knowledge enough (10), and neither helps (14).}
     \label{fig:regimes_full}
 \end{figure}
 
@@ -550,7 +550,7 @@ Loop Repair (Haiku) & 0.0000 & --- & --- & 0.0000 & 0.0000 & $7/7$ tool adopt.\ 
 
 \begin{table}[h]
 \centering
-\caption{Before-and-after ergonomics ablations on unmodified WeightBench. All three fixes are general infrastructure changes with zero task-specific branching.}
+\caption{Before-and-after input-ergonomics ablations on unmodified WeightBench.}
 \label{tab:ablations}
 \footnotesize
 \renewcommand{\arraystretch}{1.20}
@@ -576,7 +576,7 @@ Single-file \texttt{-{}-activations} & Loop Repair Var.\ 3 (Sonnet) & \texttt{cl
 
 \begin{table}[h]
 \centering
-\caption{Access-surface efficiency on replicated SYSTEMS tasks ($n{=}3$ completed-run means; post-fix \texttt{r1}--\texttt{r3} on 6-bit Outlier Migration CLI/MCP).}
+\caption{Access-surface efficiency on replicated hardware-compilation tasks ($n{=}3$; post-fix \texttt{r1}--\texttt{r3} for 6-bit Outlier Migration CLI/MCP).}
 \label{tab:efficiency}
 \footnotesize
 \renewcommand{\arraystretch}{1.18}
@@ -622,7 +622,7 @@ Dead-Neuron Pruning & \texttt{raw} & 0.0000 {\scriptsize(0/3)} & $>420$ {\script
 \begin{figure}[h]
     \centering
     \resizebox{0.88\linewidth}{!}{\input{figures/fig3_cost_latency_pareto.tex}}
-    \caption{Access-surface efficiency and small-model cost-score frontier on replicated SYSTEMS tasks ($n{=}3$). (a) CLI and MCP run $3.8\times$ faster and $2.0$--$2.2\times$ cheaper than SDK on Dead-Neuron Pruning. (b) Haiku CLI sits on the top-left frontier for 6-bit and 8-bit Outlier Migration at $13$--$15\times$ lower cost than raw Sonnet.}
+    \caption{Access-surface efficiency and cost-score frontier on replicated hardware-compilation tasks ($n{=}3$). (a) CLI and MCP run $3.8\times$ faster than SDK on Dead-Neuron Pruning. (b) Haiku CLI achieves $13$--$15\times$ lower cost than raw Sonnet on Outlier Migration.}
     \label{fig:pareto}
 \end{figure}
 
