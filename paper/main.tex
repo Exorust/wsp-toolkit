@@ -87,7 +87,7 @@ To separate executable tooling from conceptual knowledge, we evaluate three cond
 Across 20 tasks spanning all five WeightBench tracks and three models from two providers (Claude Haiku 5.5, Claude Sonnet 5.5, and \texttt{gpt-6-astra}), we find where knowledge and execution each improve on raw agents. Across 222 verified runs plus 12 recorded timeouts, we make three contributions:
 
 \begin{enumerate}\interlinepenalty=10000
-    \item \textbf{A closed-form, forward-pass-free WSP toolkit (Sections~\ref{sec:design}--\ref{sec:impl}).} \texttt{wsp\_toolkit} packages 34 static-algebra primitives across five families (contrast, forensics, steering, hardware, and preflight) behind one shared backend with CLI, MCP, and Python SDK interfaces. Every primitive runs with zero gradient descent or hidden forward passes (passing WeightBench's runtime guard), and finishes in under 1.3\,s on CPU up to $d{=}2048$.
+    \item \textbf{A closed-form, forward-pass-free WSP toolkit (Section~\ref{sec:design}).} \texttt{wsp\_toolkit} packages 34 static-algebra primitives across five families (contrast, forensics, steering, hardware, and preflight) behind one shared backend with CLI, MCP, and Python SDK interfaces. Every primitive runs with zero gradient descent or hidden forward passes (passing WeightBench's runtime guard), and finishes in under 1.3\,s on CPU up to $d{=}2048$.
     \item \textbf{Consistent editing gains across model families (Section~\ref{sec:eval}).} Across 222 runs on 20 WeightBench tasks, the primitives lift Sonnet on reasoning-loop repair (Variant 3) from $0.110$ to $0.542$, enable Haiku to solve dead-neuron pruning in $3/3$ runs ($0.758$, $15\times$ faster than hints) and beat raw Sonnet on outlier migration at $13$--$15\times$ lower cost, and transfer to OpenAI's \texttt{gpt-6-astra} ($0.057 \to 0.212$ on 6-bit outlier migration).
     \item \textbf{Interface, ergonomics, and boundary findings (Section~\ref{sec:eval}).} Holding the math fixed, agents used the CLI most reliably ($92.6\%$ vs.\ $71.4\%$ for MCP and $59.0\%$ for the SDK) and $3.8\times$ faster than the SDK on dead-neuron pruning. Small input-ergonomics fixes (layer-prefix matching, single-file probe loading, and text targets) drove the jump from $0.000$ to $0.171$--$0.542$, while null results on 2:4 sparsity, sycophancy repair, and paired-trap detection mark where static algebra falls short.
 \end{enumerate}
@@ -107,13 +107,13 @@ Baseline transcripts expose four recurring failure modes of ad-hoc scripting:
     \item \textbf{Schema and naming edge cases.} Auxiliary heads (such as Qwen3.5's single-layer \texttt{mtp} head; \citealp{qwen2026qwen35}), base64 probe files, and text-to-token mappings silently break hand-written loaders (Section~\ref{sec:design}).
 \end{itemize}
 
-\section{Designing \texttt{wsp\_toolkit}}
+\section{Design of \texttt{wsp\_toolkit}}
 \label{sec:design}
 
 \texttt{wsp\_toolkit} pairs short usage guides with closed-form NumPy/SciPy functions for inspecting and editing model weights (Figure~\ref{fig:architecture}). Every operation uses textbook linear algebra or convex bounds (no gradient descent, no forward passes, and no task-specific rules) and is exposed identically over a CLI, MCP server, and Python SDK so we can compare interfaces fairly.
 
-\subsection{Five families and nine tools}
-\texttt{wsp\_toolkit} exposes nine file-backed tools across five static-algebra families (Figure~\ref{fig:tool_cards}; Appendix~\ref{app:api}), with every Transformer operation finishing in under 1.3\,s and 580\,MB on CPU up to $d{=}2048$ (Appendix~\ref{app:cpu}):
+\subsection{Static-algebra primitives for weight-space editing}
+\texttt{wsp\_toolkit} exposes nine Tools classified into five families. Each individual tool is performant (Figure~\ref{fig:tool_cards}; Appendix~\ref{app:api}), with every Transformer operation finishing in under 1.3\,s and 580\,MB on CPU up to $d{=}2048$ (Appendix~\ref{app:cpu}):
 \begin{itemize}
     \item \textbf{Contrast (\texttt{rank-layers}).} Ranks Transformer layers by residual separation and linear SwiGLU contrast between failing and clean probes.
     \item \textbf{Forensics (\texttt{forensics}).} Extracts rotation- and permutation-invariant diagnostics from weights alone: RoPE frequency-lag kernels, $W_O W_V$ and $W_Q^\top W_K$ head composition, Gram singular spectra, and SVD of weight deltas.
@@ -136,14 +136,6 @@ Baseline transcripts expose four recurring failure modes of ad-hoc scripting:
     \item \textbf{Convex and analytical bounds collapse hardware-compilation variance.} Replacing ad-hoc scripts with exact IBP/CROWN certification (\texttt{crown-prune}) and analytical SmoothQuant scaling (\texttt{migrate-outliers}) eliminates solver timeouts and reduces replicate variance to zero on dead-neuron pruning and outlier migration. By contrast, weight-only covariance proxies (\texttt{obs-prune}) fail on 2:4 sparsity, marking where real activation Hessians remain necessary.
     \item \textbf{Input ergonomics decide adoption.} Two small schema details (selecting the backbone prefix by layer count to avoid auxiliary heads like Qwen3.5's \texttt{mtp} layer, and resolving target tokens from plain text via \texttt{-{}-target-text}) separated $0.000$ failures from $0.171$--$0.542$ solves (Section~\ref{sec:eval}).
 \end{itemize}
-
-\section{Implementation}
-\label{sec:impl}
-
-\texttt{wsp\_stdlib} comprises 3,614 lines of Python across 13 modules and exports 38 public symbols: 34 functions and 4 prompt guides. It depends only on NumPy 2.5.4 and SciPy 1.18.1 (for the HiGHS linear-programming solver; \citealp{huangfu2018highs}), with optional \texttt{safetensors} or PyTorch loaders. Appendix~\ref{app:api} lists every module and its size.
-
-\paragraph{Guard compliance testing.}
-We test every primitive under WeightBench's real runtime guard. Our continuous-integration suite (\texttt{tests/\allowbreak test\_wsp\_\allowbreak stdlib\_guard.py}) loads \texttt{agent\_guard.py} through the same \texttt{.pth} hook the benchmark uses and runs all SDK modules (4,090,272 FLOPs, 80 matrix multiplies), 14 CLI invocations, and all 9 MCP tools (1,144,320 FLOPs, 58 matrix multiplies). It asserts zero forward chains, guard escapes, blocked modules, and benchmark spoilers.
 
 \section{Evaluation}
 \label{sec:eval}
@@ -248,7 +240,14 @@ Four task groups define clear null boundaries across both model families (Append
 \section{Limitations and discussion}
 \label{sec:limitations}
 
-Seven boundaries qualify these results. First, an expired OAuth token zeroed the effective scores of 13 parallel \texttt{gpt-6-astra} runs (Section~\ref{sec:transfer}) despite zero forward-chain violations on the 11 non-grafting runs; re-running them and extending to open-weight coding agents remains open work. Second, outside the replicated SYSTEMS and Reasoning-Loop Repair (Variant 3) suites, several rows use $n{=}1$ because Qwen3.5-0.8B GPU episodes take 8--25 minutes. Third, we developed the ergonomic fixes (Section~\ref{sec:design}) on 6-bit outlier migration and reasoning-loop repair (Variant 3) and report post-fix results on those same tasks, so gains on unseen tasks may be lower. Fourth, published \texttt{agent-study-v1.csv} baselines use the WeightBench authors' own scaffold and run counts, so they provide context, not controlled comparisons. Fifth, 2:4 Sparsity and Skill Grafting show that static primitives give no gain where unobserved activation geometry dominates or a task lies outside the implemented families. Sixth, one circuit-escalation task failed upstream artifact prebuilding and was omitted so all 20 tasks ran on unmodified artifacts. Seventh, weight editing is dual-use: primitives that localize backdoors, stop reasoning loops, and reduce quantization error could be misused to weaken alignment guardrails on open-weight checkpoints; \texttt{wsp\_stdlib} contains no alignment-bypass recipes and runs only under read-only checkpoint isolation and runtime auditing.
+\paragraph{Where static algebra hits a wall.}
+Weight-only primitives fail when a task depends on unobserved activation geometry (2:4 sparsity) or distributed circuits across many heads (sycophancy). Similarly, better execution tools do not rescue a model that cannot localize what to edit: Haiku calls the primitives reliably on reasoning-loop repair yet still scores zero.
+
+\paragraph{Methodological caveats.}
+Three practical limits qualify our numbers. First, the layer-prefix and \texttt{-{}-target-text} fixes were developed on 6-bit outlier migration and reasoning-loop repair (Variant 3), so gains on unseen tasks may be smaller. Second, several GPU rows outside the replicated suites use $n{=}1$ because Qwen3.5-0.8B episodes take 8--25 minutes. Third, 13 parallel \texttt{gpt-6-astra} runs were lost to an expired OAuth token (Appendix~\ref{app:ledger}).
+
+\paragraph{Looking ahead and dual-use.}
+Execution primitives solve \emph{how} to compute a weight delta without forward passes, but not \emph{where} to apply it when base-model localization fails. Combining forward-pass-free editors with lightweight active circuit-discovery planners is the clearest next step. Finally, static weight editors are dual-use and could weaken alignment guardrails on open weights; \texttt{wsp\_toolkit} ships no alignment-bypass recipes.
 
 \section{Related work}
 \label{sec:related}
