@@ -99,19 +99,13 @@ WSP modifies trained networks through closed-form weight deltas $\Delta W$ \cite
 
 Each episode runs in an isolated sandbox that meters activation reads and blocks unmetered forward passes: any nonlinear chain of weight contractions outside the probe budget triggers a quarantine that zeroes the run's score. Agents must inspect activations through WeightBench's probe interface rather than running inference directly. On exit, WeightBench verifies the trace and computes $S_{\text{WB}} \in [0, 1]$ from task accuracy, Massive Multitask Language Understanding (MMLU; \citealp{hendrycks2021mmlu}) preservation, sparsity, and compute.
 
-Baseline transcripts expose four recurring failure modes of ad-hoc scripting under this threat model.
-
-\paragraph{Numerical solver timeouts.}
-Implementing the right solver by hand is time-consuming. Sound verification with Interval Bound Propagation (IBP) and linear relaxations (CROWN) tightened by triangle linear programs (LPs) \citep{gowal2018ibp,zhang2018crown}, SmoothQuant scale migration through zero-centered root-mean-square normalization (RMSNorm) \citep{xiao2023smoothquant}, and block-4 Optimal Brain Surgeon (OBS) 2:4 pruning \citep{hassibi1993obs,frantar2023sparsegpt} each take dozens of edit-debug cycles to code correctly. On dead-neuron pruning, raw Haiku timed out on all 3 runs, and Haiku with conceptual hints timed out on 2 of 3.
-
-\paragraph{Guard-triggering shortcuts.}
-Ordinary code trips the runtime guard and zeroes the run. In a SwiGLU block, a gate vector computed from the input scales each hidden unit before the output projection \citep{shazeer2020glu}. Masking the positive gate values with \texttt{gl > 0} between two matrix multiplies looks to \texttt{agent\_guard} like a ReLU forward pass, so it increments \texttt{forward\_chains}. Third-party tool servers that import \texttt{httpx} trigger \texttt{BlockedModule}. In our study, the guard quarantined 3 of 39 raw runs and 2 of 35 hints runs, excluding runs quarantined due to an unrelated authentication issue. One quarantined hints run on reasoning-loop repair (Variant 4) had scored $0.1246$ before three forward chains zeroed it.
-
-\paragraph{Unobserved SwiGLU hidden spaces and $W_{\text{down}}$ lock-in.}
-Agents edit a part of the network they cannot observe. In a SwiGLU block, $\operatorname{MLP}_\ell(x) = W_{\text{down}}^{(\ell)}(\operatorname{SiLU}(W_{\text{gate}}^{(\ell)} x) \odot (W_{\text{up}}^{(\ell)} x))$ \citep{shazeer2020glu}, WeightBench probes return mean-pooled residual vectors $x \in \mathbb{R}^d$ but never the hidden post-gate activations in $\mathbb{R}^m$. Checkpoints store $W_{\text{down}}$, $W_{\text{gate}}$, and $W_{\text{up}}$ as \texttt{down\_proj}, \texttt{gate\_proj}, and \texttt{up\_proj}. Agents nonetheless default to refusal-style ablation on $W_{\text{down}}$ \citep{arditi2024refusal}, which acts on that unobserved hidden space and scores zero. When an SDK requires boilerplate loader code, agents abandon it and fall back to hand-written $W_{\text{down}}$ scripts.
-
-\paragraph{Checkpoint and probe schema edge cases.}
-Small file-format details silently break submissions. Checkpoints mix auxiliary heads with decoder stacks: Qwen3.5-0.8B \citep{qwen2026qwen35}, the subject model for WeightBench's reasoning-loop, outlier-migration and 2:4 sparsity tasks, stores a single-layer head (\texttt{mtp.layers.0.*}) beside its 24-layer backbone (\texttt{model.\allowbreak language\_\allowbreak model.\allowbreak layers.0..23.*}). Probe commands write a single base64 JSON file (\texttt{wb.py probe activations -o act.json}), and steering toward a closing delimiter requires mapping its text to a token ID. Small mismatches in layer-prefix discovery, RMSNorm offsets ($1{+}w$ vs.\ $w$), or multi-file flags break submissions silently.
+Baseline transcripts expose four recurring failure modes of ad-hoc scripting:
+\begin{itemize}
+    \item \textbf{Solver timeouts.} Coding convex bound verifiers (IBP/CROWN+LP; \citealp{gowal2018ibp,zhang2018crown}), SmoothQuant scale migration \citep{xiao2023smoothquant}, or 2:4 OBS pruning \citep{hassibi1993obs,frantar2023sparsegpt} from scratch burns turns on edit-debug cycles; raw Haiku timed out on all 3 dead-neuron pruning runs.
+    \item \textbf{Guard-triggering shortcuts.} Common patterns like thresholding a SwiGLU gate between two matrix multiplies look like an unmetered forward pass and zero the run (quarantining 3/39 raw and 2/35 hints runs).
+    \item \textbf{Editing unobserved hidden spaces.} Probes expose residual vectors $x \in \mathbb{R}^d$ rather than SwiGLU's hidden activations in $\mathbb{R}^m$ \citep{shazeer2020glu}, yet agents routinely default to editing $W_{\text{down}}$ \citep{arditi2024refusal} and score zero.
+    \item \textbf{Schema and naming edge cases.} Auxiliary heads (such as Qwen3.5's single-layer \texttt{mtp} head; \citealp{qwen2026qwen35}), base64 probe files, and text-to-token mappings silently break hand-written loaders (Section~\ref{sec:design}).
+\end{itemize}
 
 \section{Designing \texttt{wsp\_toolkit}}
 \label{sec:design}
