@@ -76,7 +76,7 @@ Weight-Space Programming (WSP) edits a trained neural network by computing a cha
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/fig1_architecture_loop.pdf}
-    \caption{Closed-loop architecture of the \texttt{wsp\_stdlib} toolkit inside unmodified WeightBench. The toolkit exposes five static-algebra families. The agent calls the toolkit's primitives through one of three interfaces (CLI, MCP, or Python SDK). The primitives write a weight patch $\Delta W$, which WeightBench scores on the task while \texttt{agent\_guard} audits the run, and the agent may revise and resubmit. The toolkit (3,614 lines across 13 modules) ships 34 functions and 4 written prompt guides.}
+    \caption{Closed-loop \texttt{wsp\_toolkit} workflow in WeightBench. An agent calls closed-form primitives to emit a weight patch $\Delta W$, which is scored and checked by \texttt{agent\_guard} across all five benchmark tracks.}
     \label{fig:architecture}
 \end{figure}
 
