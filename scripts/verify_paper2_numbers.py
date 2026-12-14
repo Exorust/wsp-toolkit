@@ -63,7 +63,7 @@ SRC_DIR = REPO_ROOT / "src" / "wsp_toolkit"
 EXPECTED_SECTIONS = [
     "Introduction",
     "Background and why ad-hoc weight scripting fails",
-    "Designing wsp_stdlib",
+    "Designing wsp_toolkit",
     "Implementation",
     "Evaluation",
     "Limitations and discussion",

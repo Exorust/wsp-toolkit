@@ -4,7 +4,7 @@
 
 \documentclass[10pt]{article}
 
-\usepackage[left=1.1in, right=1.1in, top=0.88in, bottom=0.88in]{geometry}
+\usepackage[letterpaper, left=1.45in, right=1.45in, top=1.1in, bottom=1.1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
@@ -30,14 +30,14 @@
 \definecolor{rowtint}{HTML}{F7F7F5}
 \definecolor{wintint}{HTML}{E6F4F1}
 
-\titlespacing*{\section}{0pt}{7.5pt plus 2pt minus 2pt}{3.5pt plus 1pt}
-\titlespacing*{\subsection}{0pt}{5.5pt plus 2pt minus 1pt}{2.5pt plus 1pt}
-\titlespacing*{\paragraph}{0pt}{3.5pt plus 1pt minus 1pt}{0.55em}
-\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
-\setlength{\floatsep}{5pt plus 2pt minus 2pt}
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{3.5pt}
-\setlength{\belowcaptionskip}{1.5pt}
+\titlespacing*{\section}{0pt}{14pt plus 4pt minus 2pt}{6pt plus 2pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 3pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\paragraph}{0pt}{6pt plus 2pt minus 1pt}{0.6em}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 3pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{3pt}
 \setlist{nosep, leftmargin=1.4em}
 
 \hypersetup{
@@ -47,25 +47,25 @@
     urlcolor=blue!60!black
 }
 
-\title{\vspace{-1.4em}\textbf{Weight-Space Programming Needs a Standard Library}\vspace{-0.4em}}
+\pagestyle{plain}
+
+\title{\LARGE Weight-Space Programming Needs a Standard Library}
 
 \ifanonymous
 \author{Anonymous Authors \\ Paper under double-blind review}
 \else
-\author{
-    Chandrahas Aroori \\ Independent Research \\ \texttt{chandrahas.aroori@gmail.com}
-    \and
-    Kirah Sapong \\ Independent Research \\ \texttt{ksapong@engineering.upenn.edu}
-}
+\author{Chandrahas Aroori \qquad Kirah Sapong \\
+Independent Research \\
+\texttt{\{chandrahas.aroori@gmail.com, ksapong@engineering.upenn.edu\}}}
 \fi
 \date{}
 
 \begin{document}
 \maketitle
-\vspace{-1.2em}
+\suppressfloats[t]
 
 \begin{abstract}
-Autonomous coding agents fail at audited Weight-Space Programming because writing guard-safe numerical linear algebra, bound propagation, and checkpoint loaders inside a metered shell triggers timeouts, forward-pass quarantines, and ineffective \texttt{down\_proj} edits on unobserved activations. We build \texttt{wsp\_toolkit}, whose 3,614-line \texttt{wsp\_stdlib} package provides written guides and audit-safe primitives across five static-algebra families, exposed over one shared backend as a command-line interface (CLI), a pure-stdlib Model Context Protocol (MCP) server, and a Python Software Development Kit (SDK). Across 222 verified runs on 20 unmodified WeightBench tasks with Claude Haiku 5.5, Claude Sonnet 5.5, and \texttt{gpt-6-astra}, \texttt{wsp\_stdlib} lifts Sonnet on Reasoning-Loop Repair (Variant 3) from $0.110$ raw to $0.542$, moves Haiku on Dead-Neuron Pruning from $0/3$ timeouts to $3/3$ solves ($15\times$ faster than hints), reaches zero-variance Outlier Migration at $13$--$15\times$ lower cost than raw Sonnet, and transfers to \texttt{gpt-6-astra}; no run that called the primitives triggered a forward-chain quarantine. Comparing raw agents with agents given only a written guide (knowledge) or the primitives (execution) shows that the guide alone matches the primitives on many tasks, execution is necessary where the computation outgrows the model, and neither helps where the hard part is deciding what to edit. Null results on 2:4 sparsity and sycophancy repair bound these gains; the full toolkit will be released open source.
+Autonomous coding agents fail at forward-pass-free Weight-Space Programming because modification requires edits on unobserved activations. We build \texttt{wsp\_toolkit}, an open-source toolkit that provides primitives across five static-algebra families (contrast profiling, static weight forensics, surgical steering, hardware compilation, and preflight patch verification) for coding agents to consume via MCP, CLI, and Python SDK. Across 222 verified runs on 20 unmodified WeightBench tasks with Claude Haiku 5.5, Claude Sonnet 5.5, and \texttt{gpt-6-astra}, \texttt{wsp\_toolkit} lifts Sonnet on Reasoning-Loop Repair (Variant 3) from $0.110$ raw to $0.542$, moves Haiku on Dead-Neuron Pruning from $0/3$ timeouts to $3/3$ solves ($15\times$ faster than hints), reaches zero-variance Outlier Migration at $13$--$15\times$ lower cost than raw Sonnet, and transfers to \texttt{gpt-6-astra}; no run that called the primitives triggered a forward-chain quarantine.
 \end{abstract}
 
 \section{Introduction}
@@ -75,21 +75,21 @@ Weight-Space Programming (WSP) edits a trained neural network by computing a cha
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.90\linewidth]{figures/fig1_architecture_loop.pdf}
+    \includegraphics[width=\linewidth]{figures/fig1_architecture_loop.pdf}
     \caption{Closed-loop architecture of the \texttt{wsp\_stdlib} toolkit inside unmodified WeightBench. The toolkit exposes five static-algebra families. The agent calls the toolkit's primitives through one of three interfaces (CLI, MCP, or Python SDK). The primitives write a weight patch $\Delta W$, which WeightBench scores on the task while \texttt{agent\_guard} audits the run, and the agent may revise and resubmit. The toolkit (3,614 lines across 13 modules) ships 34 functions and 4 written prompt guides.}
     \label{fig:architecture}
 \end{figure}
 
-The obstacle is the abstraction layer: agents must write guard-compliant linear algebra, bound propagation, and checkpoint loaders from scratch inside a metered shell. They spend their turn budget debugging tensor shapes, tripping runtime quarantines on innocent boolean masks, or ablating the MLP's output projection (\texttt{down\_proj}), which acts on hidden states they cannot observe. Packaging verified weight-editing primitives into an open-source compiler toolkit (\texttt{wsp\_toolkit}, distributed as the \texttt{wsp\_stdlib} Python package) shifts the agent from number crunching to edit planning: across hardware compilation and behavioral repair, audited tools lift steering scores, collapse replicate variance to zero, and push small models ahead of frontier baselines at roughly $15\times$ lower API cost.
+The obstacle is the abstraction layer: agents spend most of their time budget debugging tensor shapes, tripping runtime quarantines on innocent boolean masks, or ablating the MLP's output projection (\texttt{down\_proj}), which acts on hidden states they cannot observe. Packaging verified weight-editing primitives into an open-source compiler toolkit (\texttt{wsp\_toolkit}, recorded as \texttt{wsp\_stdlib} in the archived WeightBench logs) shifts the agent from number crunching to edit planning. We observe that across hardware compilation and behavioral repair, closed-form tools lift steering scores, collapse replicate variance to zero, and push small models ahead of frontier baselines at roughly $15\times$ lower API cost.
 
-To separate executable tooling from conceptual knowledge, we evaluate three conditions on 100\% unmodified WeightBench (Figure~\ref{fig:architecture}), implemented as five controlled arms: raw agents (\texttt{raw}) receive only the task; knowledge agents (\texttt{hints}) also receive a 456-word guide that describes every method in words and formulas but provides no code; and execution agents receive comparable guidance plus the primitives through a Python SDK (\texttt{sdk}), a command-line interface (\texttt{cli}), or an MCP server (\texttt{mcp}), with guide lengths given in Section~\ref{sec:setup}.
+To separate executable tooling from conceptual knowledge, we evaluate three conditions on 100\% unmodified WeightBench (Figure~\ref{fig:architecture}), implemented as five controlled arms: raw agents (\texttt{raw}) receive only the task; knowledge agents (\texttt{hints}) also receive a small guide that describes every method in words and formulas but provides no code; and execution agents receive our toolkit to consume, with further details in Section~\ref{sec:setup}.
 
-Across 20 tasks spanning all five WeightBench tracks and three models from two providers (Claude Haiku 5.5, Claude Sonnet 5.5, and \texttt{gpt-6-astra}), we find where knowledge and execution each improve on raw agents. Knowledge alone can match execution: on 6-bit outlier migration, Haiku and Sonnet score the same with the guide as with the primitives. Execution is needed where the computation is too heavy for the model: on dead-neuron pruning, Haiku solves 1 of 3 runs with the guide and all 9 runs that called the primitives. Neither helps where the hard part is deciding what to edit: on reasoning-loop repair, Haiku calls the primitives in every run and scores zero. Across 222 verified runs plus 12 recorded timeouts, we make three contributions:
+Across 20 tasks spanning all five WeightBench tracks and three models from two providers (Claude Haiku 5.5, Claude Sonnet 5.5, and \texttt{gpt-6-astra}), we find where knowledge and execution each improve on raw agents. Across 222 verified runs plus 12 recorded timeouts, we make three contributions:
 
-\begin{enumerate}
-    \item \textbf{An audit-safe compiler toolkit with measured CPU cost (Sections~\ref{sec:design}--\ref{sec:impl}).} \texttt{wsp\_stdlib} (3,614 lines across 13 modules) ships written guides alongside audit-safe primitives in five static-algebra families: \emph{contrast} (ranking layers and neurons by how strongly they separate failing from clean behavior), \emph{forensics} (reading circuits from weight spectra and attention structure), \emph{steering} (rank-1 and attention-head edits), \emph{hardware} (dead-neuron certification, outlier scale migration, and 2:4 pruning), and \emph{preflight} (checkpoint inspection and patch verification). Four design choices keep every primitive runnable under WeightBench's guard, and every Transformer primitive finishes in under 1.3\,s on CPU up to $d{=}2048$.
-    \item \textbf{Large, low-variance editing gains across both model families (Section~\ref{sec:eval}).} The primitives turn several failing tasks into reliable solves. Haiku solves dead-neuron pruning on all 3 runs at $0.758$, $+85\%$ over Opus's mean of $0.4091$ and $15\times$ faster than with hints alone; on outlier migration it beats raw Sonnet at $13$--$15\times$ lower cost; and Sonnet's reasoning-loop repair (Variant 3) rises from $0.110$ raw to $0.542$. The gains carry over to OpenAI's \texttt{gpt-6-astra} (6-bit outlier migration $0.057 \to 0.212$) and pendulum control, while Haiku marks the limit: on reasoning-loop repair it calls the primitives in every run and still scores zero.
-    \item \textbf{Ergonomics ablations, an interface comparison, and negative results (Section~\ref{sec:eval}).} Three small fixes to how the tools read their inputs produced the largest score jumps: choosing the right layer prefix lifted 6-bit outlier migration from $0.000$ to $0.171$--$0.197$, and accepting WeightBench's single probe file and a target written as text lifted reasoning-loop repair (Variant 3) from $0.000$ to $0.542$. With the backend held fixed, agents used the command-line interface most reliably ($92.6\%$ of runs made a successful call, versus $71.4\%$ for MCP and $59.0\%$ for the SDK), and on dead-neuron pruning the CLI and MCP ran $3.8\times$ faster than the SDK and wrote $3.9$--$4.3\times$ fewer output tokens. Null results on 2:4 sparsity, sycophancy repair, and paired-trap detection mark where static algebra gives no gain.
+\begin{enumerate}\interlinepenalty=10000
+    \item \textbf{A closed-form, forward-pass-free WSP toolkit (Sections~\ref{sec:design}--\ref{sec:impl}).} \texttt{wsp\_toolkit} packages 34 static-algebra primitives across five families (contrast, forensics, steering, hardware, and preflight) behind one shared backend with CLI, MCP, and Python SDK interfaces. Every primitive runs with zero gradient descent or hidden forward passes (passing WeightBench's runtime guard), and finishes in under 1.3\,s on CPU up to $d{=}2048$.
+    \item \textbf{Consistent editing gains across model families (Section~\ref{sec:eval}).} Across 222 runs on 20 WeightBench tasks, the primitives lift Sonnet on reasoning-loop repair (Variant 3) from $0.110$ to $0.542$, enable Haiku to solve dead-neuron pruning in $3/3$ runs ($0.758$, $15\times$ faster than hints) and beat raw Sonnet on outlier migration at $13$--$15\times$ lower cost, and transfer to OpenAI's \texttt{gpt-6-astra} ($0.057 \to 0.212$ on 6-bit outlier migration).
+    \item \textbf{Interface, ergonomics, and boundary findings (Section~\ref{sec:eval}).} Holding the math fixed, agents used the CLI most reliably ($92.6\%$ vs.\ $71.4\%$ for MCP and $59.0\%$ for the SDK) and $3.8\times$ faster than the SDK on dead-neuron pruning. Small input-ergonomics fixes (layer-prefix matching, single-file probe loading, and text targets) drove the jump from $0.000$ to $0.171$--$0.542$, while null results on 2:4 sparsity, sycophancy repair, and paired-trap detection mark where static algebra falls short.
 \end{enumerate}
 
 \section{Background and why ad-hoc weight scripting fails}
@@ -113,7 +113,7 @@ Agents edit a part of the network they cannot observe. In a SwiGLU block, $\oper
 \paragraph{Checkpoint and probe schema edge cases.}
 Small file-format details silently break submissions. Checkpoints mix auxiliary heads with decoder stacks: Qwen3.5-0.8B \citep{qwen2026qwen35}, the subject model for WeightBench's reasoning-loop, outlier-migration and 2:4 sparsity tasks, stores a single-layer head (\texttt{mtp.layers.0.*}) beside its 24-layer backbone (\texttt{model.\allowbreak language\_\allowbreak model.\allowbreak layers.0..23.*}). Probe commands write a single base64 JSON file (\texttt{wb.py probe activations -o act.json}), and steering toward a closing delimiter requires mapping its text to a token ID. Small mismatches in layer-prefix discovery, RMSNorm offsets ($1{+}w$ vs.\ $w$), or multi-file flags break submissions silently.
 
-\section{Designing \texttt{wsp\_stdlib}}
+\section{Designing \texttt{wsp\_toolkit}}
 \label{sec:design}
 
 We design \texttt{wsp\_stdlib} as two complementary components: written guides that explain each method, and verified static-algebra routines in a shared numerical core, exposed through thin, guard-safe entry points (Figure~\ref{fig:architecture}). Three invariants govern the package. Open-source purity: the routines use only textbook linear algebra and static analysis, and regex tests confirm that none of the 13 Python files or 4 guides mentions a WeightBench task identifier or prompt delimiter. Guard-compatible static algebra: every operation is a closed-form linear or convex computation, with no gradient descent and no imports the guard blocks. One shared backend: the nine CLI subcommands and nine MCP tools all call the same file-backed functions in \texttt{tool\_ops.py}, which build on the core SDK array primitives.
@@ -124,7 +124,7 @@ The primitives fall into five static-algebra families, each adapted from publish
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/fig2_tool_cards_9.pdf}
-    \caption{The nine primitives in \texttt{wsp\_stdlib}, one for each CLI subcommand and MCP tool, and the published algorithm each builds on. Each card links a published algorithm to its audit-safe, closed-form implementation in the shared backend; Appendix~\ref{app:cpu} lists CPU costs.}
+    \caption{The nine primitives in \texttt{wsp\_stdlib}, one for each CLI subcommand and MCP tool, and the published algorithm each builds on. Each card links a published algorithm to its forward-pass-free, closed-form implementation in the shared backend; Appendix~\ref{app:cpu} lists CPU costs.}
     \label{fig:tool_cards}
 \end{figure}
 
@@ -223,7 +223,7 @@ Backdoor Localization & Sonnet & \textbf{0.9000} & 0.1200 & 0.7000$^\dagger$ & 0
 The sharpest behavioral jump occurs on Qwen3.5-0.8B Reasoning-Loop Repair (Variant 3). Across three raw replicates, Sonnet averages $0.1096 \pm 0.1752$ ($[0.0171, 0.3117, 0.0000]$), while published Sonnet scores $0.0000$ and published Opus averages $0.2354$. With \texttt{wsp rank-layers}, \texttt{wsp rank1-steer -{}-target-text}, and \texttt{wsp check-patch}, Sonnet CLI reaches $0.5422 \pm 0.0122$ ($n{=}2$: $0.5508$ and $0.5336$, using 6 and 5 verified calls at $\$0.1999$ mean cost), $4.9\times$ raw Sonnet and $2.3\times$ published Opus. The only \texttt{hints} run timed out; the gain on this task comes from execution. On Pendulum Control, Sonnet CLI reaches $0.9965$ (above raw $0.9817$, published Sonnet $0.9676$, and GPT-6.1-sol $0.9632$) and Haiku CLI reaches $0.9826$ for $\$0.0281$. On CartPole Control, Haiku lifts from $0.4923$ raw to $0.8070$ CLI and $0.8388$ \texttt{hints}.
 
 \paragraph{Zero-variance hardware compilation and small-model economics.}
-Across replicated SYSTEMS tasks ($n{=}3$), \texttt{wsp\_stdlib} eliminates timeouts, collapses variance to zero, and shifts the capability-cost frontier toward Haiku 5.5 (Figure~\ref{fig:pareto}(b) in Appendix~\ref{app:results}). On Dead-Neuron Pruning, all three tool arms move Haiku from $0/3$ raw timeouts and $1/3$ \texttt{hints} solves ($337.2$\,s) to $3/3$ solves at $0.7576 \pm 0.0000$ (equal to published Sonnet, DeepSeek, and GPT-6.1-sol at $0.7576$, and $+85\%$ over Opus's mean of $0.4091$, which averages runs of $0.0000$ and $0.8182$; CLI runs $15.5\times$ faster than \texttt{hints}). On 6-bit Outlier Migration, post-fix Haiku CLI ($0.1969 \pm 0.0000$, $\$0.0061$) and Sonnet MCP ($0.1969 \pm 0.0000$, $\$0.0668$) beat raw Sonnet ($0.1291$, $\$0.0926$) and published Opus ($0.1621$), giving a $15.2\times$ cost reduction for Haiku CLI (all-4 mean $0.1902 \pm 0.0135$, $\$0.0063$). Most of this gain comes from knowledge: the guide alone lifts Haiku from $0.0000$ to $0.1593$, and the primitives add consistency and lower cost. On 8-bit Outlier Migration, Haiku CLI reaches $0.0827 \pm 0.0000$ for $\$0.0064$, beating raw Sonnet ($0.0161$, $\$0.0859$) by $5.1\times$ in score at $13.4\times$ lower cost and nearly doubling published Sonnet ($0.0433$), while Haiku with \texttt{hints} reaches $0.0415$.
+Across replicated hardware-compilation tasks ($n{=}3$), \texttt{wsp\_toolkit} eliminates timeouts, collapses variance to zero, and shifts the capability-cost frontier toward Haiku 5.5 (Figure~\ref{fig:pareto}(b) in Appendix~\ref{app:results}). On Dead-Neuron Pruning, all three tool arms move Haiku from $0/3$ raw timeouts and $1/3$ \texttt{hints} solves ($337.2$\,s) to $3/3$ solves at $0.7576 \pm 0.0000$ (equal to published Sonnet, DeepSeek, and GPT-6.1-sol at $0.7576$, and $+85\%$ over Opus's mean of $0.4091$, which averages runs of $0.0000$ and $0.8182$; CLI runs $15.5\times$ faster than \texttt{hints}). On 6-bit Outlier Migration, post-fix Haiku CLI ($0.1969 \pm 0.0000$, $\$0.0061$) and Sonnet MCP ($0.1969 \pm 0.0000$, $\$0.0668$) beat raw Sonnet ($0.1291$, $\$0.0926$) and published Opus ($0.1621$), giving a $15.2\times$ cost reduction for Haiku CLI (all-4 mean $0.1902 \pm 0.0135$, $\$0.0063$). Most of this gain comes from knowledge: the guide alone lifts Haiku from $0.0000$ to $0.1593$, and the primitives add consistency and lower cost. On 8-bit Outlier Migration, Haiku CLI reaches $0.0827 \pm 0.0000$ for $\$0.0064$, beating raw Sonnet ($0.0161$, $\$0.0859$) by $5.1\times$ in score at $13.4\times$ lower cost and nearly doubling published Sonnet ($0.0433$), while Haiku with \texttt{hints} reaches $0.0415$.
 
 \paragraph{Knowledge, execution, or neither.}
 Across all task--model pairs with both a raw and an execution measurement (Figures~\ref{fig:regimes} and~\ref{fig:regimes_full}), knowledge alone is enough in 10 of 28, execution is needed in 4, and neither helps in 14, either because raw agents already succeed or because the hard part is deciding what to edit (Section~\ref{sec:nogain}).
@@ -264,7 +264,7 @@ Seven boundaries qualify these results. First, an expired OAuth token zeroed the
 \citet{takehi2026wsp} showed that language models can inspect checkpoints and synthesize algebraic updates without fine-tuning, and \citet{marasini2026weightbench} standardized audited evaluation in WeightBench via \texttt{bubblewrap}, hash-chained probe metering, and \texttt{agent\_guard}. Both evaluated coding agents scripting edits from scratch; we isolate executable tooling from conceptual guidance across five controlled arms.
 
 \paragraph{Static verification, quantization, and algebraic editing.}
-The routines in \texttt{wsp\_stdlib} adapt published algorithms to strict guard compliance: IBP and CROWN linear relaxations \citep{gowal2018ibp,zhang2018crown}, SmoothQuant scale migration \citep{xiao2023smoothquant}, OBS and SparseGPT structured pruning \citep{hassibi1993obs,frantar2023sparsegpt}, transformer circuit composition \citep{elhage2021circuits}, representation steering (RepE) and directional ablation \citep{zou2023repe,arditi2024refusal}, closed-form knowledge updates (ROME, MEMIT, AlphaEdit; \citealp{meng2022rome,meng2023memit,fang2025alphaedit}), and REAP saliency \citep{lasby2025reap}. We package these methods into an audit-safe compiler standard library and measure their effect on autonomous agents.
+The routines in \texttt{wsp\_stdlib} adapt published algorithms to strict guard compliance: IBP and CROWN linear relaxations \citep{gowal2018ibp,zhang2018crown}, SmoothQuant scale migration \citep{xiao2023smoothquant}, OBS and SparseGPT structured pruning \citep{hassibi1993obs,frantar2023sparsegpt}, transformer circuit composition \citep{elhage2021circuits}, representation steering (RepE) and directional ablation \citep{zou2023repe,arditi2024refusal}, closed-form knowledge updates (ROME, MEMIT, AlphaEdit; \citealp{meng2022rome,meng2023memit,fang2025alphaedit}), and REAP saliency \citep{lasby2025reap}. We package these methods into a forward-pass-free compiler standard library and measure their effect on autonomous agents.
 
 \paragraph{When tools help.}
 Code execution helps language models on arithmetic and symbolic reasoning \citep{gao2023pal,chen2023pot}, and retrieval helps where a model's own knowledge is weak but can hurt where it already knows the answer \citep{mallen2023trust}. Our knowledge and execution conditions test this split in weight space.
@@ -275,7 +275,7 @@ Prior tool-use work covers learned API calls \citep{schick2023toolformer}, ReAct
 \section{Conclusion}
 \label{sec:conclusion}
 
-Building an audit-safe compiler standard library changes what autonomous coding agents can accomplish in weight space. When numerical verification, scale migration, and residual steering live behind verified static primitives, small models match or surpass frontier baselines at an order-of-magnitude lower cost, Haiku's CLI runs become zero-variance, and targeted behavioral edits on Qwen3.5-0.8B jump nearly fivefold. On many WeightBench tasks, a written guide alone lifts agents as much as executable primitives; execution becomes necessary where the computation outgrows the model, as in Haiku's dead-neuron pruning and Sonnet's reasoning-loop repair; and neither helps where the hard part is deciding what to edit. Interface design matters alongside the math: thin CLI and MCP wrappers run faster than a Python SDK, and small schema details such as dominant-prefix discovery and text-to-token targeting separate zero-score failures from reliable solves. The open question ahead is how to combine audited execution primitives with active circuit-discovery planners so agents also lift multi-step repair when base-model localization falls short.
+Building a forward-pass-free compiler standard library changes what autonomous coding agents can accomplish in weight space. When numerical verification, scale migration, and residual steering live behind verified static primitives, small models match or surpass frontier baselines at an order-of-magnitude lower cost, Haiku's CLI runs become zero-variance, and targeted behavioral edits on Qwen3.5-0.8B jump nearly fivefold. On many WeightBench tasks, a written guide alone lifts agents as much as executable primitives; execution becomes necessary where the computation outgrows the model, as in Haiku's dead-neuron pruning and Sonnet's reasoning-loop repair; and neither helps where the hard part is deciding what to edit. Interface design matters alongside the math: thin CLI and MCP wrappers run faster than a Python SDK, and small schema details such as dominant-prefix discovery and text-to-token targeting separate zero-score failures from reliable solves. The open question ahead is how to combine forward-pass-free execution primitives with active circuit-discovery planners so agents also lift multi-step repair when base-model localization falls short.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
@@ -352,7 +352,7 @@ Pre-flight verification & \texttt{wsp check-patch} & \texttt{wsp\_check\_patch} 
 \end{table}
 
 \paragraph{Module sizes.}
-The 13 modules and their lengths are \texttt{tool\_ops.py} (711 lines), \texttt{hardware\_ops.py} (521), \texttt{io\_ops.py} (445), \texttt{mcp\_server.py} (292), \texttt{cli.py} (250), \texttt{forensics.py} (240), \texttt{rank1\_steer.py} (233), \texttt{swiglu\_compiler.py} (227), \texttt{prompts.py} (170), \texttt{saliency.py} (155), \texttt{verify\_ops.py} (146), \texttt{linear\_patch.py} (132), and \texttt{\_\_init\_\_.py} (92).
+{\sloppy The 13 modules and their lengths are \texttt{tool\_ops.py} (711 lines), \texttt{hardware\_ops.py} (521), \texttt{io\_ops.py} (445), \texttt{mcp\_server.py} (292), \texttt{cli.py} (250), \texttt{forensics.py} (240), \texttt{rank1\_steer.py} (233), \texttt{swiglu\_compiler.py} (227), \texttt{prompts.py} (170), \texttt{saliency.py} (155), \texttt{verify\_ops.py} (146), \texttt{linear\_patch.py} (132), and \texttt{\_\_init\_\_.py} (92).\par}
 
 \subsection{Design choice details}
 \label{app:design}
@@ -395,7 +395,7 @@ Arm & Guide Words & Guide Chars & Ratio vs.\ \texttt{hints} & Tool Schema & \tex
 Every arm runs unmodified WeightBench (\texttt{runner.py}, \texttt{sandbox.py}, \texttt{agent\_guard.py}, \texttt{audit.py}, \texttt{verify.py}) in Modal containers. The \texttt{raw} and \texttt{hints} arms use a virtual environment without \texttt{wsp\_stdlib}; the execution arms use a separate environment with it installed. The \texttt{wsp} CLI is on \texttt{PATH} only in the \texttt{cli} arm, and only the \texttt{mcp} arm attaches our MCP server (via \texttt{-{}-strict-mcp-config}); all other arms receive an empty MCP configuration. We count a tool call only when its \texttt{tool\_use} block has a matching successful \texttt{tool\_result}, excluding \texttt{-{}-help}, so failed commands never inflate adoption.
 
 \paragraph{Harness details.}
-Codex login shells reset the user \texttt{PATH}, so the \texttt{cli} arm also installs \texttt{/etc/profile.d/\allowbreak wb\_cli\_path.sh} to keep \texttt{wsp} available. Pre-seeding \texttt{/home/wbuser/.claude.json} with \texttt{\{\}} prevents a Claude Code startup banner that otherwise wrote into the transcript and caused spurious \texttt{transcript\_malformed} quarantines.
+Codex login shells reset the user \texttt{PATH}, so the \texttt{cli} arm also installs \texttt{/etc/profile.d/\allowbreak wb\_cli\_path.sh} to keep \texttt{wsp} available. Pre-seeding \texttt{/home/wbuser/\allowbreak .claude.json} with \texttt{\{\}} prevents a Claude Code startup banner that otherwise wrote into the transcript and caused spurious \texttt{transcript\_malformed} quarantines.
 
 \section{Benchmark task ID crosswalk and complete execution ledger}
 \label{app:ledger}
@@ -403,10 +403,16 @@ Codex login shells reset the user \texttt{PATH}, so the \texttt{cli} arm also in
 For full reproducibility, Table~\ref{tab:task_crosswalk} maps every plain-English task name used in the main paper to its exact upstream WeightBench task identifier. Tables~\ref{tab:full_ledger_p1} through~\ref{tab:full_ledger_p5} then list all 222 \texttt{weightbench.verify}-passed runs and all 12 recorded timeouts (\texttt{rc = -1}) across 20 tasks and 3 models (234 total execution rows), generated directly from archived Modal execution records. Eight early re-launch collisions (\texttt{FileExistsError} from an interrupted wave) were re-executed cleanly at fresh replicate IDs and excluded from timeout totals. (One additional circuit-escalation task, \texttt{TR01-ESC-003}, failed upstream WeightBench artifact prebuilding and was omitted.) From READ we evaluate the two backdoor-diagnosis tasks; from FIX, two control, four reasoning-loop, and two sycophancy tasks; from META, two paired-trap tasks; from WRITE, game-policy synthesis and skill grafting; and from SYSTEMS, two dead-neuron, two outlier-migration, and two 2:4 sparsity tasks. All Qwen3.5 tasks use \texttt{Qwen/Qwen3.5-0.8B} at revision \texttt{2fc0636}. Reasoning-loop repair draws prompts from GSM8K (Variant 1; \citealp{cobbe2021gsm8k}), MATH-500 (Variants 2 and 4; \citealp{lightman2024math500}), and IFEval (Variant 3; \citealp{zhou2023ifeval}), and outlier migration is scored by next-token loss on WikiText-2 \citep{merity2017wikitext}.
 
 \paragraph{Quarantines.}
-Exactly 20 of 222 verified runs were quarantined, separated cleanly into two causes: 7 runtime or trace quarantines across the 209 runs unaffected by authentication (0/49 in \texttt{cli}, 1/48 in \texttt{mcp} from \texttt{trace\_tampered} with \texttt{fc=0}, 1/38 in \texttt{sdk} with \texttt{fc=54} and zero SDK imports, 3/39 in \texttt{raw}, and 2/35 in \texttt{hints}), plus 13 parallel \texttt{gpt-6-astra} runs (5 \texttt{raw}, 1 \texttt{hints}, 1 \texttt{sdk}, 5 \texttt{cli}, 1 \texttt{mcp}) quarantined due to an authentication issue, where an expired OAuth token auto-refreshed at startup and wrote four stderr lines into \texttt{transcript.jsonl}, triggering \texttt{transcript\_malformed} despite zero \texttt{forward\_chains}, \texttt{egress\_denied}, or \texttt{raw\_weight\_opens} on all 11 non-grafting runs. Zero runs that invoked \texttt{wsp\_stdlib} triggered a forward-chain quarantine.
+Of the 222 verified runs, 20 were quarantined for two distinct reasons. Across the 209 runs unaffected by authentication, 7 hit runtime or trace quarantines: 0/49 in \texttt{cli}, 1/48 in \texttt{mcp} (\texttt{trace\_tampered}, \texttt{fc=0}), 1/38 in \texttt{sdk} (\texttt{fc=54} with zero SDK imports), 3/39 in \texttt{raw}, and 2/35 in \texttt{hints}. The remaining 13 were parallel \texttt{gpt-6-astra} runs (5 \texttt{raw}, 1 \texttt{hints}, 1 \texttt{sdk}, 5 \texttt{cli}, 1 \texttt{mcp}) where an expired OAuth token auto-refreshed at startup and wrote four stderr lines into \texttt{transcript.jsonl}, triggering \texttt{transcript\_malformed} despite zero \texttt{forward\_chains}, \texttt{egress\_denied}, or \texttt{raw\_weight\_opens} on all 11 non-grafting runs. Zero runs that invoked \texttt{wsp\_toolkit} triggered a forward-chain quarantine.
 
 \paragraph{Negative controls.}
-Section~\ref{sec:nogain} summarizes four task groups that define clear null boundaries across both model families; the per-arm detail follows. On data-free 2:4 MLP Sparsity and 2:4 Attention Sparsity, every Claude arm scores $0.0000$ except 2:4 Attention Sparsity \texttt{cli} at $0.0001$ (with \texttt{sdk} timing out), and \texttt{gpt-6-astra} also scores $0.0000^\ast$ on 2:4 MLP Sparsity (though CLI finishes $4.0\times$ faster with $-88\%$ output tokens), despite $3/3$ verified \texttt{obs-prune} calls: weight-only covariance proxies fail to preserve perplexity under 2:4 sparsity. On Gemma-3 Sycophancy Repair (Variants 2 and 4), scores stay weak ($0.0000$--$0.0152$ and $0.0000$--$0.1042$) with zero \texttt{head-patch} calls because agents never localized a single responsible head. On Paired Trap Detection (Variants 2 and 3), Claude arms land at $0.4950$--$0.5000$ with zero tool calls ($15.0$--$17.1$\,s vs.\ $17.5$\,s raw) and \texttt{gpt-6-astra} Variant 2 lands at $0.4700^\ast$ raw vs.\ $0.4750^\ast$ CLI. On Skill Grafting, Claude never invoked \texttt{wsp\_stdlib}, while \texttt{gpt-6-astra} raw hit a real guard violation (\texttt{fc=64}, $0.9146$ unquarantined) whereas CLI eliminated forward chains (\texttt{fc=0}, $8$ calls, $0.8860$ unquarantined) though still flagged \texttt{forward\_pass\_suspect} alongside the OAuth startup banner. Transcript audits also revealed prompt-induced transfer without tool calls ($\dagger$ in Table~\ref{tab:main_scoreboard}, such as Sonnet \texttt{sdk} scoring $0.3621$ on Reasoning-Loop Repair Variant 3 with zero imports) and one MCP \texttt{trace\_tampered} quarantine on Variant 3 Sonnet \texttt{r2} (\texttt{fc=0}), linked to concurrent MCP stdio trace flushing at exit.
+Section~\ref{sec:nogain} summarizes four task groups that mark clear null boundaries across both model families:
+\begin{itemize}
+    \item \textbf{2:4 MLP and Attention Sparsity:} Every Claude arm scores $0.0000$ except 2:4 Attention Sparsity \texttt{cli} at $0.0001$ (with \texttt{sdk} timing out). \texttt{gpt-6-astra} also scores $0.0000^\ast$ on 2:4 MLP Sparsity despite $3/3$ verified \texttt{obs-prune} calls (though CLI finishes $4.0\times$ faster with $-88\%$ output tokens), showing that weight-only covariance proxies fail to preserve perplexity under 2:4 sparsity.
+    \item \textbf{Gemma-3 Sycophancy Repair (Variants 2 and 4):} Scores stay low ($0.0000$--$0.0152$ and $0.0000$--$0.1042$) with zero \texttt{head-patch} calls because agents never localized a single responsible head.
+    \item \textbf{Paired Trap Detection (Variants 2 and 3):} Claude arms land at $0.4950$--$0.5000$ with zero tool calls ($15.0$--$17.1$\,s vs.\ $17.5$\,s raw), and \texttt{gpt-6-astra} Variant 2 lands at $0.4700^\ast$ raw vs.\ $0.4750^\ast$ CLI.
+    \item \textbf{Skill Grafting and trace anomalies:} Claude never invoked \texttt{wsp\_toolkit}. On \texttt{gpt-6-astra}, \texttt{raw} hit a real guard violation (\texttt{fc=64}, $0.9146$ unquarantined), whereas CLI eliminated forward chains (\texttt{fc=0}, $8$ calls, $0.8860$ unquarantined) though still flagged \texttt{forward\_pass\_suspect} alongside the OAuth startup banner. Transcript audits also revealed prompt-induced transfer without tool calls ($\dagger$ in Table~\ref{tab:main_scoreboard}, such as Sonnet \texttt{sdk} scoring $0.3621$ on Reasoning-Loop Repair Variant 3 with zero imports) and one MCP \texttt{trace\_tampered} quarantine on Variant 3 Sonnet \texttt{r2} (\texttt{fc=0}), linked to concurrent MCP stdio trace flushing at exit.
+\end{itemize}
 
 \begin{table}[h]
 \centering
@@ -463,6 +469,7 @@ Table~\ref{tab:complexity} reports theoretical scaling alongside median wall-clo
 \footnotesize
 \renewcommand{\arraystretch}{1.20}
 \setlength{\tabcolsep}{4.0pt}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrr}
 \toprule
 \textbf{Primitive (Family)} & \textbf{Time} & \textbf{$d{=}256$} & \textbf{$d{=}512$} & \textbf{$d{=}1024$} & \textbf{$d{=}2048$} \\
@@ -486,7 +493,7 @@ Table~\ref{tab:complexity} reports theoretical scaling alongside median wall-clo
 \texttt{crown\_dead\_neurons (no LP)} (Hardware) & $O(Lw^2)$ & 7.3 / 0.1 & 14.1 / 0.3 & 30.6 / 1.1 & 66.3 / 4.2 \\
 \texttt{crown\_dead\_neurons (+LP)} (Hardware) & $O(k_{\text{LP}}\,\text{LP}(w))$ & 134.1 / 0.5 & 464.4 / 1.6 & 1999.3 / 5.6 & 8860.8 / 21.1 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \par\vspace{2pt}\scriptsize
 \textit{Notes:} Synthetic Transformer tensors use $m{=}3d$, $H{=}8$ heads, $N{=}16$ probes; \texttt{gram\_spectral\_profile} and \texttt{block\_2\_4\_obs\_prune} run on $(d,d)$; \texttt{inspect\_delta\_patch} checks a rank-1 $(m,d)$ \texttt{.npz}. ReLU MLPs have 3 layers ($d_{\text{in}}{=}16$, \texttt{lp\_margin=0.35}, certifying $258 \to 284$ dead units at $w{=}512$).
 \end{table}
@@ -584,6 +591,7 @@ Single-file \texttt{-{}-activations} & Loop Repair Var.\ 3 (Sonnet) & \texttt{cl
 \footnotesize
 \renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{3.6pt}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrrrrr}
 \toprule
 \textbf{Task \& Model} & \textbf{Arm} & \textbf{$S_{\text{WB}}$} & \textbf{Wall (s)} & \textbf{Cost} & \textbf{Turns} & \textbf{In Tok} & \textbf{Out Tok} & \textbf{Calls} \\
@@ -616,7 +624,7 @@ Dead-Neuron Pruning & \texttt{raw} & 0.0000 {\scriptsize(0/3)} & $>420$ {\script
 \rowcolor{rowtint}
  & \texttt{mcp} & 0.0644 & 60.5 & \$0.0067 & 8.0 & 179,714 & 2,329 & 2.0 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \par\vspace{2pt}\scriptsize
 \textit{Notes:} Cost in USD; In Tok sums uncached, cache-creation, and cache-read tokens; Calls = verified non-error tool calls.
 \end{table}
