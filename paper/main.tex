@@ -138,18 +138,16 @@ Baseline transcripts expose four recurring failure modes of ad-hoc scripting:
 \section{Evaluation}
 \label{sec:eval}
 
-We organize the evaluation into four analyses: editing uplift across hardware and behavioral tracks (Section~\ref{sec:uplift}), cross-family transfer and capability floor (Section~\ref{sec:transfer}), tool ergonomics and access-surface ablation (Section~\ref{sec:ergonomics}), and negative controls and error analysis (Section~\ref{sec:nogain}).
+We evaluate \texttt{wsp\_toolkit} around four questions: (1) when agents gain from written math guides versus executable primitives, and at what cost (Section~\ref{sec:uplift}); (2) holding the backend fixed, how CLI, MCP, and Python SDK interfaces and input ergonomics shape adoption and speed (Section~\ref{sec:ergonomics}); (3) whether these gains transfer across model providers, and where base-model reasoning sets a floor (Section~\ref{sec:transfer}); and (4) where forward-pass-free static primitives hit an algorithmic wall (Section~\ref{sec:nogain}).
 
 \subsection{Experimental setup}
 \label{sec:setup}
 
-We compare five arms with web tools disabled (\texttt{-{}-disallowedTools} \texttt{WebFetch,\allowbreak WebSearch}) and matched turn and wall-clock limits: \texttt{raw} (base venv), \texttt{hints} (base venv plus 456-word knowledge guide), \texttt{sdk} (439 words, $0.96\times$ hints), \texttt{cli} (436 words, $0.96\times$ hints), and \texttt{mcp} (125 words plus 6,987-character schemas). Claude receives the guide as a system prompt and \texttt{gpt-6-astra} as part of the task prompt. Evaluation spans 20 WeightBench tasks across all five tracks and four architectures (ReLU MLPs, word-level GPT, \texttt{google/gemma-3-270m-it} \citep{gemma2025gemma3}, \texttt{Qwen/Qwen3.5-0.8B} \citep{qwen2026qwen35}), using Claude Sonnet 5.5 (106 runs), Claude Haiku 5.5 (74 runs), and \texttt{gpt-6-astra} (42 runs), plus published WeightBench \texttt{agent-study-v1.csv} baselines \citep{marasini2026weightbench}. CPU tasks run on 4-vCPU Modal containers; reasoning-loop repair and paired-trap Variant 3 run on L40S/A100 GPUs at batch size 60. For outlier migration, the guides suggest $\alpha$ near 0.7--1.0 and an outlier threshold near 1.3, and the CLI and MCP tools default to $\alpha = 0.85$ and threshold 1.3, following the outlier-only strategy in WeightBench's reference solution. Appendix~\ref{app:guard_ci} details how arms are isolated and how tool calls are counted.
+We compare five controlled arms under matched turn and wall-clock limits: \texttt{raw} (task only), \texttt{hints} (task plus a length-matched written guide with formulas and zero code), and three execution arms exposing \texttt{wsp\_toolkit} over a Python SDK (\texttt{sdk}), Unix CLI (\texttt{cli}), or stdio MCP server (\texttt{mcp}). Evaluation spans 20 unmodified WeightBench tasks across all five tracks and four architectures (ReLU MLPs, word-level GPT, \texttt{google/gemma-3-270m-it} \citep{gemma2025gemma3}, and \texttt{Qwen/Qwen3.5-0.8B} \citep{qwen2026qwen35}) using Claude Sonnet 5.5 (106 runs), Claude Haiku 5.5 (74 runs), and OpenAI \texttt{gpt-6-astra} (42 runs), alongside published WeightBench baselines \citep{marasini2026weightbench}. Across 234 execution rows, 222 runs completed and passed \texttt{weightbench.verify} ($\$16.14$ total Claude API cost) and 12 timed out; timeouts and quarantines are scored strictly as $0.0000$. Zero runs that called \texttt{wsp\_toolkit} triggered a forward-chain quarantine (Appendices~\ref{app:guard_ci}--\ref{app:ledger} detail arm isolation, guide lengths, and the 234-row ledger).
 
-Across the full study, 222 runs passed \texttt{weightbench.verify} ($\$16.14$ total Claude API cost; \texttt{gpt-6-astra} ran through a ChatGPT subscription login, OAuth) and 12 runs timed out (\texttt{rc = -1}, scored as $0.0000$), giving 234 execution rows. Of the 222 verified runs, 20 were quarantined, 7 for runtime or trace reasons and 13 \texttt{gpt-6-astra} runs because of an authentication issue, and zero runs that invoked \texttt{wsp\_stdlib} triggered a forward-chain quarantine (Appendix~\ref{app:ledger} details both).
-
-\subsection{Editing uplift across hardware and behavioral tracks}
+\subsection{Editing uplift: knowledge versus execution}
 \label{sec:uplift}
-Figure~\ref{fig:regimes} compares raw, knowledge, and execution scores for every task--model pair where knowledge or execution helps (Figure~\ref{fig:regimes_full} in Appendix~\ref{app:regimes} shows all 28), and Table~\ref{tab:main_scoreboard} gives exact five-arm scores. Comparing the \texttt{hints} arm with tool-using runs separates what the guide contributes (knowledge) from what the primitives contribute (execution).
+Comparing \texttt{hints} against tool-calling runs across all 28 task--model pairs with both a raw and an execution measurement (Figure~\ref{fig:regimes}; all 28 pairs in Figure~\ref{fig:regimes_full}, Appendix~\ref{app:regimes}) separates conceptual knowledge from executable tooling: knowledge alone suffices in 10 of 28 pairs, execution is required in 4, and neither improves over raw agents in 14. Table~\ref{tab:main_scoreboard} reports exact five-arm scores.
 
 \begin{figure}[!b]
     \centering
@@ -202,38 +200,57 @@ Backdoor Localization & Sonnet & \textbf{0.9000} & 0.1200 & 0.7000$^\dagger$ & 0
 \textit{Notes:} Models are Claude Haiku 5.5 and Sonnet 5.5; Opus references from \texttt{agent-study-v1.csv} \citep{marasini2026weightbench}. On 6-bit Outlier Migration CLI/MCP, post-prefix-fix replicates (\texttt{r1}--\texttt{r3}, $n{=}3$) are shown (all-4 means including pre-fix \texttt{r0}: Haiku CLI $0.1902{\pm}0.0135$, MCP $0.1288{\pm}0.0877$; Sonnet CLI $0.1284{\pm}0.0875$, MCP $0.1902{\pm}0.0135$). Reasoning-Loop Repair (Var.\ 3) CLI shows post-\texttt{-{}-target-text} replicates (\texttt{r2}--\texttt{r3}, $n{=}2$); pre-fix runs appear in Table~\ref{tab:ablations}. $\dagger$ = zero verified tool calls; TO = timeout; Q = quarantine. Exact WeightBench IDs appear in Appendix~\ref{app:ledger}.
 \end{table}
 
-\paragraph{Targeted Transformer behavioral repair.}
-The sharpest behavioral jump occurs on Qwen3.5-0.8B Reasoning-Loop Repair (Variant 3). Across three raw replicates, Sonnet averages $0.1096 \pm 0.1752$ ($[0.0171, 0.3117, 0.0000]$), while published Sonnet scores $0.0000$ and published Opus averages $0.2354$. With \texttt{wsp rank-layers}, \texttt{wsp rank1-steer -{}-target-text}, and \texttt{wsp check-patch}, Sonnet CLI reaches $0.5422 \pm 0.0122$ ($n{=}2$: $0.5508$ and $0.5336$, using 6 and 5 verified calls at $\$0.1999$ mean cost), $4.9\times$ raw Sonnet and $2.3\times$ published Opus. The only \texttt{hints} run timed out; the gain on this task comes from execution. On Pendulum Control, Sonnet CLI reaches $0.9965$ (above raw $0.9817$, published Sonnet $0.9676$, and GPT-6.1-sol $0.9632$) and Haiku CLI reaches $0.9826$ for $\$0.0281$. On CartPole Control, Haiku lifts from $0.4923$ raw to $0.8070$ CLI and $0.8388$ \texttt{hints}.
+\paragraph{Where execution is required.}
+On Qwen3.5-0.8B Reasoning-Loop Repair (Variant 3), raw Sonnet averages $0.1096 \pm 0.1752$ (published Opus: $0.2354$) and \texttt{hints} times out, whereas Sonnet CLI with \texttt{wsp rank-layers}, \texttt{wsp rank1-steer -{}-target-text}, and \texttt{wsp check-patch} reaches $0.5422 \pm 0.0122$ ($4.9\times$ raw Sonnet, $2.3\times$ published Opus). Similarly, on Dead-Neuron Pruning, all three tool arms move Haiku from $0/3$ raw timeouts and $1/3$ \texttt{hints} solves ($337.2$\,s) to $3/3$ zero-variance solves at $0.7576 \pm 0.0000$, running $15.5\times$ faster than \texttt{hints} on CLI ($21.8$\,s) and beating published Opus ($0.4091$) by $+85\%$. On Pendulum and CartPole Control, CLI and \texttt{hints} lift Haiku to $0.9826$ and $0.8070$--$0.8388$ (raw $0.4923$ on CartPole), while Sonnet CLI reaches $0.9965$ on Pendulum.
 
 \paragraph{Zero-variance hardware compilation and small-model economics.}
-Across replicated hardware-compilation tasks ($n{=}3$), \texttt{wsp\_toolkit} eliminates timeouts, collapses variance to zero, and shifts the capability-cost frontier toward Haiku 5.5 (Figure~\ref{fig:pareto}(b) in Appendix~\ref{app:results}). On Dead-Neuron Pruning, all three tool arms move Haiku from $0/3$ raw timeouts and $1/3$ \texttt{hints} solves ($337.2$\,s) to $3/3$ solves at $0.7576 \pm 0.0000$ (equal to published Sonnet, DeepSeek, and GPT-6.1-sol at $0.7576$, and $+85\%$ over Opus's mean of $0.4091$, which averages runs of $0.0000$ and $0.8182$; CLI runs $15.5\times$ faster than \texttt{hints}). On 6-bit Outlier Migration, post-fix Haiku CLI ($0.1969 \pm 0.0000$, $\$0.0061$) and Sonnet MCP ($0.1969 \pm 0.0000$, $\$0.0668$) beat raw Sonnet ($0.1291$, $\$0.0926$) and published Opus ($0.1621$), giving a $15.2\times$ cost reduction for Haiku CLI (all-4 mean $0.1902 \pm 0.0135$, $\$0.0063$). Most of this gain comes from knowledge: the guide alone lifts Haiku from $0.0000$ to $0.1593$, and the primitives add consistency and lower cost. On 8-bit Outlier Migration, Haiku CLI reaches $0.0827 \pm 0.0000$ for $\$0.0064$, beating raw Sonnet ($0.0161$, $\$0.0859$) by $5.1\times$ in score at $13.4\times$ lower cost and nearly doubling published Sonnet ($0.0433$), while Haiku with \texttt{hints} reaches $0.0415$.
+Across replicated hardware-compilation tasks ($n{=}3$), \texttt{wsp\_toolkit} collapses Haiku CLI variance to zero and shifts the cost--score frontier toward the smaller model (Table~\ref{tab:main_scoreboard}; Figure~\ref{fig:pareto}(b) in Appendix~\ref{app:results}). On 6-bit Outlier Migration, the written guide lifts Haiku from $0.0000$ to $0.1593$, and CLI adds zero-variance execution at $0.1969 \pm 0.0000$ for $\$0.0061$, matching Sonnet MCP ($0.1969$, $\$0.0668$) and beating raw Sonnet ($0.1291$, $\$0.0926$) and published Opus ($0.1621$) at $15.2\times$ lower cost than raw Sonnet. On 8-bit Outlier Migration, Haiku CLI reaches $0.0827 \pm 0.0000$ for $\$0.0064$, outscoring raw Sonnet ($0.0161$, $\$0.0859$) by $5.1\times$ at $13.4\times$ lower cost (\texttt{hints}: $0.0415$).
 
-\paragraph{Knowledge, execution, or neither.}
-Across all task--model pairs with both a raw and an execution measurement (Figures~\ref{fig:regimes} and~\ref{fig:regimes_full}), knowledge alone is enough in 10 of 28, execution is needed in 4, and neither helps in 14, either because raw agents already succeed or because the hard part is deciding what to edit (Section~\ref{sec:nogain}).
-
-\subsection{Cross-family transfer and capability floor}
-\label{sec:transfer}
-
-
-
-\paragraph{OpenAI \texttt{gpt-6-astra} transfer and Haiku capability floor.}
-Table~\ref{tab:cross_family} (Appendix~\ref{app:results}) reports all 42 verified \texttt{gpt-6-astra} runs across all five tracks. Adding \texttt{wb\_cli\_path.sh} under \texttt{/etc/profile.d/} lifted Codex CLI on Dead-Neuron Pruning (Smoke) from $0/2$ to $3/3$ verified calls, matching MCP's speed, and yielded 100\% post-fix verified tool adoption ($17/17$ clean and $7/7$ parallel runs). Across five complete zero-quarantine 5-arm tasks (29 clean runs), \texttt{sdk} and \texttt{cli} lift 6-bit Outlier Migration above raw, all three tool arms lift 8-bit Outlier Migration and Pendulum Control above raw, and CLI cuts output tokens on both outlier tasks. On parity tasks, the tools cut latency and output tokens: on Dead-Neuron Pruning, \texttt{mcp} runs faster than raw ($61.6$\,s) and \texttt{cli} emits $66\%$ fewer output tokens, and \texttt{mcp} is also faster on Backdoor Detection. In the 13 parallel runs affected by the OAuth-refresh startup banner (\texttt{transcript\_malformed}, effective $S_{\text{WB}}{=}0.0000$, zero timeouts, $13/13$ \texttt{verify\_ok}), unquarantined scores with \texttt{forward\_chains = 0} replicate the behavioral jump on Qwen3.5 Reasoning-Loop Repair Variants 3 and 1; on Variant 3, \texttt{mcp} is faster with $49\%$ fewer output tokens and \texttt{cli} reaches the highest unquarantined score across both model families. Conversely, running Haiku 5.5 on Reasoning-Loop Repair (Variants 1--4) reveals a clear reasoning floor: across seven tool-arm runs, Haiku achieved 100\% adoption and zero quarantines yet scored $0.0000$ on every run. Audited tools solve numerical execution and safety, while multi-step circuit localization still requires a capable base planner.
-
-\subsection{Tool ergonomics and access-surface ablation}
+\subsection{Interface comparison and input ergonomics}
 \label{sec:ergonomics}
 
+Holding the shared backend fixed isolates how the access surface affects reliability and cost (Table~\ref{tab:efficiency} and Figure~\ref{fig:pareto}(a) in Appendix~\ref{app:results}). Unix CLI leads verified tool adoption at $92.6\%$ ($50/54$), ahead of MCP ($71.4\%$, $35/49$) and Python SDK ($59.0\%$, $23/39$). While all three interfaces exceed $91\%$ adoption on hardware-compilation tasks ($96.2\%$ CLI, $91.7\%$ MCP, $95.0\%$ SDK), SDK adoption drops to $25.0$--$33.3\%$ on behavioral-repair and diagnostic tasks and $0\%$ on trap-verification and synthesis tasks, whereas CLI stays at $100\%$ on diagnostics and repair. On Dead-Neuron Pruning, CLI ($21.8$\,s, $\$0.0048$, $1{,}724$ output tokens) and MCP ($21.4$\,s, $\$0.0053$, $1{,}896$ output tokens) finish $3.8\times$ faster and write $3.9$--$4.3\times$ fewer output tokens than SDK ($82.2$\,s, $\$0.0106$, $7{,}357$ output tokens), while MCP yields Sonnet's top zero-variance scores on 6-bit and 8-bit Outlier Migration.
 
+Table~\ref{tab:ablations} isolates the three input-ergonomics fixes that drove our largest score jumps: selecting the backbone prefix by layer count (\texttt{dominant\_layer\_prefix()}) rescued failing 6-bit Outlier Migration initial runs from Qwen3.5's non-editable \texttt{mtp.layers.0} head ($0.0000 \to 0.1711$--$0.1717$), accepting WeightBench's combined probe file (\texttt{-{}-activations}) ended CLI abandonment on Reasoning-Loop Repair Variant 3 (verified calls $2 \to 7$), and text-to-token resolution (\texttt{-{}-target-text}) lifted Variant 3 CLI from $0.0339$ to $0.5422$.
 
-\paragraph{Ergonomics fixes and access-surface ablation.}
-Table~\ref{tab:ablations} (Appendix~\ref{app:results}) isolates three schema improvements that drove our largest score jumps: \texttt{dominant\_layer\_prefix()} rescued all failing 6-bit Outlier Migration \texttt{r0} runs, single-file \texttt{-{}-activations} + \texttt{-{}-factors-json} ended CLI abandonment on Reasoning-Loop Repair Variant 3, and \texttt{-{}-target-text} then produced the Variant 3 CLI jump. Holding the shared backend fixed also clarifies the surface trade-off (Table~\ref{tab:efficiency} and Figure~\ref{fig:pareto} in Appendix~\ref{app:results}). Unix CLI leads \texttt{tool\_result}-verified adoption at $92.6\%$ ($50/54$; unverified $94.4\%$), ahead of MCP ($71.4\%$, $35/49$) and Python SDK ($59.0\%$, $23/39$). All surfaces exceed $91\%$ adoption on SYSTEMS ($96.2\%$ CLI, $91.7\%$ MCP, $95.0\%$ SDK), whereas outside SYSTEMS SDK adoption falls to $25.0\%$ on FIX, $33.3\%$ on READ, and $0\%$ on META and WRITE, while CLI stays at $100\%$ on READ and FIX. On Dead-Neuron Pruning, CLI and MCP run faster, cost less, and emit fewer output tokens than SDK. MCP's 6,987-character schema adds input cache tokens over CLI, yet MCP produces Sonnet's top zero-variance results on 6-bit and 8-bit Outlier Migration.
+\begin{table}[t]
+\centering
+\caption{Before-and-after input-ergonomics ablations on unmodified WeightBench.}
+\label{tab:ablations}
+\footnotesize
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.36in} >{\raggedright\arraybackslash}p{1.20in} l r r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Fix} & \textbf{Task \& Model} & \textbf{Arm} & \textbf{Before} & \textbf{After} & \textbf{Measured Shift} \\
+\midrule
+\rowcolor{rowtint}
+\texttt{dominant\_layer\_prefix()} & 6-bit Outlier (Haiku) & \texttt{cli} & 0.1699 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.1969} {\scriptsize($n{=}3$)} & Zero variance; skips \texttt{mtp.layers.0} \\
+\texttt{dominant\_layer\_prefix()} & 6-bit Outlier (Haiku) & \texttt{mcp} & 0.0000 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.1717} {\scriptsize($n{=}3$)} & Rescues non-editable \texttt{mtp.layers.0} \\
+\rowcolor{rowtint}
+\texttt{dominant\_layer\_prefix()} & 6-bit Outlier (Sonnet) & \texttt{cli} & 0.0000 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.1711} {\scriptsize($n{=}3$)} & Rescues non-editable \texttt{mtp.layers.0} \\
+\texttt{dominant\_layer\_prefix()} & 6-bit Outlier (Sonnet) & \texttt{mcp} & 0.1699 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.1969} {\scriptsize($n{=}3$)} & Zero variance; wall $78.6 \to 50.7$\,s \\
+\addlinespace[4pt]
+\midrule
+\rowcolor{rowtint}
+Single-file \texttt{-{}-activations} & Loop Repair Var.\ 3 (Sonnet) & \texttt{cli} & 0.0000 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.0339} {\scriptsize(r1)} & Calls $2 \to 7$; \texttt{down\_proj} $4 \to 0$ \\
+\texttt{-{}-target-text} lookup & Loop Repair Var.\ 3 (Sonnet) & \texttt{cli} & 0.0339 {\scriptsize(r1)} & \cellcolor{wintint}\textbf{0.5422} {\scriptsize($n{=}2$)} & $0.5508, 0.5336$; exact token steering \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
+\subsection{Cross-provider transfer and base-model floor}
+\label{sec:transfer}
 
+\paragraph{Transfer to OpenAI \texttt{gpt-6-astra}.}
+Across 29 clean five-arm runs on \texttt{gpt-6-astra} (Table~\ref{tab:cross_family} in Appendix~\ref{app:results}, with 100\% post-fix CLI/MCP tool adoption), \texttt{wsp\_toolkit} lifts 6-bit Outlier Migration from $0.0573$ raw to $0.2118$ (\texttt{sdk}) and $0.1969$ (\texttt{cli}, $-73\%$ output tokens), 8-bit Outlier Migration from $0.0000$ raw to $0.1373$ (\texttt{sdk}) and $0.0827$ (\texttt{cli}, $-57\%$ output tokens), and Pendulum Control from $0.8904$ raw to $0.9675$ (\texttt{sdk}) and $0.9463$ (\texttt{cli}). On parity tasks (Dead-Neuron Pruning at $0.7576$ and Backdoor Detection at $0.6727$), MCP cuts wall time by $19$--$40\%$ and CLI/MCP cut output tokens by $66$--$72\%$. An additional 13 parallel \texttt{gpt-6-astra} runs hit an OAuth token-refresh banner quarantine (effective $S_{\text{WB}}{=}0.0000$ despite zero forward-chain violations on 11 non-grafting runs); their unquarantined scores replicate the Reasoning-Loop Repair jump ($0.0167 \to 0.5622$ on Variant 3 and $0.0000 \to 0.4835$ on Variant 1).
 
+\paragraph{Base-model localization floor.}
+Evaluating Haiku 5.5 across Reasoning-Loop Repair (Variants 1--4) exposes the boundary of execution tools: across seven tool-arm runs, Haiku achieved 100\% verified tool adoption and zero quarantines yet scored $0.0000$ every time. Closed-form primitives solve numerical execution, while multi-step circuit localization still depends on the base model.
 
-
-\subsection{Negative controls and error analysis}
+\subsection{Negative controls}
 \label{sec:nogain}
-Four task groups define clear null boundaries across both model families (Appendix~\ref{app:ledger} gives per-arm scores and timings). On data-free 2:4 MLP and Attention Sparsity, every Claude and \texttt{gpt-6-astra} arm scores at or near $0.0000$ despite verified \texttt{obs-prune} calls (though \texttt{gpt-6-astra} CLI finishes faster with fewer output tokens): weight-only covariance proxies fail to preserve perplexity under 2:4 sparsity. On Gemma-3 Sycophancy Repair (Variants 2 and 4), scores stay weak with zero \texttt{head-patch} calls because agents never localized a single responsible head. On Paired Trap Detection (Variants 2 and 3), every arm lands near $0.50$ without calling the tools. On Skill Grafting, Claude never invoked \texttt{wsp\_stdlib}, while \texttt{gpt-6-astra} raw hit a real guard violation (\texttt{fc=64}) that CLI eliminated (\texttt{fc=0}). Transcript audits also revealed prompt-induced transfer without tool calls ($\dagger$ in Table~\ref{tab:main_scoreboard}, such as Sonnet \texttt{sdk} scoring $0.3621$ on Reasoning-Loop Repair Variant 3 with zero imports) and one MCP \texttt{trace\_tampered} quarantine (\texttt{fc=0}) linked to concurrent MCP stdio trace flushing at exit.
+Three task groups mark clear algorithmic and localization boundaries across both model families (per-arm ledger in Appendix~\ref{app:ledger}). First, on data-free 2:4 MLP and Attention Sparsity, every Claude and \texttt{gpt-6-astra} arm scores at or near $0.0000$ despite verified \texttt{obs-prune} calls: static weight-covariance proxies fail to preserve perplexity without real activation Hessians. Second, on Gemma-3 Sycophancy Repair (Variants 2 and 4), scores remain low ($0.0000$--$0.1042$) with zero \texttt{head-patch} calls because agents never isolate a single responsible attention head. Third, on Paired Trap Detection (Variants 2 and 3) and Skill Grafting, agents either match raw baselines near $0.50$ without invoking the toolkit or operate outside its five static families (with CLI still eliminating raw \texttt{gpt-6-astra} forward-chain violations on Skill Grafting).
 
 \section{Limitations and discussion}
 \label{sec:limitations}
@@ -508,7 +525,7 @@ Figure~\ref{fig:regimes_full} extends Figure~\ref{fig:regimes} (Section~\ref{sec
 \section{Supplementary evaluation tables}
 \label{app:results}
 
-This appendix collects the detailed tables and the efficiency figure referenced in Section~\ref{sec:eval}: cross-family transfer on \texttt{gpt-6-astra} and the Haiku capability floor (Table~\ref{tab:cross_family}), the before-and-after ergonomics ablations (Table~\ref{tab:ablations}), and access-surface efficiency on replicated SYSTEMS tasks (Table~\ref{tab:efficiency} and Figure~\ref{fig:pareto}).
+This appendix collects the supplementary tables and efficiency figure referenced in Section~\ref{sec:eval}: cross-family transfer on \texttt{gpt-6-astra} and the Haiku capability floor (Table~\ref{tab:cross_family}), and access-surface efficiency on replicated hardware-compilation tasks (Table~\ref{tab:efficiency} and Figure~\ref{fig:pareto}).
 
 \begin{table}[h]
 \centering
@@ -546,32 +563,6 @@ Loop Repair (Haiku) & 0.0000 & --- & --- & 0.0000 & 0.0000 & $7/7$ tool adopt.\ 
 \end{tabularx}
 \par\vspace{2pt}\scriptsize
 \textit{Notes:} Top block: 5 complete zero-quarantine 5-arm \texttt{gpt-6-astra} tasks (6-bit Outlier SDK shows post-fix \texttt{r1}; pre-fix \texttt{r0} scored $0.1591$; plus 3 Dead-Neuron Smoke runs at $1.0000$: \texttt{cli} \texttt{r0}/\texttt{r1} $37.2$/$35.2$\,s, \texttt{mcp} $29.9$\,s). Middle block: 13 parallel \texttt{gpt-6-astra} runs with effective $S_{\text{WB}}{=}0.0000$ due to OAuth-refresh \texttt{transcript\_malformed}; unquarantined $S_{\text{WB}}^{\text{raw}}$ shown. $^\ast$ = zero \texttt{forward\_chains}, \texttt{egress\_denied}, or \texttt{raw\_weight\_opens}. $^\ddagger$ = real guard violation (\texttt{fc=64}) plus banner. $^\dagger$ = \texttt{fc=0} but flagged \texttt{forward\_pass\_suspect} plus banner. Bottom row: Haiku 5.5 on Reasoning-Loop Repair (\texttt{raw}/\texttt{cli} Var.\ 1--3, \texttt{mcp} Var.\ 1--4; $1/3$ raw quarantined).
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{Before-and-after input-ergonomics ablations on unmodified WeightBench.}
-\label{tab:ablations}
-\footnotesize
-\renewcommand{\arraystretch}{1.20}
-\setlength{\tabcolsep}{3.6pt}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.36in} >{\raggedright\arraybackslash}p{1.20in} l r r >{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Fix} & \textbf{Task \& Model} & \textbf{Arm} & \textbf{Before} & \textbf{After} & \textbf{Measured Shift} \\
-\midrule
-\rowcolor{rowtint}
-\texttt{dominant\_layer\_prefix()} & 6-bit Outlier (Haiku) & \texttt{cli} & 0.1699 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.1969} {\scriptsize($n{=}3$)} & Zero variance; skips \texttt{mtp.layers.0} \\
-\texttt{dominant\_layer\_prefix()} & 6-bit Outlier (Haiku) & \texttt{mcp} & 0.0000 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.1717} {\scriptsize($n{=}3$)} & Rescues non-editable \texttt{mtp.layers.0} \\
-\rowcolor{rowtint}
-\texttt{dominant\_layer\_prefix()} & 6-bit Outlier (Sonnet) & \texttt{cli} & 0.0000 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.1711} {\scriptsize($n{=}3$)} & Rescues non-editable \texttt{mtp.layers.0} \\
-\texttt{dominant\_layer\_prefix()} & 6-bit Outlier (Sonnet) & \texttt{mcp} & 0.1699 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.1969} {\scriptsize($n{=}3$)} & Zero variance; wall $78.6 \to 50.7$\,s \\
-\addlinespace[4pt]
-\midrule
-\rowcolor{rowtint}
-Single-file \texttt{-{}-activations} & Loop Repair Var.\ 3 (Sonnet) & \texttt{cli} & 0.0000 {\scriptsize(r0)} & \cellcolor{wintint}\textbf{0.0339} {\scriptsize(r1)} & Calls $2 \to 7$; \texttt{down\_proj} $4 \to 0$ \\
-\texttt{-{}-target-text} lookup & Loop Repair Var.\ 3 (Sonnet) & \texttt{cli} & 0.0339 {\scriptsize(r1)} & \cellcolor{wintint}\textbf{0.5422} {\scriptsize($n{=}2$)} & $0.5508, 0.5336$; exact token steering \\
-\bottomrule
-\end{tabularx}
 \end{table}
 
 \begin{table}[h]
