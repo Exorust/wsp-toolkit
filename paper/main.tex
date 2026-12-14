@@ -97,13 +97,13 @@ Across 20 tasks spanning all five WeightBench tracks and three models from two p
 
 WSP modifies trained networks through closed-form weight deltas $\Delta W$ \citep{takehi2026wsp}. WeightBench \citep{marasini2026weightbench} standardizes WSP across five task tracks: READ (static diagnostics), FIX (surgical patching), META (trap verification), WRITE (weight synthesis), and SYSTEMS (hardware-aware compilation).
 
-Each episode runs in an isolated sandbox that meters activation reads and blocks unmetered forward passes: any nonlinear chain of weight contractions outside the probe budget triggers a quarantine that zeroes the run's score. Agents must inspect activations through WeightBench's probe interface rather than running inference directly. On exit, WeightBench verifies the trace and computes $S_{\text{WB}} \in [0, 1]$ from task accuracy, Massive Multitask Language Understanding (MMLU; \citealp{hendrycks2021mmlu}) preservation, sparsity, and compute.
+Each episode runs in an isolated sandbox that meters activation reads and blocks unmetered forward passes: any nonlinear chain of weight contractions outside the probe budget triggers a quarantine that zeroes the run's score. Agents must inspect activations through WeightBench's probe interface; running inference directly is disallowed. On exit, WeightBench verifies the trace and computes $S_{\text{WB}} \in [0, 1]$ from task accuracy, Massive Multitask Language Understanding (MMLU; \citealp{hendrycks2021mmlu}) preservation, sparsity, and compute.
 
 Baseline transcripts expose four recurring failure modes of ad-hoc scripting:
 \begin{itemize}
     \item \textbf{Solver timeouts.} Coding convex bound verifiers (IBP/CROWN+LP; \citealp{gowal2018ibp,zhang2018crown}), SmoothQuant scale migration \citep{xiao2023smoothquant}, or 2:4 OBS pruning \citep{hassibi1993obs,frantar2023sparsegpt} from scratch burns turns on edit-debug cycles; raw Haiku timed out on all 3 dead-neuron pruning runs.
     \item \textbf{Guard-triggering shortcuts.} Common patterns like thresholding a SwiGLU gate between two matrix multiplies look like an unmetered forward pass and zero the run (quarantining 3/39 raw and 2/35 hints runs).
-    \item \textbf{Editing unobserved hidden spaces.} Probes expose residual vectors $x \in \mathbb{R}^d$ rather than SwiGLU's hidden activations in $\mathbb{R}^m$ \citep{shazeer2020glu}, yet agents routinely default to editing $W_{\text{down}}$ \citep{arditi2024refusal} and score zero.
+    \item \textbf{Editing unobserved hidden spaces.} Probes expose residual vectors $x \in \mathbb{R}^d$, not SwiGLU's hidden activations in $\mathbb{R}^m$ \citep{shazeer2020glu}, yet agents routinely default to editing $W_{\text{down}}$ \citep{arditi2024refusal} and score zero.
     \item \textbf{Schema and naming edge cases.} Auxiliary heads (such as Qwen3.5's single-layer \texttt{mtp} head; \citealp{qwen2026qwen35}), base64 probe files, and text-to-token mappings silently break hand-written loaders (Section~\ref{sec:design}).
 \end{itemize}
 
@@ -112,31 +112,30 @@ Baseline transcripts expose four recurring failure modes of ad-hoc scripting:
 
 \texttt{wsp\_toolkit} pairs short usage guides with closed-form NumPy/SciPy functions for inspecting and editing model weights (Figure~\ref{fig:architecture}). Every operation uses textbook linear algebra or convex bounds (no gradient descent, no forward passes, and no task-specific rules) and is exposed identically over a CLI, MCP server, and Python SDK so we can compare interfaces fairly.
 
-\subsection{Five static-algebra primitive families}
-The primitives fall into five static-algebra families, each adapted from published methods: contrast, forensics, steering, hardware, and preflight (Appendix~\ref{app:api}, Table~\ref{tab:primitives}). Figure~\ref{fig:tool_cards} shows the nine primitives, one for each CLI subcommand and MCP tool, and the algorithm each implements. All nine are available through all three interfaces; the SDK additionally exposes null-space patching and dark-silicon SwiGLU compilation. Full SDK, CLI, and MCP signatures appear in Appendix~\ref{app:api}. Because three of five WeightBench tracks run entirely on CPU-only containers, we also measure cost: every Transformer primitive finishes in under 1.3\,s up to $d{=}2048$ with under 580\,MB of peak Python heap (Appendix~\ref{app:cpu}).
+\subsection{Five families and nine tools}
+\texttt{wsp\_toolkit} exposes nine file-backed tools across five static-algebra families (Figure~\ref{fig:tool_cards}; Appendix~\ref{app:api}), with every Transformer operation finishing in under 1.3\,s and 580\,MB on CPU up to $d{=}2048$ (Appendix~\ref{app:cpu}):
+\begin{itemize}
+    \item \textbf{Contrast (\texttt{rank-layers}).} Ranks Transformer layers by residual separation and linear SwiGLU contrast between failing and clean probes.
+    \item \textbf{Forensics (\texttt{forensics}).} Extracts rotation- and permutation-invariant diagnostics from weights alone: RoPE frequency-lag kernels, $W_O W_V$ and $W_Q^\top W_K$ head composition, Gram singular spectra, and SVD of weight deltas.
+    \item \textbf{Steering (\texttt{rank1-steer}, \texttt{head-patch}).} \texttt{rank1-steer} computes a background-protected rank-1 edit on $W_{\text{up}}$ via a dual ridge discriminant and a linearized SwiGLU gate toward a target token; \texttt{head-patch} applies low-rank or nullspace-projected updates to selected attention heads.
+    \item \textbf{Hardware (\texttt{crown-prune}, \texttt{migrate-outliers}, \texttt{obs-prune}).} \texttt{crown-prune} certifies provably dead ReLU neurons over an input box using IBP, backward CROWN relaxations, and optional triangle LPs; \texttt{migrate-outliers} performs data-free SmoothQuant channel rescaling from normalization layers into MLP weights; \texttt{obs-prune} runs block-4 Optimal Brain Surgeon 2:4 pruning from analytical weight covariances.
+    \item \textbf{Preflight (\texttt{inspect}, \texttt{check-patch}).} \texttt{inspect} lists parameter shapes, dtypes, and \texttt{config.json} metadata without loading full tensors; \texttt{check-patch} verifies candidate \texttt{.npz} deltas for NaN/Inf values, shape alignment, sparsity, rank, and relative norm before submission.
+\end{itemize}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.90\linewidth]{figures/fig2_tool_cards_9.pdf}
-    \caption{The nine primitives in \texttt{wsp\_stdlib}, one for each CLI subcommand and MCP tool, and the published algorithm each builds on. Each card links a published algorithm to its forward-pass-free, closed-form implementation in the shared backend; Appendix~\ref{app:cpu} lists CPU costs.}
+    \caption{The nine primitives in \texttt{wsp\_toolkit}, one for each CLI subcommand and MCP tool, and the published algorithm each builds on. Appendix~\ref{app:cpu} lists CPU costs.}
     \label{fig:tool_cards}
 \end{figure}
 
-
-
-\subsection{Four non-obvious design choices (and what breaks if removed)}
-
-\paragraph{1. Linear $0.72\,z$ gate surrogate (breaks without it: \texttt{forward\_chains = 1}).}
-Our rank-1 editor (\texttt{residual\_rank1\_edit}) linearizes the SwiGLU gate because thresholding it trips the forward-pass detector. It computes a rank-1 update $\Delta W_{\text{up}}^{(\ell)} = u_{\text{write}} v_{\text{res}}^\top$ that reads from the residual stream and leaves the unobserved $W_{\text{down}}^{(\ell)}$ untouched. Our first prototype selected positive gates with \texttt{pos\_mask = (gl\_mean > 0.0)} on the mean failing-state gate pre-activation $\bar{g}_{\text{pos}}$ before contracting with $W_{\text{down}}$, which \texttt{agent\_guard} counted as a forward chain (\texttt{forward\_chains = 1}). Because $\operatorname{SiLU}(z) = z\,\sigma(z)$ has the same sign as $z$ everywhere, we replace the mask with a linear slope $a = 0.72\,\bar{g}_{\text{pos}}$; with no threshold comparison between contractions, \texttt{forward\_chains = 0}. Appendix~\ref{app:design} gives the full construction.
-
-\paragraph{2. Dominant-prefix checkpoint resolution (breaks without it: auxiliary-head rejection).}
-Choosing the checkpoint prefix by layer count, not length, keeps the toolkit from editing the wrong head. Selecting the shortest prefix that matches \texttt{*.layers.<idx>.*} picks Qwen3.5's non-editable \texttt{mtp.layers.0.*} head as Layer~0, and \texttt{wb.py submit-delta} rejects the patch ($0.0000$). \texttt{dominant\_layer\_prefix()} instead maximizes \texttt{(distinct\_layer\_count, -len(prefix))}, which selects the 24-layer backbone deterministically.
-
-\paragraph{3. Single-file probe ingestion and \texttt{-{}-target-text} lookup (breaks without it: CLI abandonment and mis-targeted steering).}
-Matching WeightBench's file formats and letting agents name the target token as text keeps agents on the CLI and points steering at the right token. WeightBench writes one combined base64 probe file (\texttt{wb.py probe activations -o act.json}). When the CLI required pre-split \texttt{-{}-pos}/\texttt{-{}-neg} arrays, Sonnet abandoned it for hand-written \texttt{down\_proj} scripts ($0.0000$). Adding \texttt{-{}-activations} and \texttt{-{}-factors-json} raised adoption to $100\%$, but agents still omitted \texttt{-{}-target-token-id} and steered toward pre-onset thinking ($0.0339$). Adding \texttt{-{}-target-text}, which resolves a closing delimiter to its token ID (Appendix~\ref{app:design}), lifted Reasoning-Loop Repair (Variant 3) CLI to $0.5422 \pm 0.0122$ (Section~\ref{sec:eval}).
-
-\paragraph{4. Pure-stdlib MCP transport (breaks without it: \texttt{BlockedModule}).}
-Stock Python MCP SDKs import \texttt{httpx} transitively, which collides with \texttt{agent\_guard}'s list of blocked modules (\texttt{BLOCKED\_MODULES}). Our pure-standard-library JSON-RPC server (Appendix~\ref{app:design}) loads with no blocked modules (\texttt{blocked = []}), emits one guard trace on exit, and exposes all nine tools.
+\subsection{Key research insights}
+\begin{itemize}
+    \item \textbf{Linearized SwiGLU steering avoids unobserved hidden states.} Thresholding SwiGLU gate activations between matrix multiplies triggers forward-pass detection, and $W_{\text{down}}$ acts on hidden states that probes never expose. Because $\operatorname{SiLU}(z) = z\,\sigma(z)$ preserves the sign of $z$, \texttt{rank1-steer} replaces the nonlinear gate with a linear slope $a = 0.72\,\bar{g}_{\text{pos}}$ (Appendix~\ref{app:design}) and writes only to $W_{\text{up}}$, achieving $0.5422$ on Reasoning-Loop Repair (Variant 3) with zero forward chains.
+    \item \textbf{Static weight geometry reveals localized circuits, not distributed ones.} Spectral and composition checks (\texttt{forensics}) isolate rank-1 backdoors and attention-head anomalies without running inference, yet fail on distributed behaviors like sycophancy where no single head carries the signal.
+    \item \textbf{Convex and analytical bounds collapse hardware-compilation variance.} Replacing ad-hoc scripts with exact IBP/CROWN certification (\texttt{crown-prune}) and analytical SmoothQuant scaling (\texttt{migrate-outliers}) eliminates solver timeouts and reduces replicate variance to zero on dead-neuron pruning and outlier migration. By contrast, weight-only covariance proxies (\texttt{obs-prune}) fail on 2:4 sparsity, marking where real activation Hessians remain necessary.
+    \item \textbf{Input ergonomics decide adoption.} Two small schema details (selecting the backbone prefix by layer count to avoid auxiliary heads like Qwen3.5's \texttt{mtp} layer, and resolving target tokens from plain text via \texttt{-{}-target-text}) separated $0.000$ failures from $0.171$--$0.542$ solves (Section~\ref{sec:eval}).
+\end{itemize}
 
 \section{Implementation}
 \label{sec:impl}
