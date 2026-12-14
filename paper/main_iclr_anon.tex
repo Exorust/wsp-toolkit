@@ -121,9 +121,9 @@ We design \texttt{wsp\_stdlib} as two complementary components: written guides t
 \subsection{Five static-algebra primitive families}
 The primitives fall into five static-algebra families, each adapted from published methods: contrast, forensics, steering, hardware, and preflight (Appendix~\ref{app:api}, Table~\ref{tab:primitives}). Figure~\ref{fig:tool_cards} shows the nine primitives, one for each CLI subcommand and MCP tool, and the algorithm each implements. All nine are available through all three interfaces; the SDK additionally exposes null-space patching and dark-silicon SwiGLU compilation. Full SDK, CLI, and MCP signatures appear in Appendix~\ref{app:api}. Because three of five WeightBench tracks run entirely on CPU-only containers, we also measure cost: every Transformer primitive finishes in under 1.3\,s up to $d{=}2048$ with under 580\,MB of peak Python heap (Appendix~\ref{app:cpu}).
 
-\begin{figure}[t]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=\linewidth]{figures/fig2_tool_cards_9.pdf}
+    \includegraphics[width=0.90\linewidth]{figures/fig2_tool_cards_9.pdf}
     \caption{The nine primitives in \texttt{wsp\_stdlib}, one for each CLI subcommand and MCP tool, and the published algorithm each builds on. Each card links a published algorithm to its forward-pass-free, closed-form implementation in the shared backend; Appendix~\ref{app:cpu} lists CPU costs.}
     \label{fig:tool_cards}
 \end{figure}
