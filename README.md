@@ -129,7 +129,7 @@ wsp check-patch --delta steer_delta.npz --weights qwen3_5_0_8b/ --max-rank 1
 
 ---
 
-## Nine closed-form tools
+## 9 Primitive tools part of our Toolkit
 
 Click any card below to inspect that operation on the project website, or use the CLI and MCP mapping table underneath.
 
