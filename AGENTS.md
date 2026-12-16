@@ -45,14 +45,14 @@ Across 222 verified WeightBench runs, the Unix CLI (`wsp`) reached the highest a
 
 ## 3. MCP server setup (`wsp-mcp`)
 
-To expose all nine tools over stdio JSON-RPC 2.0 (using only the Python standard library), register `wsp-mcp`:
+To expose all nine tools over stdio JSON-RPC 2.0 with zero manual environment setup (`uvx` caches and runs `wsp-mcp` automatically):
 
 ```bash
 # Claude Code
-claude mcp add wsp -- wsp-mcp
+claude mcp add wsp -- uvx --from "git+https://github.com/Exorust/wsp-toolkit.git" wsp-mcp
 
 # Codex
-codex mcp add wsp -- wsp-mcp
+codex mcp add wsp -- uvx --from "git+https://github.com/Exorust/wsp-toolkit.git" wsp-mcp
 ```
 
 Or add this block to `.mcp.json`, `~/.claude.json`, or `.cursor/mcp.json`:
@@ -61,8 +61,8 @@ Or add this block to `.mcp.json`, `~/.claude.json`, or `.cursor/mcp.json`:
 {
   "mcpServers": {
     "wsp": {
-      "command": "wsp-mcp",
-      "args": []
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Exorust/wsp-toolkit.git", "wsp-mcp"]
     }
   }
 }
