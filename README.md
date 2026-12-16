@@ -2,17 +2,15 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="wsp_toolkit: Closed-form static-algebra standard library for Weight-Space Programming" src="assets/hero-light.svg" width="100%">
+    <img alt="wsp_toolkit: Weight-Space Programming Needs a Standard Library. Allow Models to understand models." src="assets/hero-light.svg" width="100%">
   </picture>
 
-  <br>
-
   <p>
-    <a href="#install-for-coding-agents"><img src="assets/btn-agent-install.svg" height="35" alt="Install for Agents"></a>
-    <a href="https://exorust.github.io/wsp-toolkit/install-cursor.html"><img src="assets/btn-cursor-mcp.svg" height="35" alt="Add to Cursor MCP"></a>
-    <a href="https://vscode.dev/redirect/mcp/install?name=wsp&amp;config=%7B%22command%22%3A%22wsp-mcp%22%2C%22args%22%3A%5B%5D%7D"><img src="assets/btn-vscode-mcp.svg" height="35" alt="Add to VS Code MCP"></a>
-    <a href="paper/paper2_arxiv.pdf"><img src="assets/btn-paper-pdf.svg" height="35" alt="Read Paper PDF"></a>
-    <a href="https://exorust.github.io/wsp-toolkit/#primitives"><img src="assets/btn-card-deck.svg" height="35" alt="Live 9-Tool Card Deck"></a>
+    <a href="#install-for-coding-agents"><img src="assets/btn-agent-install.svg" height="34" alt="Install for Agents"></a>
+    <a href="https://exorust.github.io/wsp-toolkit/install-cursor.html"><img src="assets/btn-cursor-mcp.svg" height="34" alt="Add to Cursor"></a>
+    <a href="https://vscode.dev/redirect/mcp/install?name=wsp&amp;config=%7B%22command%22%3A%22wsp-mcp%22%2C%22args%22%3A%5B%5D%7D"><img src="assets/btn-vscode-mcp.svg" height="34" alt="Add to VS Code"></a>
+    <a href="paper/paper2_arxiv.pdf"><img src="assets/btn-paper-pdf.svg" height="34" alt="Paper (PDF)"></a>
+    <a href="https://exorust.github.io/wsp-toolkit/"><img src="assets/btn-website.svg" height="34" alt="Website"></a>
   </p>
 </div>
 
@@ -123,7 +121,7 @@ Across **222 verified WeightBench runs** (plus 12 timeouts) on 20 unmodified tas
 
 ## Nine closed-form tools
 
-Explore all nine operations interactively in the [60 fps playing-card theater](https://exorust.github.io/wsp-toolkit/#primitives), or inspect the static reference sheet below.
+Each operation maps one-to-one between the `wsp` Unix CLI and the `wsp-mcp` stdio server over a shared NumPy and SciPy backend.
 
 | Family | Unix CLI (`wsp`) | MCP tool (`wsp-mcp`) | Closed-form mechanism | CPU latency (`d <= 2048`) |
 |---|---|---|---|---:|
