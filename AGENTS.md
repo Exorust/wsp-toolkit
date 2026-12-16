@@ -1,6 +1,6 @@
 # Agent setup and usage guide (`wsp-toolkit`)
 
-This guide gives coding agents (Claude Code, Codex, Antigravity, Cursor, and MCP clients) exact instructions for installing and running `wsp-toolkit` (`import wsp_toolkit`).
+This guide gives coding agents (Claude Code, Codex, Antigravity, Cursor, and MCP clients) exact instructions for installing and running `wsp-toolkit` (`import wsp_toolkit`). Interactive documentation and paper reference: https://weightspacetools.dev/
 
 ## 1. Install
 

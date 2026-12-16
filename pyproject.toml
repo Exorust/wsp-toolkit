@@ -33,7 +33,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Exorust/wsp-toolkit"
+Homepage = "https://weightspacetools.dev/"
+Documentation = "https://weightspacetools.dev/"
 Repository = "https://github.com/Exorust/wsp-toolkit"
 Issues = "https://github.com/Exorust/wsp-toolkit/issues"
 

@@ -8,7 +8,7 @@
   <p>
     <a href="#install-for-coding-agents"><img src="assets/btn-agent-install.svg" height="34" alt="Install for Agents"></a>
     <a href="paper/paper2_arxiv.pdf"><img src="assets/btn-paper-pdf.svg" height="34" alt="Paper (PDF)"></a>
-    <a href="https://exorust.github.io/wsp-toolkit/"><img src="assets/btn-website.svg" height="34" alt="Website"></a>
+    <a href="https://weightspacetools.dev/"><img src="assets/btn-website.svg" height="34" alt="Website"></a>
   </p>
 </div>
 
@@ -131,20 +131,20 @@ wsp check-patch --delta steer_delta.npz --weights qwen3_5_0_8b/ --max-rank 1
 
 ## 9 Primitive tools part of our Toolkit
 
-Click any card below to inspect that operation on the project website, or use the CLI and MCP mapping table underneath.
+Click any card below to inspect that operation on [weightspacetools.dev](https://weightspacetools.dev/#primitives), or use the CLI and MCP mapping table underneath.
 
 <p align="center">
-  <a href="https://exorust.github.io/wsp-toolkit/?card=crown-prune#primitives"><img src="assets/card-01.svg" width="176" alt="01 crown-prune"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://exorust.github.io/wsp-toolkit/?card=migrate-outliers#primitives"><img src="assets/card-02.svg" width="176" alt="02 migrate-outliers"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://exorust.github.io/wsp-toolkit/?card=rank1-steer#primitives"><img src="assets/card-03.svg" width="176" alt="03 rank1-steer"></a>
+  <a href="https://weightspacetools.dev/?card=crown-prune#primitives"><img src="assets/card-01.svg" width="176" alt="01 crown-prune"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://weightspacetools.dev/?card=migrate-outliers#primitives"><img src="assets/card-02.svg" width="176" alt="02 migrate-outliers"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://weightspacetools.dev/?card=rank1-steer#primitives"><img src="assets/card-03.svg" width="176" alt="03 rank1-steer"></a>
   <br><br>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=forensics#primitives"><img src="assets/card-04.svg" width="176" alt="04 forensics"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://exorust.github.io/wsp-toolkit/?card=rank-layers#primitives"><img src="assets/card-05.svg" width="176" alt="05 rank-layers"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://exorust.github.io/wsp-toolkit/?card=head-patch#primitives"><img src="assets/card-06.svg" width="176" alt="06 head-patch"></a>
+  <a href="https://weightspacetools.dev/?card=forensics#primitives"><img src="assets/card-04.svg" width="176" alt="04 forensics"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://weightspacetools.dev/?card=rank-layers#primitives"><img src="assets/card-05.svg" width="176" alt="05 rank-layers"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://weightspacetools.dev/?card=head-patch#primitives"><img src="assets/card-06.svg" width="176" alt="06 head-patch"></a>
   <br><br>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=obs-prune#primitives"><img src="assets/card-07.svg" width="176" alt="07 obs-prune"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://exorust.github.io/wsp-toolkit/?card=inspect#primitives"><img src="assets/card-08.svg" width="176" alt="08 inspect"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://exorust.github.io/wsp-toolkit/?card=check-patch#primitives"><img src="assets/card-09.svg" width="176" alt="09 check-patch"></a>
+  <a href="https://weightspacetools.dev/?card=obs-prune#primitives"><img src="assets/card-07.svg" width="176" alt="07 obs-prune"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://weightspacetools.dev/?card=inspect#primitives"><img src="assets/card-08.svg" width="176" alt="08 inspect"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://weightspacetools.dev/?card=check-patch#primitives"><img src="assets/card-09.svg" width="176" alt="09 check-patch"></a>
 </p>
 
 | Card | Family | Unix CLI (`wsp`) | MCP tool (`wsp-mcp`) | Closed-form mechanism | CPU latency (`d <= 2048`) |
@@ -250,7 +250,7 @@ assert report["ok"]
 - **LaTeX source**: [`paper/main.tex`](paper/main.tex)
 - **Master 222-run summary**: [`results/paper2_master_summary.json`](results/paper2_master_summary.json) (raw episode logs in `results/` preserve the pre-rename `wsp_stdlib` package identifier verbatim for reproducibility)
 - **CPU complexity benchmark**: [`results/wsp_complexity_bench.json`](results/wsp_complexity_bench.json)
-- **Interactive web edition**: [`website/`](website/) (`python3 -m http.server 8788 --bind 127.0.0.1 --directory website`)
+- **Interactive web edition**: [weightspacetools.dev](https://weightspacetools.dev/) (source in [`website/`](website/); preview locally with `python3 -m http.server 8788 --bind 127.0.0.1 --directory website`)
 
 Run the full test and paper-verification suite locally:
 
@@ -283,11 +283,13 @@ wsp-toolkit/
 
 ```bibtex
 @article{aroori2026wsptoolkit,
-  title   = {Weight-Space Programming Needs a Standard Library},
-  author  = {Aroori, Chandrahas and Sapong, Kirah},
-  year    = {2026},
-  month   = dec,
-  note    = {arXiv preprint. Code: https://github.com/Exorust/wsp-toolkit}
+  title         = {Weight-Space Programming Needs a Standard Library},
+  author        = {Aroori, Chandrahas and Sapong, Kirah},
+  year          = {2026},
+  month         = dec,
+  eprint        = {2612.22773},
+  archivePrefix = {arXiv},
+  url           = {https://weightspacetools.dev/}
 }
 ```
 

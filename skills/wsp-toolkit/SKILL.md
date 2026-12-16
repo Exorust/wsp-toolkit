@@ -5,7 +5,7 @@ description: Closed-form, forward-pass-free neural network weight analysis, circ
 
 # wsp-toolkit Skill
 
-`wsp-toolkit` (`import wsp_toolkit`) provides nine closed-form static-algebra operations backed by 34 NumPy and SciPy functions across contrast profiling, static weight forensics, surgical steering, hardware compilation, and pre-flight patch verification. Every tool runs on CPU in under 1.3 seconds with zero gradient steps and zero forward passes.
+`wsp-toolkit` (`import wsp_toolkit`, https://weightspacetools.dev/) provides nine closed-form static-algebra operations backed by 34 NumPy and SciPy functions across contrast profiling, static weight forensics, surgical steering, hardware compilation, and pre-flight patch verification. Every tool runs on CPU in under 1.3 seconds with zero gradient steps and zero forward passes.
 
 ## 1. Install or Verify
 
