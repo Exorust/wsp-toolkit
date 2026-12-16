@@ -10,17 +10,7 @@
     <a href="paper/paper2_arxiv.pdf"><img src="assets/btn-paper-pdf.svg" height="34" alt="Paper (PDF)"></a>
     <a href="https://exorust.github.io/wsp-toolkit/"><img src="assets/btn-website.svg" height="34" alt="Website"></a>
   </p>
-
-  <br>
-
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/paper-ledger-dark.gif">
-    <source media="(prefers-color-scheme: light)" srcset="assets/paper-ledger-light.gif">
-    <img alt="wsp_toolkit WeightBench Paper Ledger summary reel" src="assets/paper-ledger-light.gif" width="90%">
-  </picture>
 </div>
-
-<br>
 
 `wsp-toolkit` (`import wsp_toolkit`) is a closed-form static-algebra toolkit for **Weight-Space Programming (WSP)**. It packages nine forward-pass-free tools, backed by 34 NumPy and SciPy functions across five static-algebra families, so coding agents can inspect, steer, prune, quantize, and verify neural network checkpoints without gradient descent or hidden forward passes.
 
@@ -29,27 +19,6 @@ Every operation runs on CPU in under 1.3 seconds up to hidden dimension `d = 204
 - **Unix CLI (`wsp`)**: nine file-backed subcommands emitting structured JSON summaries and float32 `.npz` weight deltas (**92.6%** WeightBench adoption and pass rate, zero runtime quarantines).
 - **Stdio MCP server (`wsp-mcp`)**: zero-dependency JSON-RPC 2.0 server using only the Python standard library (**71.4%** pass rate).
 - **Python SDK (`import wsp_toolkit as wsp`)**: 38 typed exports returning plain dictionaries and NumPy arrays (**59.0%** pass rate).
-
----
-
-## Try live CPU weight surgery in 5 seconds
-
-Run three real closed-form operations (`crown-prune`, `rank1-steer`, and `check-patch`) on an in-memory micro-checkpoint with zero local setup and zero model downloads:
-
-```bash
-uvx --from "git+https://github.com/Exorust/wsp-toolkit.git" wsp-demo
-```
-
-```text
-wsp_toolkit v0.2.0 :: closed-form CPU weight surgery demo
-----------------------------------------------------------------------
-[1/3] crown-prune      :: IBP certified 3 dead ReLUs -> CROWN+LP certified 5 (204.4 ms)
-      layer breakdown  :: L0=[3, 5, 7]  L1=[0, 1] (zero functional drift on [0,1]^8)
-[2/3] rank1-steer      :: W_up delta (128, 64) computed in 0.3 ms (0 forward passes)
-[3/3] check-patch      :: ok=True  rank=1  rel_norm=0.1929  warnings=0 (1.1 ms)
-----------------------------------------------------------------------
-PASS :: 6 closed-form tensor patches verified in 218.7 ms on CPU.
-```
 
 ---
 
@@ -123,14 +92,6 @@ Or if `wsp-toolkit` is already installed via `pip install "git+https://github.co
 Language-model coding agents already know linear algebra, yet fail on audited weight-editing tasks when forced to write numerical solvers from scratch. Without closed-form tools, agents burn their time budget debugging tensor shapes, modifying unobserved output projections (`down_proj`), or tripping forward-pass sandbox guards (`agent_guard`).
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/terminal-race-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/terminal-race-light.svg">
-    <img alt="Dead-Neuron Pruning comparison: Raw Claude Haiku 5.5 times out at 420s versus Claude Haiku 5.5 with wsp solving 3/3 in 21.8s" src="assets/terminal-race-light.svg" width="100%">
-  </picture>
-</p>
-
-<p align="center">
   <img src="paper/figures/fig1_architecture_loop.svg" alt="Closed-loop wsp_toolkit architecture in WeightBench" width="92%">
 </p>
 
@@ -173,15 +134,17 @@ wsp check-patch --delta steer_delta.npz --weights qwen3_5_0_8b/ --max-rank 1
 Click any card below to inspect that operation on the project website, or use the CLI and MCP mapping table underneath.
 
 <p align="center">
-  <a href="https://exorust.github.io/wsp-toolkit/?card=crown-prune#primitives"><img src="assets/card-01.svg" width="90" alt="01 crown-prune"></a>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=migrate-outliers#primitives"><img src="assets/card-02.svg" width="90" alt="02 migrate-outliers"></a>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=rank1-steer#primitives"><img src="assets/card-03.svg" width="90" alt="03 rank1-steer"></a>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=forensics#primitives"><img src="assets/card-04.svg" width="90" alt="04 forensics"></a>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=rank-layers#primitives"><img src="assets/card-05.svg" width="90" alt="05 rank-layers"></a>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=head-patch#primitives"><img src="assets/card-06.svg" width="90" alt="06 head-patch"></a>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=obs-prune#primitives"><img src="assets/card-07.svg" width="90" alt="07 obs-prune"></a>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=inspect#primitives"><img src="assets/card-08.svg" width="90" alt="08 inspect"></a>
-  <a href="https://exorust.github.io/wsp-toolkit/?card=check-patch#primitives"><img src="assets/card-09.svg" width="90" alt="09 check-patch"></a>
+  <a href="https://exorust.github.io/wsp-toolkit/?card=crown-prune#primitives"><img src="assets/card-01.svg" width="176" alt="01 crown-prune"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://exorust.github.io/wsp-toolkit/?card=migrate-outliers#primitives"><img src="assets/card-02.svg" width="176" alt="02 migrate-outliers"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://exorust.github.io/wsp-toolkit/?card=rank1-steer#primitives"><img src="assets/card-03.svg" width="176" alt="03 rank1-steer"></a>
+  <br><br>
+  <a href="https://exorust.github.io/wsp-toolkit/?card=forensics#primitives"><img src="assets/card-04.svg" width="176" alt="04 forensics"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://exorust.github.io/wsp-toolkit/?card=rank-layers#primitives"><img src="assets/card-05.svg" width="176" alt="05 rank-layers"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://exorust.github.io/wsp-toolkit/?card=head-patch#primitives"><img src="assets/card-06.svg" width="176" alt="06 head-patch"></a>
+  <br><br>
+  <a href="https://exorust.github.io/wsp-toolkit/?card=obs-prune#primitives"><img src="assets/card-07.svg" width="176" alt="07 obs-prune"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://exorust.github.io/wsp-toolkit/?card=inspect#primitives"><img src="assets/card-08.svg" width="176" alt="08 inspect"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://exorust.github.io/wsp-toolkit/?card=check-patch#primitives"><img src="assets/card-09.svg" width="176" alt="09 check-patch"></a>
 </p>
 
 | Card | Family | Unix CLI (`wsp`) | MCP tool (`wsp-mcp`) | Closed-form mechanism | CPU latency (`d <= 2048`) |
@@ -304,9 +267,9 @@ python scripts/analyze_paper2.py
 ```text
 wsp-toolkit/
 ├── AGENTS.md                        # Coding-agent setup and closed-form operating rules
-├── assets/                          # Light/dark hero SVGs, Paper Ledger reels, race SVG, 9 cards
+├── assets/                          # Light/dark hero masthead, action pills, and 9 tool cards
 ├── skills/wsp-toolkit/SKILL.md      # Installable agent skill (npx skills add Exorust/wsp-toolkit)
-├── src/wsp_toolkit/                 # 13-module SDK, Unix CLI (wsp), MCP (wsp-mcp), and demo/
+├── src/wsp_toolkit/                 # 13-module SDK, Unix CLI (wsp), and stdio MCP server (wsp-mcp)
 ├── tests/test_wsp_toolkit_guard.py  # Math, CLI, MCP, and agent_guard compliance tests
 ├── paper/                           # LaTeX sources, vector figures, and compiled paper PDFs
 ├── results/                         # Master 222-run summary, complexity bench, and raw runs/

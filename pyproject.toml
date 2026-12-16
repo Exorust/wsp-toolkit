@@ -40,7 +40,6 @@ Issues = "https://github.com/Exorust/wsp-toolkit/issues"
 [project.scripts]
 wsp = "wsp_toolkit.cli:main"
 wsp-mcp = "wsp_toolkit.mcp_server:serve_stdio"
-wsp-demo = "wsp_toolkit.demo.run:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
