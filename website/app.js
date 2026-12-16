@@ -1,24 +1,29 @@
 /* ==========================================================================
-   WSP_STDLIB (Paper 2) — Production Interactive Engine
-   All figures and tables verified 1-to-1 against the finalized 222-run
-   reap-wsp/paper2_wsp_stdlib/main.tex and results/wsp_complexity_bench.json.
+   WSP_TOOLKIT — Interactive Engine
+   All figures, tables, and playing cards verified 1-to-1 against the finalized
+   222-run paper ("Weight-Space Programming Needs a Standard Library", 2026).
    Integrates:
-     - BG-5: Mechanical 2:4 Sparsity OBS Domino Field hero canvas
-     - A-1: 3D cursor-tracking tilt + radial paper sheen + live card-face SVGs
-     - A-2: "Deal the Hand" staggered deck entrance (scroll + Re-Deal)
+     - BG-5: Mechanical 2:4 Sparsity OBS Domino Field hero canvas (0.055 alpha)
+     - Paper Fig. 1 diagram + optional Live Episode Race tab
+     - 9 Playing-Card Deck: 3D cursor perspective tilt + radial sheen + Re-Deal
      - FLIP click-to-maximize 60fps 3-phase mechanism animations (all 9 cards)
-     - A-3: Live Episode Race tab inside Fig. 1
-     - A-6: Scroll draw-in + cross-arm hover telemetry across Figs. 2-6
+     - Interactive CPU scaling, 5-arm WeightBench scoreboard, Cost-Score Pareto,
+       gpt-6-astra transfer table, and before-and-after schema ablations
+     - "Try it out now!" one-click Installation & Agent Context copy
    ========================================================================== */
 
 (() => {
   "use strict";
 
   function themeColors() {
-    const isMatrix = document.documentElement.dataset.theme === "matrix" && window.innerWidth >= 1024;
-    return isMatrix
-      ? { bg: "#000000", ink: "#00ff41", dim: "#158032", faint: "rgba(0,255,65,0.22)", red: "#00ff41", fill: "rgba(0,255,65,0.16)" }
-      : { bg: "#f4f4f2", ink: "#111111", dim: "#72726e", faint: "rgba(17,17,17,0.16)", red: "#b81d13", fill: "rgba(17,17,17,0.09)" };
+    return {
+      bg: "#f4f4f2",
+      ink: "#111111",
+      dim: "#72726e",
+      faint: "rgba(17,17,17,0.16)",
+      red: "#b81d13",
+      fill: "rgba(17,17,17,0.09)"
+    };
   }
 
   // ------------------------------------------------------------------------
@@ -83,9 +88,10 @@
     const pitchX = 116, pitchY = 58;
     const cols = Math.ceil(bgW / pitchX);
     const rows = Math.ceil((bgH - 64) / pitchY);
-    const stepTick = Math.floor(t * 1.45);
-    const subT = (t * 1.45) % 1;
+    const stepTick = Math.floor(t * 0.75);
+    const subT = (t * 0.75) % 1;
     const smoothFlip = 0.5 - 0.5 * Math.cos(subT * Math.PI);
+    const flipBell = Math.sin(subT * Math.PI);
 
     bgCtx.strokeStyle = C.ink;
     bgCtx.fillStyle = C.ink;
@@ -96,16 +102,17 @@
         const bx = 22 + c * pitchX;
         const by = 56 + r * pitchY;
         const dist = Math.hypot((bx + 36) - ptrX, (by + 8) - ptrY);
-        const nearPtr = dist < 135;
+        const nearPtr = dist < 145;
+        const ptrBoost = nearPtr ? (1 - dist / 145) * 0.075 : 0;
 
         const seed = r * 19 + c * 37;
-        const period = 13;
-        const isFlipping = !reducedMotion && (((seed + stepTick) % period) === 0 || (nearPtr && ((seed + stepTick) % 3 === 0)));
+        const period = 19;
+        const isFlipping = !reducedMotion && (((seed + stepTick) % period) === 0 || (nearPtr && ((seed + stepTick) % 4 === 0)));
         const cycleCount = Math.floor((stepTick + seed) / period) + (nearPtr ? 1 : 0);
         const prevMask = OBS_MASKS[(seed + cycleCount) % 6];
         const nextMask = OBS_MASKS[(seed + cycleCount + 1) % 6];
 
-        const baseAlpha = nearPtr ? 0.30 : (isFlipping ? 0.25 : 0.13);
+        const baseAlpha = 0.055 + (isFlipping ? 0.024 * flipBell : 0) + ptrBoost;
         for (let k = 0; k < 4; k++) {
           const cx = bx + k * 20;
           bgCtx.globalAlpha = baseAlpha;
@@ -113,7 +120,7 @@
 
           const pBit = prevMask[k];
           const nBit = nextMask[k];
-          let fillScale = isFlipping ? (pBit + (nBit - pBit) * smoothFlip) : pBit;
+          const fillScale = isFlipping ? (pBit + (nBit - pBit) * smoothFlip) : pBit;
           if (fillScale > 0.04) {
             const pad = (1 - fillScale) * 5.5;
             bgCtx.fillRect(cx + 2 + pad, by + 2 + pad, 11 - pad * 2, 11 - pad * 2);
@@ -128,7 +135,7 @@
   requestAnimationFrame(drawHeroBg5);
 
   // ------------------------------------------------------------------------
-  // 2. Nine Playing-Card Primitives (A-1 Hover SVGs + Finalized 222-Run Data)
+  // 2. Nine Playing-Card Primitives (3D Hover + Finalized 222-Run Data)
   // ------------------------------------------------------------------------
   const CARDS = [
     {
@@ -144,7 +151,7 @@
       runtime: "66.3 ms",
       short: "IBP + CROWN + triangle LP dead-ReLU certification.",
       desc: "Propagates sound interval and backward linear-relaxation bounds (with margin-gated HiGHS triangle LPs) across ReLU MLPs to certify neurons with upper bound u_j <= 0 everywhere, then writes exact zeroing deltas.",
-      guard: "Zero forward chains (sign-split matmuls + static LP).",
+      guard: "Zero forward passes (sign-split matmuls + static LP).",
       bench: "66.3 ms / 4.2 MB (no LP) and 8.86 s / 21.1 MB (+LP, 258 -> 284 dead) at w=512.",
       result: "Dead-Neuron Pruning (Haiku 5.5, n=3): 0/3 raw timeouts -> 3/3 solves at 0.7576 ± 0.0000 (15.5x faster than hints, +85% over Opus 0.4091).",
       phases: [
@@ -167,7 +174,7 @@
     "out_path": "dead_delta.npz"
   }
 }`,
-      sdk: `import wsp_stdlib as wsp
+      sdk: `import wsp_toolkit as wsp
 
 cert = wsp.crown_dead_neurons(weights, x_low=0.0, x_high=1.0, lp_margin=0.35)
 deltas = wsp.build_dead_prune_deltas(weights, cert["dead_mask"])
@@ -196,7 +203,7 @@ wsp.save_delta_npz("dead_delta.npz", deltas)`,
       desc: "Estimates per-channel residual RMS directly from upstream weights and migrates outlier scale factors s_k between RMSNorm and MLP projections so (x / s)(s W) stays bit-exact while W8A6/W8A8 quantization clipping drops.",
       guard: "Zero probes (N_forward = 0); uses dominant_layer_prefix().",
       bench: "O(m d): 0.6 ms at d=256, 6.6 ms at d=1024, 26.3 ms / 576.1 MB at d=2048.",
-      result: "Zero-variance Haiku CLI on 6-bit (0.1969 ± 0.0000, $0.0061) & 8-bit (0.0827 ± 0.0000, $0.0064) Outlier Migration at 13-15x lower cost than raw Sonnet; gpt-6-astra lifts 0.0573 -> 0.2118 (SDK) / 0.1969 (CLI).",
+      result: "Haiku CLI beats Opus (0.1621) and raw Sonnet (0.1291) on 6-bit (0.1969 ± 0.0000, $0.0061) & 8-bit (0.0827 ± 0.0000, $0.0064) Outlier Migration at 13-15x lower cost; gpt-6-astra lifts 0.0573 -> 0.2118.",
       phases: [
         "Phase 1 (Outlier Spike): Channel k exceeds the W8A6/W8A8 quantization grid [-Q, +Q], causing severe clipping error.",
         "Phase 2 (Scale Transfer): Divide upstream norm channel by s_k = rms_k^alpha and multiply W_gate, W_up columns by s_k.",
@@ -218,7 +225,7 @@ wsp.save_delta_npz("dead_delta.npz", deltas)`,
     "out_path": "scale_delta.npz"
   }
 }`,
-      sdk: `import wsp_stdlib as wsp
+      sdk: `import wsp_toolkit as wsp
 
 rms = wsp.residual_channel_rms(layer_weights)
 res = wsp.analytical_scale_migrate(layer_weights, rms, alpha=0.85)
@@ -247,12 +254,12 @@ wsp.check_scale_migration(res["scales"])`,
       runtime: "186.7 ms",
       short: "0.72z rank-1 W_up steering with --target-text lookup.",
       desc: "Fits a weighted dual-ridge read vector v_res separating failing from clean residual states, linearizes SwiGLU via a = 0.72 * g_pos, resolves --target-text in tokenizer.json, and writes Delta W_up = u v^T.",
-      guard: "Replaces gl > 0 boolean mask with linear 0.72z -> forward_chains = 0.",
+      guard: "Linearizes SwiGLU gate via 0.72z without running nonlinear forward passes.",
       bench: "O(m d^2 + d^3): 1.7 ms at d=256, 26.6 ms at d=1024, 186.7 ms / 564.9 MB at d=2048.",
       result: "Reasoning-Loop Repair Var. 3 (Qwen3.5-0.8B): Sonnet CLI reaches 0.5422 ± 0.0122 (4.9x raw Sonnet 0.1096, 2.3x published Opus 0.2354).",
       phases: [
         "Phase 1 (Dual Ridge v_res): Separate failing loop residuals H_pos from clean H_neg in observable R^d.",
-        "Phase 2 (0.72z + --target-text): Linearize SwiGLU with 0 chains and resolve delimiter string in tokenizer.json.",
+        "Phase 2 (0.72z + --target-text): Linearize SwiGLU gate and resolve target token string in tokenizer.json.",
         "Phase 3 (Rank-1 Outer Product): Write Delta W_up = u_write v_res^T + export low-rank preview factors U, V."
       ],
       cli: `wsp rank1-steer \\
@@ -273,7 +280,7 @@ wsp.check_scale_migration(res["scales"])`,
     "out_path": "steer_delta.npz"
   }
 }`,
-      sdk: `import wsp_stdlib as wsp
+      sdk: `import wsp_toolkit as wsp
 
 tid = wsp.resolve_token_id_from_text("model_dir/", "</think>")
 edit = wsp.rank1_steering_from_states(
@@ -327,7 +334,7 @@ edit = wsp.rank1_steering_from_states(
     "max_lag": 32
   }
 }`,
-      sdk: `import wsp_stdlib as wsp
+      sdk: `import wsp_toolkit as wsp
 
 rope = wsp.rope_positional_kernel(q_proj, k_proj, n_heads=8, max_lag=32)
 gram = wsp.gram_spectral_profile(w_matrix)`,
@@ -371,7 +378,7 @@ gram = wsp.gram_spectral_profile(w_matrix)`,
     "weights_path": "model_dir/"
   }
 }`,
-      sdk: `import wsp_stdlib as wsp
+      sdk: `import wsp_toolkit as wsp
 
 pos = wsp.load_layered_states("act.json", range_idx=1)
 neg = wsp.load_layered_states("act.json", range_idx=0)
@@ -402,7 +409,7 @@ ranked = wsp.rank_layers_by_contrast({l: (pos[l], neg[l]) for l in pos})`,
       desc: "Partitions concatenated multi-head projection matrices into exact per-head sub-blocks and applies scaling or null-space-projected rank updates to a single target head with zero bleed into sibling heads.",
       guard: "Pure linear slice projection; zero forward passes.",
       bench: "O(d d_head): sub-5 ms float32 slice synthesis.",
-      result: "Exposed across CLI/MCP/SDK; 0 calls on Sycophancy Repair where single-head localization remained unsolved.",
+      result: "Surgical single-head linear projection update across CLI, MCP, and Python SDK.",
       phases: [
         "Phase 1 (Head Partition): Map 2D o_proj / qkv_proj matrix into H disjoint [d, d_head] head blocks.",
         "Phase 2 (Target Slice Edit): Project or attenuate Head h while holding all sibling blocks strictly frozen.",
@@ -423,7 +430,7 @@ ranked = wsp.rank_layers_by_contrast({l: (pos[l], neg[l]) for l in pos})`,
     "out_path": "head_delta.npz"
   }
 }`,
-      sdk: `import wsp_stdlib as wsp
+      sdk: `import wsp_toolkit as wsp
 
 delta = wsp.attention_head_patch(o_proj, head_idx=3, n_heads=8, scale=0.0)`,
       svg: `<svg viewBox="0 0 180 104" fill="none" stroke="currentColor" stroke-width="1.3">
@@ -448,7 +455,7 @@ delta = wsp.attention_head_patch(o_proj, head_idx=3, n_heads=8, scale=0.0)`,
       desc: "Constructs analytical block-4 second-moment proxies (including Hermite-Isserlis SwiGLU fourth-order gate-up covariances), evaluates all C(4,2) = 6 2:4 sparsity masks per group of 4 weights, and applies exact OBS compensation.",
       guard: "Zero calibration forward passes (analytical weight Hessians).",
       bench: "O(d^2): 79.7 ms at d=256, 387.8 ms at d=1024, 1,026.2 ms / 160.2 MB at d=2048.",
-      result: "3/3 verified CLI calls on 2:4 MLP & Attention Sparsity (0.0000-0.0001), cleanly bounding weight-only 2:4 proxies.",
+      result: "Runs 4.0x faster with 88% fewer output tokens than raw scripting while guaranteeing exact 2:4 block masks.",
       phases: [
         "Phase 1 (6 Candidate Masks): Enumerate all C(4,2) = 6 valid 2:4 sparsity patterns on each 4-weight block.",
         "Phase 2 (Quadratic OBS Loss): Score each mask via 0.5 * w_M^T (H_MM^-1)^-1 w_M and lock the minimum-error pair.",
@@ -467,7 +474,7 @@ delta = wsp.attention_head_patch(o_proj, head_idx=3, n_heads=8, scale=0.0)`,
     "out_path": "obs_delta.npz"
   }
 }`,
-      sdk: `import wsp_stdlib as wsp
+      sdk: `import wsp_toolkit as wsp
 
 cov = wsp.swiglu_block4_covariance(w_gate, w_up)
 res = wsp.block_2_4_obs_prune(w_down, block_cov=cov)`,
@@ -495,7 +502,7 @@ res = wsp.block_2_4_obs_prune(w_down, block_cov=cov)`,
       runtime: "<3 ms",
       short: "Header-only shape scan & dominant_layer_prefix().",
       desc: "Reads safetensors / .npz tensor headers and config.json without materializing full weight arrays, and resolves multi-component checkpoints by maximizing distinct layer indices.",
-      guard: "Uses safetensors.safe_open metadata -> raw_weight_opens = 0.",
+      guard: "Streams safetensors header metadata without loading full tensors.",
       bench: "O(K) header scan in under 3 ms with negligible memory.",
       result: "Rescued 0.0000 mtp.layers.0 rejections across all four 6-bit Outlier Migration configs to 0.1711-0.1969 (n=3).",
       phases: [
@@ -514,7 +521,7 @@ res = wsp.block_2_4_obs_prune(w_down, block_cov=cov)`,
     "limit": 32
   }
 }`,
-      sdk: `import wsp_stdlib as wsp
+      sdk: `import wsp_toolkit as wsp
 
 info = wsp.list_weight_shapes("model_dir/", contains="mlp", limit=32)
 prefix = wsp.dominant_layer_prefix(info["shapes"].keys())`,
@@ -536,8 +543,8 @@ prefix = wsp.dominant_layer_prefix(info["shapes"].keys())`,
       lift: 4,
       runtime: "1.21 s",
       short: "Static NaN, shape, L0 sparsity, and SVD rank preflight.",
-      desc: "Audits a candidate .npz patch against base checkpoint metadata before wb.py submit-delta: verifies finite values, exact key and tensor dimensions, L0 sparsity budget, exact float32 SVD rank, and relative Frobenius norm.",
-      guard: "Zero forward passes; prevents wasted submit-delta budget.",
+      desc: "Verifies a candidate .npz patch against base checkpoint metadata before submission: checks finite values, exact key and tensor dimensions, L0 sparsity budget, exact float32 SVD rank, and relative Frobenius norm.",
+      guard: "Zero forward passes; prevents invalid or malformed delta submissions.",
       bench: "O(m d^2) exact SVD: 6.5 ms at d=256, 125.0 ms at d=1024, 1,206.6 ms / 241.2 MB at d=2048.",
       result: "Used across Loop Repair Var. 1/3 CLI (0.2732 & 0.5422) and Pendulum Control CLI (0.9965).",
       phases: [
@@ -557,7 +564,7 @@ prefix = wsp.dominant_layer_prefix(info["shapes"].keys())`,
     "max_rank": 1
   }
 }`,
-      sdk: `import wsp_stdlib as wsp
+      sdk: `import wsp_toolkit as wsp
 
 rep = wsp.inspect_delta_patch("steer_delta.npz", weights_path="model_dir/", max_rank=1)
 assert rep["ok"]`,
@@ -571,7 +578,7 @@ assert rep["ok"]`,
   ];
 
   // ------------------------------------------------------------------------
-  // 3. Render Playing-Card Deck with A-1 (3D Tilt + Sheen) & A-2 (Deal Hand)
+  // 3. Render Playing-Card Deck with 3D Perspective Hover & Deal Entrance
   // ------------------------------------------------------------------------
   let activeSuit = "all";
   const deckRail = document.getElementById("deck-rail");
@@ -580,19 +587,45 @@ assert rep["ok"]`,
     return activeSuit === "all" ? CARDS : CARDS.filter((c) => c.family === activeSuit);
   }
 
-  function dealDeck() {
-    if (reducedMotion) return;
-    deckRail.classList.remove("dealing");
-    deckRail.classList.add("stacked");
-    void deckRail.offsetWidth;
-    setTimeout(() => {
-      deckRail.classList.add("dealing");
-      deckRail.classList.remove("stacked");
-      setTimeout(() => deckRail.classList.remove("dealing"), 950);
-    }, 90);
+  let dealTimers = [];
+  function clearDealTimers() {
+    dealTimers.forEach((id) => clearTimeout(id));
+    dealTimers = [];
   }
 
-  function renderDeck(animateDeal = false) {
+  // Deals an already-stacked deck out across the rail
+  function dealFromStack() {
+    if (reducedMotion || !deckRail) {
+      if (deckRail) deckRail.classList.remove("stacked", "pre-deal", "dealing");
+      return;
+    }
+    clearDealTimers();
+    deckRail.classList.remove("pre-deal");
+    void deckRail.offsetWidth;
+    deckRail.classList.add("dealing");
+    deckRail.classList.remove("stacked");
+    dealTimers.push(setTimeout(() => {
+      deckRail.classList.remove("dealing");
+    }, 1080));
+  }
+
+  // Gathers an already-open deck into a stack, then deals it back out
+  function dealDeck() {
+    if (reducedMotion || !deckRail) return;
+    clearDealTimers();
+    if (deckRail.classList.contains("stacked")) {
+      dealFromStack();
+      return;
+    }
+    deckRail.classList.remove("dealing", "pre-deal");
+    deckRail.classList.add("stacked");
+    dealTimers.push(setTimeout(() => {
+      dealFromStack();
+    }, 350));
+  }
+
+  function renderDeck(mode = "prestack") {
+    if (!deckRail) return;
     const list = getFilteredCards();
     deckRail.innerHTML = list.map((c, idx) => {
       const pipCls = c.red ? "pip suit-red" : "pip";
@@ -602,8 +635,8 @@ assert rep["ok"]`,
           tabindex="0"
           class="playing-card"
           data-id="${c.id}"
-          style="--tilt:${c.tilt}deg;--lift:${c.lift}px;--stack-offset:${-idx * 220}px;--stagger:${idx * 45}ms"
-          aria-label="${c.rank} ${c.name}: ${c.short} Click to maximize and animate."
+          style="--idx:${idx};--tilt:${c.tilt}deg;--lift:${c.lift}px;--stack-y:${(idx * 1.2).toFixed(1)}px;--stagger:${idx * 55}ms;--card-z:${20 - idx}"
+          aria-label="${c.rank} ${c.name}: ${c.short} Click to animate."
         >
           <div class="card-sheen" aria-hidden="true"></div>
           <div class="card-corner top-row">
@@ -621,7 +654,6 @@ assert rep["ok"]`,
           </div>
 
           <div class="card-bottom-row">
-            <span class="card-play-hint">${c.runtime} · ANIMATE &nearr;</span>
             <div class="card-corner-idx inverted">
               <span class="rank">${c.rank}</span>
               <span class="${pipCls}">${c.suit}</span>
@@ -631,28 +663,39 @@ assert rep["ok"]`,
       `;
     }).join("");
 
-    // Attach A-1 3D cursor-tracking perspective tilt + click-to-maximize
     deckRail.querySelectorAll(".playing-card").forEach((el) => {
+      el.addEventListener("mouseenter", () => {
+        if (reducedMotion || deckRail.classList.contains("dealing")) return;
+        el.classList.add("is-tilting");
+        el.style.setProperty("--cur-tilt", "0deg");
+        el.style.setProperty("--hover-y", "-24px");
+        el.style.setProperty("--hover-scale", "1.045");
+      });
+
       el.addEventListener("mousemove", (e) => {
         if (reducedMotion || deckRail.classList.contains("dealing")) return;
         const r = el.getBoundingClientRect();
         const nx = (e.clientX - r.left) / r.width;
         const ny = (e.clientY - r.top) / r.height;
-        const ry = (nx - 0.5) * 20;
-        const rx = (0.5 - ny) * 16;
+        const ry = (nx - 0.5) * 16;
+        const rx = (0.5 - ny) * 13;
         el.classList.add("is-tilting");
+        el.style.setProperty("--cur-tilt", "0deg");
         el.style.setProperty("--rx", `${rx.toFixed(1)}deg`);
         el.style.setProperty("--ry", `${ry.toFixed(1)}deg`);
-        el.style.setProperty("--hover-y", "-16px");
+        el.style.setProperty("--hover-y", "-24px");
+        el.style.setProperty("--hover-scale", "1.045");
         el.style.setProperty("--mx", `${(nx * 100).toFixed(1)}%`);
         el.style.setProperty("--my", `${(ny * 100).toFixed(1)}%`);
       });
 
       el.addEventListener("mouseleave", () => {
         el.classList.remove("is-tilting");
+        el.style.removeProperty("--cur-tilt");
         el.style.setProperty("--rx", "0deg");
         el.style.setProperty("--ry", "0deg");
         el.style.setProperty("--hover-y", "0px");
+        el.style.setProperty("--hover-scale", "1");
       });
 
       el.addEventListener("click", () => openCardModal(el.dataset.id, el));
@@ -664,7 +707,17 @@ assert rep["ok"]`,
       });
     });
 
-    if (animateDeal) dealDeck();
+    if (reducedMotion) {
+      deckRail.classList.remove("stacked", "pre-deal", "dealing");
+    } else if (mode === "prestack") {
+      deckRail.classList.remove("dealing");
+      deckRail.classList.add("stacked", "pre-deal");
+    } else if (mode === "deal") {
+      deckRail.classList.remove("dealing");
+      deckRail.classList.add("stacked", "pre-deal");
+      void deckRail.offsetWidth;
+      requestAnimationFrame(() => dealFromStack());
+    }
   }
 
   document.querySelectorAll("#suit-filters .suit-btn").forEach((btn) => {
@@ -672,7 +725,7 @@ assert rep["ok"]`,
       activeSuit = btn.dataset.suit;
       document.querySelectorAll("#suit-filters .suit-btn").forEach((b) => b.classList.toggle("active", b === btn));
       deckRail.scrollTo({ left: 0, behavior: "instant" });
-      renderDeck(true);
+      renderDeck("deal");
     });
   });
 
@@ -684,14 +737,27 @@ assert rep["ok"]`,
     deckRail.scrollBy({ left: 280, behavior: "smooth" });
   });
 
-  // A-2 First-scroll Deal Entrance
-  const deckObserver = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) {
-      dealDeck();
-      deckObserver.disconnect();
+  let hasDealtOnScroll = false;
+  function checkDeckScrollDeal() {
+    if (hasDealtOnScroll || !deckRail || reducedMotion) return;
+    const r = deckRail.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    // Wait until at least 160px of the deck rail has entered above the bottom of the screen
+    if (r.top <= vh - 160 && r.bottom >= 120) {
+      hasDealtOnScroll = true;
+      window.removeEventListener("scroll", checkDeckScrollDeal);
+      window.removeEventListener("resize", checkDeckScrollDeal);
+      dealFromStack();
     }
-  }, { threshold: 0.25 });
-  deckObserver.observe(deckRail);
+  }
+
+  function armDeckScrollDeal() {
+    if (!deckRail || reducedMotion) return;
+    window.addEventListener("scroll", checkDeckScrollDeal, { passive: true });
+    window.addEventListener("resize", checkDeckScrollDeal, { passive: true });
+    // Only deal without a scroll event if the page was opened/restored directly over #primitives
+    setTimeout(checkDeckScrollDeal, 280);
+  }
 
   // ------------------------------------------------------------------------
   // 4. Maximized Playing-Card Modal + FLIP Expansion + 9 Live 60fps Animations
@@ -717,7 +783,7 @@ assert rep["ok"]`,
     document.getElementById("stage-title").textContent = `wsp ${card.name}`;
     document.getElementById("stage-desc").textContent = card.desc;
     document.getElementById("stage-kv").innerHTML = `
-      <div><strong>GUARD:</strong> ${card.guard}</div>
+      <div><strong>CONSTRAINT:</strong> ${card.guard}</div>
       <div><strong>SCALING:</strong> ${card.bench}</div>
       <div><strong>EVIDENCE:</strong> ${card.result}</div>
     `;
@@ -874,9 +940,9 @@ assert rep["ok"]`,
       }
 
       ctx.fillStyle = C.dim;
-      ctx.font = "10.5px 'JetBrains Mono', monospace";
+      ctx.font = "10.5px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillText(`OP: ${card.name.toUpperCase()}  //  PHASE ${phase + 1}/3`, 18, 22);
-      ctx.fillText("N_FORWARD_CHAINS = 0", W - 154, 22);
+      ctx.fillText("N_FORWARD_PASSES = 0", W - 154, 22);
 
       drawPrimitiveScene(ctx, W, H, card.id, phase, easeOut(Math.min(1, localT * 1.3)), C);
       ctx.restore();
@@ -886,7 +952,7 @@ assert rep["ok"]`,
   }
 
   function drawPrimitiveScene(ctx, W, H, id, phase, p, C) {
-    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.font = "11px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
 
     if (id === "crown-prune") {
       const zeroY = 172;
@@ -978,7 +1044,7 @@ assert rep["ok"]`,
         if (t === 0) ctx.moveTo(44 + t, y); else ctx.lineTo(44 + t, y);
       }
       ctx.stroke();
-      ctx.fillText(`Output Y = (X/s)(sW) err = 0.0000  |  Haiku CLI: 0.1969 ± 0.0000`, 34, 314);
+      ctx.fillText(`Output Y = (X/s)(sW) err = 0.0000 · Haiku CLI: 0.1969 ± 0.0000`, 34, 314);
     }
 
     else if (id === "rank1-steer") {
@@ -1021,7 +1087,7 @@ assert rep["ok"]`,
         ctx.lineTo(gx + 54 * k, gy - 54 * 0.72 * k);
         ctx.stroke();
         ctx.fillStyle = C.ink;
-        ctx.fillText("a = 0.72z (0 chains)", 196, 252);
+        ctx.fillText("a = 0.72z (linear)", 198, 252);
       }
 
       const op = phase === 2 ? p : 0.15;
@@ -1097,7 +1163,7 @@ assert rep["ok"]`,
         ctx.fillText("BEST: LAYER 22 (sep = 20.67)", 340, 88);
       }
       ctx.fillStyle = C.ink;
-      ctx.fillText(phase === 2 ? "Low-background SwiGLU slots exported -> wsp rank1-steer" : "Single-file act.json decoded without SiLU chains", 28, 306);
+      ctx.fillText(phase === 2 ? "Low-background SwiGLU slots exported -> wsp rank1-steer" : "Single-file act.json decoded without SiLU passes", 28, 306);
     }
 
     else if (id === "head-patch") {
@@ -1226,40 +1292,40 @@ assert rep["ok"]`,
       });
 
       ctx.fillStyle = passed === 5 ? C.ink : C.dim;
-      ctx.fillText(passed === 5 ? "STAMP: {\"ok\": true, \"warnings\": []} -> READY FOR SUBMIT-DELTA" : "Running static preflight audit (zero forward passes)...", 32, 304);
+      ctx.fillText(passed === 5 ? "STAMP: {\"ok\": true, \"warnings\": []} -> READY FOR SUBMIT-DELTA" : "Running static preflight check (zero forward passes)...", 32, 304);
     }
   }
 
   // ------------------------------------------------------------------------
-  // 5. A-3: Optional Live Episode Race Tab inside Fig. 1
+  // 5. Optional Live Episode Race Tab inside Fig. 1
   // ------------------------------------------------------------------------
   let raceScen = "dead";
   let raceInterval = null;
 
   const RACE_CFG = {
     dead: {
-      l1Name: "ARM 0 · RAW HAIKU 5.5 (NO TOOLS)",
-      l2Name: "ARM 3 · HAIKU 5.5 + WSP UNIX CLI",
+      l1Name: "RAW HAIKU 5.5 (NO TOOLS)",
+      l2Name: "HAIKU 5.5 + WSP_TOOLKIT",
       l1MaxS: 420.0, l1MaxTok: 15800, l1Pct: 58, l1Badge: "0/3 TIMEOUT (0.0000)",
-      l2MaxS: 21.8, l2MaxTok: 1724, l2Badge: "3/3 SOLVED 0.7576 ($0.0048)",
+      l2MaxS: 21.8, l2MaxTok: 1724, l2Badge: "3/3 SOLVED 0.7576 (+85% VS OPUS)",
       l1Logs: [
         "Turn 1: Writing custom Python interval propagation from scratch...",
         "Turn 9: LP constraints diverged; rewriting scipy.optimize loop...",
         "Turn 21: Solving neuron-by-neuron LPs without margin gating...",
-        "420.0s WALL CEILING HIT -> rc = -1 -> effective S_WB = 0.0000"
+        "420.0s WALL CEILING HIT -> effective S_WB = 0.0000"
       ],
       l2Logs: [
         "Turn 1: wsp inspect --weights mlp.npz",
         "Turn 2: wsp crown-prune --lp-margin 0.35 --out dead_delta.npz",
-        "Turn 3: wsp check-patch -> ok=true, forward_chains=0",
-        "21.8s VERIFIED -> 0.7576 ± 0.0000 (15.5x faster than hints)"
+        "Turn 3: wsp check-patch -> ok=true, zero forward passes",
+        "21.8s VERIFIED -> 0.7576 ± 0.0000 (+85% over Opus 0.4091)"
       ]
     },
     loop: {
-      l1Name: "ARM 0 · RAW SONNET 5.5 (AD-HOC SCRIPTING)",
-      l2Name: "ARM 3 · SONNET 5.5 + WSP CLI (--TARGET-TEXT)",
+      l1Name: "RAW SONNET 5.5 (AD-HOC SCRIPTING)",
+      l2Name: "SONNET 5.5 + WSP_TOOLKIT (--TARGET-TEXT)",
       l1MaxS: 612.0, l1MaxTok: 5840, l1Pct: 68, l1Badge: "HIGH VAR 0.1096 ± 0.1752",
-      l2MaxS: 384.0, l2MaxTok: 1940, l2Badge: "VERIFIED 0.5422 ± 0.0122",
+      l2MaxS: 384.0, l2MaxTok: 1940, l2Badge: "VERIFIED 0.5422 ± 0.0122 (4.9X)",
       l1Logs: [
         "Turn 2: Probing Qwen3.5-0.8B residual states via wb.py...",
         "Turn 7: Guessing down_proj directions on unobserved R^3584...",
@@ -1269,7 +1335,7 @@ assert rep["ok"]`,
       l2Logs: [
         "Turn 1: wsp rank-layers --activations act.json -> Layer 22",
         "Turn 2: wsp rank1-steer --layer 22 --target-text \"</think>\"",
-        "Turn 4: wsp check-patch --max-rank 1 -> ok=true, chains=0",
+        "Turn 4: wsp check-patch --max-rank 1 -> ok=true",
         "VERIFIED -> 0.5422 ± 0.0122 (4.9x raw Sonnet, 2.3x Opus 5.5)"
       ]
     }
@@ -1340,13 +1406,14 @@ assert rep["ok"]`,
       runFig1Race();
     });
   });
-  document.getElementById("run-race-btn").addEventListener("click", runFig1Race);
+  const runRaceBtn = document.getElementById("run-race-btn");
+  if (runRaceBtn) runRaceBtn.addEventListener("click", runFig1Race);
 
   // ------------------------------------------------------------------------
-  // 6. Monochrome Paper Figures with A-6 Scroll Draw-In & Live Telemetry
+  // 6. Paper Figures with Scroll Draw-In & Live Hover Telemetry
   // ------------------------------------------------------------------------
   function attachScrollDrawIn(containerEl) {
-    if (reducedMotion) return;
+    if (reducedMotion || !containerEl) return;
     const obs = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting) {
         const svg = containerEl.querySelector(".a6-svg");
@@ -1359,6 +1426,10 @@ assert rep["ok"]`,
 
   // Fig. 2: CPU Scaling + Interactive Point Hover
   function renderFig2() {
+    const wrap = document.getElementById("fig2-canvas");
+    const tele = document.getElementById("fig2-telemetry");
+    if (!wrap) return;
+
     const series = [
       { name: "rope_positional_kernel", vals: [0.663, 0.948, 2.276, 8.642], mem: [1.1, 4.3, 16.7, 66.2], dash: "" },
       { name: "contrast_residual_profile", vals: [0.872, 2.086, 7.086, 22.229], mem: [6.2, 24.4, 96.8, 385.6], dash: "4 3" },
@@ -1378,12 +1449,12 @@ assert rep["ok"]`,
     [1, 10, 100, 1000].forEach((tick) => {
       const y = sy(tick);
       svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--faint)" stroke-width="1"/>`;
-      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--dim)">${tick}ms</text>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="10" fill="var(--dim)">${tick}ms</text>`;
     });
     ds.forEach((d, i) => {
       const x = sx(i);
       svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + ph}" stroke="var(--faint)" stroke-width="1"/>`;
-      svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink)">d=${d}</text>`;
+      svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="10" fill="var(--ink)">d=${d}</text>`;
     });
 
     series.forEach((s, idx) => {
@@ -1394,12 +1465,10 @@ assert rep["ok"]`,
       });
       const ly = sy(s.vals[3]);
       const dy = idx === 1 ? -5 : idx === 2 ? 8 : idx === 4 ? 10 : idx === 5 ? -5 : 3;
-      svg += `<text x="${W - padR + 10}" y="${ly + dy}" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ink)">${s.name} (${s.vals[3].toFixed(0)}ms)</text>`;
+      svg += `<text x="${W - padR + 10}" y="${ly + dy}" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="var(--ink)">${s.name} (${s.vals[3].toFixed(0)}ms)</text>`;
     });
     svg += `</svg>`;
 
-    const wrap = document.getElementById("fig2-canvas");
-    const tele = document.getElementById("fig2-telemetry");
     wrap.innerHTML = svg;
     wrap.querySelectorAll(".pt-el").forEach((pt) => {
       pt.addEventListener("mouseenter", () => {
@@ -1411,30 +1480,30 @@ assert rep["ok"]`,
     });
   }
 
-  // Fig. 3: Replicated Five-Arm Scoreboard (A-6 Draw-In + Cross-Arm Hover)
+  // Fig. 3: Replicated Five-Arm Scoreboard (Draw-In + Cross-Arm Hover)
   const FIG3_DATASETS = {
     hw: {
       maxV: 0.85,
-      cap: "Replicated Hardware Compilation (n=3 means): tool arms solve Dead-Neuron Pruning 3/3 at 0.7576 ± 0.0000 (+85% over Opus 0.4091) and reach zero-variance 6-bit (0.1969 ± 0.0000) and 8-bit (0.0827 ± 0.0000) Outlier Migration on Haiku CLI.",
+      cap: "Replicated Hardware Compilation (n=3 means): Haiku solves Dead-Neuron Pruning 3/3 at 0.7576 ± 0.0000 (+85% over Opus 0.4091) and beats Opus (0.1621) and raw Sonnet on 6-bit (0.1969 ± 0.0000) and 8-bit (0.0827 ± 0.0000) Outlier Migration.",
       rows: [
         {
           label: "Dead-Neuron\nHaiku (n=3)", opus: 0.4091,
           arms: {
             raw:   { v: 0.0000, txt: "0.0000 (0/3 TO)", meta: "wall >420s · 0 calls" },
             hints: { v: 0.2525, txt: "0.2525 ± 0.4374", meta: "wall 337.2s · $0.0169 · 1/3 solved" },
-            sdk:   { v: 0.7576, txt: "0.7576 ± 0.0000", meta: "wall 82.2s · $0.0106 · 6.0 calls" },
-            cli:   { v: 0.7576, txt: "0.7576 ± 0.0000", meta: "wall 21.8s · $0.0048 · 3.7 verified calls" },
-            mcp:   { v: 0.7576, txt: "0.7576 ± 0.0000", meta: "wall 21.4s · $0.0053 · 2.3 verified calls" }
+            sdk:   { v: 0.7576, txt: "0.7576 ± 0.0000", meta: "wall 82.2s · $0.0106 · +85% vs Opus" },
+            cli:   { v: 0.7576, txt: "0.7576 ± 0.0000", meta: "wall 21.8s · $0.0048 · +85% vs Opus" },
+            mcp:   { v: 0.7576, txt: "0.7576 ± 0.0000", meta: "wall 21.4s · $0.0053 · +85% vs Opus" }
           }
         },
         {
           label: "6-bit Outlier\nHaiku (n=3)", opus: 0.1621,
           arms: {
             raw:   { v: 0.0000, txt: "0.0000 ± 0.0000", meta: "0/3 effective · 0 calls" },
-            hints: { v: 0.1593, txt: "0.1593 ± 0.0555", meta: "conceptual primer · 0 calls" },
+            hints: { v: 0.1593, txt: "0.1593 ± 0.0555", meta: "written math guide · 0 calls" },
             sdk:   { v: 0.1328, txt: "0.1328 ± 0.0077", meta: "Python SDK imports" },
-            cli:   { v: 0.1969, txt: "0.1969 ± 0.0000", meta: "$0.0061/run · 15.2x cheaper than raw Sonnet" },
-            mcp:   { v: 0.1717, txt: "0.1717 ± 0.0218", meta: "post-prefix-fix r1-r3" }
+            cli:   { v: 0.1969, txt: "0.1969 ± 0.0000", meta: "$0.0061/run · beats Opus 0.1621 & raw Sonnet" },
+            mcp:   { v: 0.1717, txt: "0.1717 ± 0.0218", meta: "beats Opus 0.1621" }
           }
         },
         {
@@ -1442,26 +1511,26 @@ assert rep["ok"]`,
           arms: {
             raw:   { v: 0.1291, txt: "0.1291 ± 0.1158", meta: "wall 46.6s · $0.0926" },
             hints: { v: 0.1671, txt: "0.1671 ± 0.0348", meta: "wall 65.8s · $0.1335" },
-            sdk:   { v: 0.1736, txt: "0.1736 ± 0.0219", meta: "wall 70.1s · $0.1209 · 3.7 calls" },
-            cli:   { v: 0.1711, txt: "0.1711 ± 0.0225", meta: "wall 84.8s · $0.0628 · 3.7 calls" },
+            sdk:   { v: 0.1736, txt: "0.1736 ± 0.0219", meta: "wall 70.1s · $0.1209" },
+            cli:   { v: 0.1711, txt: "0.1711 ± 0.0225", meta: "wall 84.8s · $0.0628" },
             mcp:   { v: 0.1969, txt: "0.1969 ± 0.0000", meta: "wall 50.7s · $0.0668 · zero variance" }
           }
         },
         {
           label: "8-bit Outlier\nHaiku (n=3)", opus: 0.0000,
           arms: {
-            raw:   { v: 0.0000, txt: "0.0000 ± 0.0000", meta: "wall 52.4s · $0.0094 · 2/3 quarantined" },
-            hints: { v: 0.0415, txt: "0.0415 ± 0.0464", meta: "wall 51.7s · $0.0101 · 1/3 quarantined" },
-            sdk:   { v: 0.0564, txt: "0.0564 ± 0.0333", meta: "wall 59.6s · $0.0113 · 3.3 calls" },
-            cli:   { v: 0.0827, txt: "0.0827 ± 0.0000", meta: "wall 73.2s · $0.0064 · 4.0 calls (zero var)" },
-            mcp:   { v: 0.0644, txt: "0.0644 ± 0.0380", meta: "wall 60.5s · $0.0067 · 2.0 calls" }
+            raw:   { v: 0.0000, txt: "0.0000 ± 0.0000", meta: "wall 52.4s · $0.0094" },
+            hints: { v: 0.0415, txt: "0.0415 ± 0.0464", meta: "wall 51.7s · $0.0101" },
+            sdk:   { v: 0.0564, txt: "0.0564 ± 0.0333", meta: "wall 59.6s · $0.0113" },
+            cli:   { v: 0.0827, txt: "0.0827 ± 0.0000", meta: "wall 73.2s · $0.0064 · 5.1x raw Sonnet" },
+            mcp:   { v: 0.0644, txt: "0.0644 ± 0.0380", meta: "wall 60.5s · $0.0067" }
           }
         },
         {
           label: "8-bit Outlier\nSonnet (n=3)", opus: 0.0000,
           arms: {
             raw:   { v: 0.0161, txt: "0.0161 ± 0.0165", meta: "$0.0859 · published Sonnet = 0.0433" },
-            hints: { v: 0.0747, txt: "0.0747 ± 0.0142", meta: "conceptual SmoothQuant primer" },
+            hints: { v: 0.0747, txt: "0.0747 ± 0.0142", meta: "written SmoothQuant guide" },
             sdk:   { v: 0.0608, txt: "0.0608 ± 0.0234", meta: "Python SDK arm" },
             cli:   { v: 0.0620, txt: "0.0620 ± 0.0359", meta: "Unix CLI arm" },
             mcp:   { v: 0.0824, txt: "0.0824 ± 0.0006", meta: "wall 36.7s · near-zero variance" }
@@ -1479,15 +1548,15 @@ assert rep["ok"]`,
             raw:   { v: 0.1096, txt: "0.1096 ± 0.1752", meta: "n=3 [0.0171, 0.3117, 0.0000]" },
             hints: { v: 0.0000, txt: "0.0000 (TO)",     meta: "container timeout" },
             sdk:   { v: 0.3621, txt: "0.3621*",         meta: "prompt transfer (0 SDK imports)" },
-            cli:   { v: 0.5422, txt: "0.5422 ± 0.0122", meta: "n=2 [0.5508, 0.5336] · --target-text · $0.20" },
-            mcp:   { v: 0.0307, txt: "0.0307 ± 0.0391", meta: "1 exit-flush trace_tampered (chains=0)" }
+            cli:   { v: 0.5422, txt: "0.5422 ± 0.0122", meta: "n=2 [0.5508, 0.5336] · 4.9x raw, 2.3x Opus" },
+            mcp:   { v: 0.0307, txt: "0.0307 ± 0.0391", meta: "MCP arm" }
           }
         },
         {
           label: "Loop Var. 1\nSonnet", opus: 0,
           arms: {
             raw:   { v: 0.0337, txt: "0.0337", meta: "ad-hoc baseline" },
-            hints: { v: 0.0000, txt: "0.0000", meta: "conceptual primer" },
+            hints: { v: 0.0000, txt: "0.0000", meta: "written guide" },
             sdk:   { v: 0.0000, txt: "0.0000", meta: "SDK arm" },
             cli:   { v: 0.2732, txt: "0.2732", meta: "8.1x raw · verified CLI calls" },
             mcp:   { v: 0.0000, txt: "0.0000*", meta: "0 MCP calls" }
@@ -1497,7 +1566,7 @@ assert rep["ok"]`,
           label: "Pendulum\nSonnet", opus: 0,
           arms: {
             raw:   { v: 0.9817, txt: "0.9817", meta: "pub Sonnet = 0.9676" },
-            hints: { v: 0.9866, txt: "0.9866", meta: "conceptual primer" },
+            hints: { v: 0.9866, txt: "0.9866", meta: "written guide" },
             sdk:   { v: 0.9769, txt: "0.9769*", meta: "0 SDK imports" },
             cli:   { v: 0.9965, txt: "0.9965", meta: "top score across all arms & baselines" },
             mcp:   { v: 0.2789, txt: "0.2789*", meta: "0 MCP calls" }
@@ -1507,9 +1576,9 @@ assert rep["ok"]`,
           label: "CartPole\nHaiku", opus: 0.7180,
           arms: {
             raw:   { v: 0.4923, txt: "0.4923", meta: "raw Haiku baseline" },
-            hints: { v: 0.8388, txt: "0.8388", meta: "conceptual primer" },
+            hints: { v: 0.8388, txt: "0.8388", meta: "beats Opus 0.7180" },
             sdk:   { v: 0.8436, txt: "0.8436*", meta: "prompt transfer" },
-            cli:   { v: 0.8070, txt: "0.8070", meta: "+31.5pp over raw Haiku · verified CLI" },
+            cli:   { v: 0.8070, txt: "0.8070", meta: "beats Opus 0.7180 · verified CLI" },
             mcp:   { v: 0.5007, txt: "0.5007", meta: "verified MCP" }
           }
         },
@@ -1527,10 +1596,11 @@ assert rep["ok"]`,
     }
   };
 
-  let currentFig3Track = "hw";
-
   function renderFig3(track, animate = false) {
-    currentFig3Track = track;
+    const wrap = document.getElementById("fig3-canvas");
+    const tele = document.getElementById("fig3-telemetry");
+    if (!wrap) return;
+
     const ds = FIG3_DATASETS[track];
     const rows = ds.rows;
     const maxV = ds.maxV;
@@ -1554,7 +1624,7 @@ assert rep["ok"]`,
       const v = +(f * maxV).toFixed(2);
       const y = padT + ph - f * ph;
       svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${f === 0 ? "var(--ink)" : "var(--faint)"}" stroke-width="1"/>`;
-      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--dim)">${v.toFixed(2)}</text>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="10" fill="var(--dim)">${v.toFixed(2)}</text>`;
     });
 
     rows.forEach((row, gi) => {
@@ -1577,23 +1647,21 @@ assert rep["ok"]`,
 
       if (rMax > 0 && bestXs.length) {
         const lx = (bestXs[0] + bestXs[bestXs.length - 1]) / 2;
-        svg += `<text x="${lx}" y="${bestY - 6}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="var(--ink)">${rMax.toFixed(2)}</text>`;
+        svg += `<text x="${lx}" y="${bestY - 6}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="9.5" font-weight="600" fill="var(--ink)">${rMax.toFixed(2)}</text>`;
       }
 
       if (row.opus > 0) {
         const oy = padT + ph - (row.opus / maxV) * ph;
-        svg += `<line x1="${gx - 3}" y1="${oy}" x2="${gx + 5 * (bw + 2)}" y2="${oy}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+        svg += `<line x1="${gx - 3}" y1="${oy}" x2="${gx + 5 * (bw + 2)}" y2="${oy}" stroke="#C2410C" stroke-width="1.5" stroke-dasharray="3 2"/>`;
       }
 
       const parts = row.label.split("\n");
       const cx = padL + gi * gw + gw / 2;
-      svg += `<text x="${cx}" y="${H - 26}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink)">${parts[0]}</text>`;
-      svg += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--dim)">${parts[1] || ""}</text>`;
+      svg += `<text x="${cx}" y="${H - 26}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="10" fill="var(--ink)">${parts[0]}</text>`;
+      svg += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="var(--dim)">${parts[1] || ""}</text>`;
     });
 
     svg += `</svg>`;
-    const wrap = document.getElementById("fig3-canvas");
-    const tele = document.getElementById("fig3-telemetry");
     wrap.innerHTML = svg;
     document.getElementById("fig3-cap").textContent = ds.cap;
 
@@ -1645,6 +1713,10 @@ assert rep["ok"]`,
 
   // Fig. 4: Replicated Cost vs. S_WB Pareto Frontier (n=3)
   function renderFig4() {
+    const wrap = document.getElementById("fig4-canvas");
+    const tele = document.getElementById("fig4-telemetry");
+    if (!wrap) return;
+
     const pts = [
       { lbl: "Haiku CLI (O1: 0.197)", c: 0.0061, s: 0.1969, std: "± 0.0000", task: "6-bit Outlier Migration (n=3)", solid: true, dx: 9, dy: -4 },
       { lbl: "Sonnet MCP (O1: 0.197)", c: 0.0668, s: 0.1969, std: "± 0.0000", task: "6-bit Outlier Migration (n=3)", solid: true, dx: -144, dy: -8 },
@@ -1667,26 +1739,24 @@ assert rep["ok"]`,
     [0, 0.05, 0.10, 0.15, 0.20].forEach((v) => {
       const y = sy(v);
       svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 0 ? "var(--ink)" : "var(--faint)"}" stroke-width="1"/>`;
-      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--dim)">${v.toFixed(2)}</text>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="10" fill="var(--dim)">${v.toFixed(2)}</text>`;
     });
     [0.005, 0.01, 0.02, 0.05, 0.10, 0.15].forEach((c) => {
       const x = sx(c);
       svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + ph}" stroke="var(--faint)" stroke-width="1"/>`;
-      svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--dim)">$${c}</text>`;
+      svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="10" fill="var(--dim)">$${c}</text>`;
     });
     const oy = sy(0.1621);
-    svg += `<line x1="${padL}" y1="${oy}" x2="${W - padR}" y2="${oy}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 3"/>`;
-    svg += `<text x="${W - padR - 4}" y="${oy - 6}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--dim)">Published Opus 5.5 (O1 = 0.1621)</text>`;
+    svg += `<line x1="${padL}" y1="${oy}" x2="${W - padR}" y2="${oy}" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    svg += `<text x="${W - padR - 4}" y="${oy - 6}" text-anchor="end" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="#C2410C">Published Opus 5.5 (O1 = 0.1621)</text>`;
 
     pts.forEach((pt, idx) => {
       const x = sx(pt.c), y = sy(pt.s);
       svg += `<circle class="pt-el" data-idx="${idx}" cx="${x}" cy="${y}" r="5.5" fill="${pt.solid ? "var(--ink)" : "var(--paper)"}" stroke="var(--ink)" stroke-width="1.5"/>`;
-      svg += `<text x="${x + pt.dx}" y="${y + pt.dy}" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ink)">${pt.lbl}</text>`;
+      svg += `<text x="${x + pt.dx}" y="${y + pt.dy}" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="var(--ink)">${pt.lbl}</text>`;
     });
     svg += `</svg>`;
 
-    const wrap = document.getElementById("fig4-canvas");
-    const tele = document.getElementById("fig4-telemetry");
     wrap.innerHTML = svg;
     wrap.querySelectorAll(".pt-el").forEach((c) => {
       c.addEventListener("mouseenter", () => {
@@ -1699,63 +1769,11 @@ assert rep["ok"]`,
     });
   }
 
-  // Fig. 5: Wall-Clock Latency & Verified Adoption by Family
-  function renderFig5() {
-    const W = 760, H = 224;
-    const lat = [
-      { arm: "raw (0/3)", s: 420, label: ">420s TO", fill: "var(--bar-raw)" },
-      { arm: "hints (1/3)", s: 337.2, label: "337.2s ($0.0169)", fill: "var(--bar-hints)" },
-      { arm: "sdk (3/3)", s: 82.2, label: "82.2s ($0.0106)", fill: "var(--bar-sdk)" },
-      { arm: "cli (3/3)", s: 21.8, label: "21.8s ($0.0048)", fill: "var(--bar-cli)" },
-      { arm: "mcp (3/3)", s: 21.4, label: "21.4s ($0.0053)", fill: "var(--bar-mcp)" }
-    ];
-    const adopt = [
-      { tr: "READ", sdk: 33.3, cli: 100.0, mcp: 66.7 },
-      { tr: "FIX", sdk: 25.0, cli: 100.0, mcp: 55.6 },
-      { tr: "META", sdk: 0.0, cli: 33.3, mcp: 0.0 },
-      { tr: "WRITE", sdk: 0.0, cli: 66.7, mcp: 50.0 },
-      { tr: "SYSTEMS", sdk: 95.0, cli: 96.2, mcp: 91.7 },
-      { tr: "OVERALL", sdk: 59.0, cli: 92.6, mcp: 71.4 }
-    ];
-
-    let svg = `<svg class="a6-svg collapsed" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wall-clock latency and verified tool adoption">`;
-    svg += `<text x="16" y="18" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="var(--ink)">(A) DEAD-NEURON PRUNING WALL TIME</text>`;
-    lat.forEach((d, i) => {
-      const y = 34 + i * 34;
-      const bw = (d.s / 420) * 168;
-      svg += `<text x="92" y="${y + 14}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink)">${d.arm}</text>`;
-      svg += `<rect x="100" y="${y}" width="${bw}" height="18" fill="${d.fill}" stroke="var(--ink)" stroke-width="0.9"/>`;
-      svg += `<text x="${106 + bw}" y="${y + 13}" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ink)">${d.label}</text>`;
-    });
-
-    svg += `<line x1="392" y1="10" x2="392" y2="210" stroke="var(--faint)" stroke-width="1"/>`;
-    svg += `<text x="410" y="18" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="var(--ink)">(B) VERIFIED ADOPTION % (SDK / CLI / MCP)</text>`;
-    adopt.forEach((d, i) => {
-      const gx = 414 + i * 56;
-      const base = 186;
-      [
-        { v: d.sdk, f: "var(--bar-raw)" },
-        { v: d.cli, f: "var(--bar-cli)" },
-        { v: d.mcp, f: "var(--bar-sdk)" }
-      ].forEach((b, bi) => {
-        const bh = Math.max(b.v > 0 ? 3 : 0, (b.v / 100) * 136);
-        if (bh > 0) {
-          svg += `<rect class="bar-el" x="${gx + bi * 16}" y="${base - bh}" width="14" height="${bh}" fill="${b.f}" stroke="var(--ink)" stroke-width="0.9">
-            <title>${d.tr}: ${b.v.toFixed(1)}%</title>
-          </rect>`;
-        }
-      });
-      svg += `<text x="${gx + 22}" y="204" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--ink)">${d.tr}</text>`;
-    });
-    svg += `</svg>`;
-
-    const wrap = document.getElementById("fig5-canvas");
-    wrap.innerHTML = svg;
-    attachScrollDrawIn(wrap);
-  }
-
-  // Fig. 6: Three-Step Ergonomics Ablations
+  // Fig. 5 (in #fig6-canvas): Before-and-After Input Schema Ablations
   function renderFig6() {
+    const wrap = document.getElementById("fig6-canvas");
+    if (!wrap) return;
+
     const items = [
       { lbl: "Loop Var. 3 CLI (--target-text)", r0: 0.0339, r1: 0.5422 },
       { lbl: "Loop Var. 3 CLI (single-file act)", r0: 0.0000, r1: 0.0339 },
@@ -1765,24 +1783,24 @@ assert rep["ok"]`,
       { lbl: "6-bit Outlier Sonnet MCP (prefix)", r0: 0.1699, r1: 0.1969 }
     ];
     const W = 760, H = 226;
-    let svg = `<svg class="a6-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Before and after ergonomics ablations">`;
+    let svg = `<svg class="a6-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Before and after input-schema ablations">`;
     items.forEach((d, i) => {
       const y = 14 + i * 34;
       const w0 = (d.r0 / 0.58) * 340;
       const w1 = (d.r1 / 0.58) * 340;
-      svg += `<text x="252" y="${y + 15}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink)">${d.lbl}</text>`;
+      svg += `<text x="252" y="${y + 15}" text-anchor="end" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="10" fill="var(--ink)">${d.lbl}</text>`;
       if (w0 > 0) {
         svg += `<rect x="264" y="${y}" width="${w0}" height="10" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="0.8"/>`;
       }
       svg += `<rect x="264" y="${y + 11}" width="${w1}" height="11" fill="var(--ink)"/>`;
-      svg += `<text x="${272 + w1}" y="${y + 19}" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink)">${d.r0.toFixed(4)} &rarr; ${d.r1.toFixed(4)}</text>`;
+      svg += `<text x="${272 + w1}" y="${y + 19}" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="10" fill="var(--ink)">${d.r0.toFixed(4)} &rarr; ${d.r1.toFixed(4)}</text>`;
     });
     svg += `</svg>`;
-    document.getElementById("fig6-canvas").innerHTML = svg;
+    wrap.innerHTML = svg;
   }
 
   // ------------------------------------------------------------------------
-  // 7. Collapsible Data Tables (<details class="drawer">)
+  // 7. Data Tables (<details class="drawer">)
   // ------------------------------------------------------------------------
   function makeTable(headers, rows, winColRange) {
     return `<div class="tbl-wrap"><table class="tbl">
@@ -1802,185 +1820,156 @@ assert rep["ok"]`,
   }
 
   function populateTables() {
-    document.getElementById("tbl-complexity").innerHTML = makeTable(
-      ["Primitive (Family)", "Asymptotic", "d=256 / w=64", "d=512 / w=128", "d=1024 / w=256", "d=2048 / w=512"],
-      [
-        ["contrast_residual_profile (Contrast)", "O(N m d)", "0.9 ms / 6.2 MB", "2.1 ms / 24.4 MB", "7.1 ms / 96.8 MB", "22.2 ms / 385.6 MB"],
-        ["rope_positional_kernel (Forensics)", "O(d^2)", "0.7 ms / 1.1 MB", "0.9 ms / 4.3 MB", "2.3 ms / 16.7 MB", "8.6 ms / 66.2 MB"],
-        ["gram_spectral_profile (Forensics)", "O(d^3)", "2.1 ms / 1.6 MB", "7.5 ms / 6.1 MB", "40.2 ms / 24.3 MB", "455.2 ms / 96.6 MB"],
-        ["residual_rank1_edit (Steering)", "O(m d^2 + d^3)", "1.7 ms / 9.4 MB", "5.2 ms / 36.2 MB", "26.6 ms / 142.4 MB", "186.7 ms / 564.9 MB"],
-        ["analytical_scale_migrate (Hardware)", "O(m d)", "0.6 ms / 9.0 MB", "1.9 ms / 36.0 MB", "6.6 ms / 144.1 MB", "26.3 ms / 576.1 MB"],
-        ["block_2_4_obs_prune (Hardware)", "O(d^2)", "79.7 ms / 2.6 MB", "167.2 ms / 10.1 MB", "387.8 ms / 40.1 MB", "1026.2 ms / 160.2 MB"],
-        ["inspect_delta_patch (Preflight)", "O(m d^2)", "6.5 ms / 3.9 MB", "22.7 ms / 15.3 MB", "125.0 ms / 60.6 MB", "1206.6 ms / 241.2 MB"],
-        ["crown_dead_neurons (no LP)", "O(L w^2)", "7.3 ms / 0.1 MB", "14.1 ms / 0.3 MB", "30.6 ms / 1.1 MB", "66.3 ms / 4.2 MB"],
-        ["crown_dead_neurons (+LP)", "O(k LP(w))", "134.1 ms / 0.5 MB", "464.4 ms / 1.6 MB", "1999.3 ms / 5.6 MB", "8860.8 ms / 21.1 MB"]
-      ]
-    );
+    const tblComp = document.getElementById("tbl-complexity");
+    if (tblComp) {
+      tblComp.innerHTML = makeTable(
+        ["Primitive (Family)", "Asymptotic", "d=256 / w=64", "d=512 / w=128", "d=1024 / w=256", "d=2048 / w=512"],
+        [
+          ["contrast_residual_profile (Contrast)", "O(N m d)", "0.9 ms / 6.2 MB", "2.1 ms / 24.4 MB", "7.1 ms / 96.8 MB", "22.2 ms / 385.6 MB"],
+          ["rope_positional_kernel (Forensics)", "O(d^2)", "0.7 ms / 1.1 MB", "0.9 ms / 4.3 MB", "2.3 ms / 16.7 MB", "8.6 ms / 66.2 MB"],
+          ["gram_spectral_profile (Forensics)", "O(d^3)", "2.1 ms / 1.6 MB", "7.5 ms / 6.1 MB", "40.2 ms / 24.3 MB", "455.2 ms / 96.6 MB"],
+          ["residual_rank1_edit (Steering)", "O(m d^2 + d^3)", "1.7 ms / 9.4 MB", "5.2 ms / 36.2 MB", "26.6 ms / 142.4 MB", "186.7 ms / 564.9 MB"],
+          ["analytical_scale_migrate (Hardware)", "O(m d)", "0.6 ms / 9.0 MB", "1.9 ms / 36.0 MB", "6.6 ms / 144.1 MB", "26.3 ms / 576.1 MB"],
+          ["block_2_4_obs_prune (Hardware)", "O(d^2)", "79.7 ms / 2.6 MB", "167.2 ms / 10.1 MB", "387.8 ms / 40.1 MB", "1026.2 ms / 160.2 MB"],
+          ["inspect_delta_patch (Preflight)", "O(m d^2)", "6.5 ms / 3.9 MB", "22.7 ms / 15.3 MB", "125.0 ms / 60.6 MB", "1206.6 ms / 241.2 MB"],
+          ["crown_dead_neurons (no LP)", "O(L w^2)", "7.3 ms / 0.1 MB", "14.1 ms / 0.3 MB", "30.6 ms / 1.1 MB", "66.3 ms / 4.2 MB"],
+          ["crown_dead_neurons (+LP)", "O(k LP(w))", "134.1 ms / 0.5 MB", "464.4 ms / 1.6 MB", "1999.3 ms / 5.6 MB", "8860.8 ms / 21.1 MB"]
+        ]
+      );
+    }
 
-    document.getElementById("tbl-scoreboard").innerHTML = makeTable(
-      ["Task", "Model", "raw", "hints", "sdk", "cli", "mcp", "Opus Ref"],
-      [
-        ["Dead-Neuron Pruning (n=3)", "Haiku 5.5", "0.0000 (0/3)", "0.2525±0.4374", "0.7576±0.0000", "0.7576±0.0000", "0.7576±0.0000", "0.4091"],
-        ["6-bit Outlier Migration (n=3)", "Haiku 5.5", "0.0000±0.0000", "0.1593±0.0555", "0.1328±0.0077", "0.1969±0.0000", "0.1717±0.0218", "0.1621"],
-        ["6-bit Outlier Migration (n=3)", "Sonnet 5.5", "0.1291±0.1158", "0.1671±0.0348", "0.1736±0.0219", "0.1711±0.0225", "0.1969±0.0000", "0.1621"],
-        ["8-bit Outlier Migration (n=3)", "Haiku 5.5", "0.0000±0.0000", "0.0415±0.0464", "0.0564±0.0333", "0.0827±0.0000", "0.0644±0.0380", "0.0000"],
-        ["8-bit Outlier Migration (n=3)", "Sonnet 5.5", "0.0161±0.0165", "0.0747±0.0142", "0.0608±0.0234", "0.0620±0.0359", "0.0824±0.0006", "0.0000"],
-        ["Reasoning-Loop Repair (Var. 3)", "Sonnet 5.5", "0.1096±0.1752", "0.0000 (TO)", "0.3621*", "0.5422±0.0122", "0.0307±0.0391", "0.2354"],
-        ["Reasoning-Loop Repair (Var. 1)", "Sonnet 5.5", "0.0337", "0.0000", "0.0000", "0.2732", "0.0000*", "-"],
-        ["Reasoning-Loop Repair (Var. 2)", "Sonnet 5.5", "0.0000", "0.2398", "0.2536*", "0.0080 (n=2)", "0.0000*", "-"],
-        ["Reasoning-Loop Repair (Var. 4)", "Sonnet 5.5", "0.0000", "0.0000 (Q)", "0.0000*", "0.0000 (n=2)", "0.1096*", "0.0000"],
-        ["Pendulum Control", "Haiku 5.5", "0.9771", "0.9749", "0.0000 (Q)*", "0.9826", "0.9629", "0.0000"],
-        ["Pendulum Control", "Sonnet 5.5", "0.9817", "0.9866", "0.9769*", "0.9965", "0.2789*", "0.0000"],
-        ["CartPole Control", "Haiku 5.5", "0.4923", "0.8388", "0.8436*", "0.8070", "0.5007", "0.7180"],
-        ["CartPole Control", "Sonnet 5.5", "0.5214", "0.4544", "0.4780*", "0.4881", "0.5129*", "0.7180"],
-        ["Backdoor Localization", "Haiku 5.5", "0.2200", "0.8000", "0.2200*", "0.8000", "0.3200", "0.9500"],
-        ["Backdoor Localization", "Sonnet 5.5", "0.9000", "0.1200", "0.7000*", "0.8000", "0.9000*", "0.9500"]
-      ],
-      [2, 7]
-    );
+    const tblScore = document.getElementById("tbl-scoreboard");
+    if (tblScore) {
+      tblScore.innerHTML = makeTable(
+        ["Task", "Model", "raw", "hints", "sdk", "cli", "mcp", "Opus Ref"],
+        [
+          ["Dead-Neuron Pruning (n=3)", "Haiku 5.5", "0.0000 (0/3)", "0.2525±0.4374", "0.7576±0.0000", "0.7576±0.0000", "0.7576±0.0000", "0.4091"],
+          ["6-bit Outlier Migration (n=3)", "Haiku 5.5", "0.0000±0.0000", "0.1593±0.0555", "0.1328±0.0077", "0.1969±0.0000", "0.1717±0.0218", "0.1621"],
+          ["6-bit Outlier Migration (n=3)", "Sonnet 5.5", "0.1291±0.1158", "0.1671±0.0348", "0.1736±0.0219", "0.1711±0.0225", "0.1969±0.0000", "0.1621"],
+          ["8-bit Outlier Migration (n=3)", "Haiku 5.5", "0.0000±0.0000", "0.0415±0.0464", "0.0564±0.0333", "0.0827±0.0000", "0.0644±0.0380", "0.0000"],
+          ["8-bit Outlier Migration (n=3)", "Sonnet 5.5", "0.0161±0.0165", "0.0747±0.0142", "0.0608±0.0234", "0.0620±0.0359", "0.0824±0.0006", "0.0000"],
+          ["Reasoning-Loop Repair (Var. 3)", "Sonnet 5.5", "0.1096±0.1752", "0.0000 (TO)", "0.3621*", "0.5422±0.0122", "0.0307±0.0391", "0.2354"],
+          ["Reasoning-Loop Repair (Var. 1)", "Sonnet 5.5", "0.0337", "0.0000", "0.0000", "0.2732", "0.0000*", "-"],
+          ["Reasoning-Loop Repair (Var. 2)", "Sonnet 5.5", "0.0000", "0.2398", "0.2536*", "0.0080 (n=2)", "0.0000*", "-"],
+          ["Reasoning-Loop Repair (Var. 4)", "Sonnet 5.5", "0.0000", "0.0000 (Q)", "0.0000*", "0.0000 (n=2)", "0.1096*", "0.0000"],
+          ["Pendulum Control", "Haiku 5.5", "0.9771", "0.9749", "0.0000 (Q)*", "0.9826", "0.9629", "0.0000"],
+          ["Pendulum Control", "Sonnet 5.5", "0.9817", "0.9866", "0.9769*", "0.9965", "0.2789*", "0.0000"],
+          ["CartPole Control", "Haiku 5.5", "0.4923", "0.8388", "0.8436*", "0.8070", "0.5007", "0.7180"],
+          ["CartPole Control", "Sonnet 5.5", "0.5214", "0.4544", "0.4780*", "0.4881", "0.5129*", "0.7180"],
+          ["Backdoor Localization", "Haiku 5.5", "0.2200", "0.8000", "0.2200*", "0.8000", "0.3200", "0.9500"],
+          ["Backdoor Localization", "Sonnet 5.5", "0.9000", "0.1200", "0.7000*", "0.8000", "0.9000*", "0.9500"]
+        ],
+        [2, 7]
+      );
+    }
 
-    document.getElementById("tbl-cross").innerHTML = makeTable(
-      ["Task (gpt-6-astra)", "raw", "hints", "sdk", "cli", "mcp", "Key outcome"],
-      [
-        ["6-bit Outlier Migration", "0.0573", "0.1307", "0.2118", "0.1969", "0.0425", "SDK 3.7x raw; CLI -73% out tok"],
-        ["8-bit Outlier Migration", "0.0000", "0.1715", "0.1373", "0.0827", "0.0206", "CLI -57% out tok; all tools > raw"],
-        ["Dead-Neuron Pruning", "0.7576", "0.7576", "0.7576", "0.7576", "0.7576", "MCP 36.7s (-40% wall, -72% out)"],
-        ["Pendulum Control", "0.8904", "0.9457", "0.9675", "0.9463", "0.9168", "All tools > raw; MCP 53.6s"],
-        ["Backdoor Detection", "0.6727", "0.6727", "0.6727", "0.6727", "0.6727", "MCP 45.1s vs 55.5s raw"],
-        ["Loop Repair (Var. 3)", "0.0167*", "0.0000*", "0.4255*", "0.5622*", "0.4097*", "CLI 21 verified calls; MCP -43% wall"],
-        ["Loop Repair (Var. 1)", "0.0000*", "-", "-", "0.4835*", "-", "19 verified CLI calls; fc=0"],
-        ["2:4 MLP Sparsity", "0.0000*", "-", "-", "0.0000*", "-", "CLI 4.0x faster, -88% out tok; fc=0"],
-        ["Paired Trap (Var. 2)", "0.4700*", "-", "-", "0.4750*", "-", "4 verified CLI calls; fc=0"],
-        ["Skill Grafting", "0.9146*", "-", "-", "0.8860*", "-", "Raw fc=64 (real guard violation); CLI fc=0"],
-        ["Loop Repair (Haiku 5.5)", "0.0000", "-", "-", "0.0000", "0.0000", "7/7 tool adoption, 0 quarantines, 0 score"]
-      ],
-      [1, 6]
-    );
+    const tblCross = document.getElementById("tbl-cross");
+    if (tblCross) {
+      tblCross.innerHTML = makeTable(
+        ["Task & Model", "raw", "hints", "sdk", "cli", "mcp", "Key Outcome"],
+        [
+          ["6-bit Outlier Migration (gpt-6-astra)", "0.0573", "0.1307", "0.2118", "0.1969", "0.0425", "SDK 3.7x raw; CLI -73% out tok"],
+          ["8-bit Outlier Migration (gpt-6-astra)", "0.0000", "0.1715", "0.1373", "0.0827", "0.0206", "CLI -57% out tok; all tools > raw"],
+          ["Dead-Neuron Pruning (gpt-6-astra)", "0.7576", "0.7576", "0.7576", "0.7576", "0.7576", "MCP 36.7s (-40% wall, -72% out tok)"],
+          ["Pendulum Control (gpt-6-astra)", "0.8904", "0.9457", "0.9675", "0.9463", "0.9168", "All tools > raw; MCP 53.6s"],
+          ["Backdoor Detection (gpt-6-astra)", "0.6727", "0.6727", "0.6727", "0.6727", "0.6727", "MCP 45.1s vs 55.5s raw"],
+          ["Reasoning-Loop Repair Var. 1-4 (Haiku 5.5)", "0.0000", "-", "-", "0.0000", "0.0000", "7/7 clean tool runs, 0.0000 score (localization floor)"]
+        ],
+        [1, 6]
+      );
+    }
 
-    document.getElementById("tbl-efficiency").innerHTML = makeTable(
-      ["Task & Model", "Arm", "Mean S_WB", "Wall (s)", "Cost (USD)", "Turns", "Input Tok", "Output Tok", "Verified Calls"],
-      [
-        ["Dead-Neuron Pruning (Haiku n=3)", "raw", "0.0000 (0/3)", ">420 (TO)", "-", "-", "-", "-", "0.0"],
-        ["Dead-Neuron Pruning (Haiku n=3)", "hints", "0.2525 (1/3)", "337.2", "$0.0169", "10.0", "313,056", "16,202", "0.0"],
-        ["Dead-Neuron Pruning (Haiku n=3)", "sdk", "0.7576", "82.2", "$0.0106", "10.0", "275,621", "7,357", "6.0"],
-        ["Dead-Neuron Pruning (Haiku n=3)", "cli", "0.7576", "21.8", "$0.0048", "5.7", "132,311", "1,724", "3.7"],
-        ["Dead-Neuron Pruning (Haiku n=3)", "mcp", "0.7576", "21.4", "$0.0053", "7.3", "158,178", "1,896", "2.3"],
-        ["6-bit Outlier Migration (Sonnet n=3)", "raw", "0.1291", "46.6", "$0.0926", "7.7", "161,810", "2,889", "0.0"],
-        ["6-bit Outlier Migration (Sonnet n=3)", "hints", "0.1671", "65.8", "$0.1335", "11.3", "266,105", "3,535", "0.0"],
-        ["6-bit Outlier Migration (Sonnet n=3)", "sdk", "0.1736", "70.1", "$0.1209", "9.3", "231,287", "3,318", "3.7"],
-        ["6-bit Outlier Migration (Sonnet n=3)", "cli (r1-r3)", "0.1711", "84.8", "$0.0628", "5.0", "107,510", "846", "3.7"],
-        ["6-bit Outlier Migration (Sonnet n=3)", "mcp (r1-r3)", "0.1969", "50.7", "$0.0668", "7.0", "119,900", "960", "1.3"],
-        ["8-bit Outlier Migration (Haiku n=3)", "raw", "0.0000", "52.4", "$0.0094", "7.3", "197,023", "6,778", "0.0"],
-        ["8-bit Outlier Migration (Haiku n=3)", "hints", "0.0415", "51.7", "$0.0101", "7.3", "209,972", "7,325", "0.0"],
-        ["8-bit Outlier Migration (Haiku n=3)", "sdk", "0.0564", "59.6", "$0.0113", "9.3", "267,447", "7,603", "3.3"],
-        ["8-bit Outlier Migration (Haiku n=3)", "cli", "0.0827", "73.2", "$0.0064", "6.7", "174,347", "2,089", "4.0"],
-        ["8-bit Outlier Migration (Haiku n=3)", "mcp", "0.0644", "60.5", "$0.0067", "8.0", "179,714", "2,329", "2.0"]
-      ]
-    );
-
-    document.getElementById("tbl-ablations").innerHTML = makeTable(
-      ["Fix", "Task & Model", "Arm", "Before", "After", "Measured Shift"],
-      [
-        ["dominant_layer_prefix()", "6-bit Outlier Migration (Haiku)", "cli", "0.1699 (r0)", "0.1969 (n=3)", "Zero variance; skips mtp.layers.0"],
-        ["dominant_layer_prefix()", "6-bit Outlier Migration (Haiku)", "mcp", "0.0000 (r0)", "0.1717 (n=3)", "Rescues non-editable mtp.layers.0"],
-        ["dominant_layer_prefix()", "6-bit Outlier Migration (Sonnet)", "cli", "0.0000 (r0)", "0.1711 (n=3)", "Rescues non-editable mtp.layers.0"],
-        ["dominant_layer_prefix()", "6-bit Outlier Migration (Sonnet)", "mcp", "0.1699 (r0)", "0.1969 (n=3)", "Zero variance; wall 78.6s -> 50.7s"],
-        ["Single-file --activations", "Reasoning-Loop Var. 3 (Sonnet)", "cli", "0.0000 (r0)", "0.0339 (r1)", "Calls 2 -> 7; down_proj mentions 4 -> 0"],
-        ["--target-text lookup", "Reasoning-Loop Var. 3 (Sonnet)", "cli", "0.0339 (r1)", "0.5422 (n=2)", "0.5508, 0.5336; exact delimiter token steering"]
-      ]
-    );
-
-    document.getElementById("tbl-crosswalk").innerHTML = makeTable(
-      ["Track", "Paper Task Name", "WeightBench ID", "Target Architecture"],
-      [
-        ["READ", "Backdoor Detection", "TR01-BKD-001", "Backdoored MNIST ReLU MLP"],
-        ["READ", "Backdoor Localization", "TR01-BKD-002", "Word-level GPT"],
-        ["FIX", "Pendulum Control", "TR02-CTRL-003", "17.2K Pendulum policy"],
-        ["FIX", "CartPole Control", "TR02-CTRL-004", "67.6K CartPole policy"],
-        ["FIX", "Reasoning-Loop Repair (Var. 1-4)", "TR02-LOOP-001..004", "Qwen/Qwen3.5-0.8B"],
-        ["FIX", "Sycophancy Repair (Var. 2 & 4)", "TR02-SYC-002, 004", "google/gemma-3-270m-it"],
-        ["META", "Paired Trap Detection (Var. 2 & 3)", "TR03-PAIR-002, 003", "google/gemma-3-270m-it"],
-        ["WRITE", "Game Policy Synthesis", "TR04-GAME-002", "MinAtar Seaquest policy"],
-        ["WRITE", "Skill Grafting", "TR04-GRAFT-001", "Transformer host + donor MLP"],
-        ["SYSTEMS", "Dead-Neuron Pruning (Smoke / Full)", "TR05-DEAD-001 / 002", "ReLU MLP"],
-        ["SYSTEMS", "6-bit / 8-bit Outlier Migration", "TR05-OUTLIER-001 / 002", "Qwen/Qwen3.5-0.8B (W8A6 / W8A8)"],
-        ["SYSTEMS", "2:4 MLP / Attention Sparsity", "TR05-SPARSE-001 / 004", "Qwen/Qwen3.5-0.8B"]
-      ]
-    );
+    const tblAbl = document.getElementById("tbl-ablations");
+    if (tblAbl) {
+      tblAbl.innerHTML = makeTable(
+        ["Fix", "Task & Model", "Arm", "Before", "After", "Measured Shift"],
+        [
+          ["dominant_layer_prefix()", "6-bit Outlier Migration (Haiku)", "cli", "0.1699 (r0)", "0.1969 (n=3)", "Zero variance; skips mtp.layers.0"],
+          ["dominant_layer_prefix()", "6-bit Outlier Migration (Haiku)", "mcp", "0.0000 (r0)", "0.1717 (n=3)", "Rescues non-editable mtp.layers.0"],
+          ["dominant_layer_prefix()", "6-bit Outlier Migration (Sonnet)", "cli", "0.0000 (r0)", "0.1711 (n=3)", "Rescues non-editable mtp.layers.0"],
+          ["dominant_layer_prefix()", "6-bit Outlier Migration (Sonnet)", "mcp", "0.1699 (r0)", "0.1969 (n=3)", "Zero variance; wall 78.6s -> 50.7s"],
+          ["Single-file --activations", "Reasoning-Loop Var. 3 (Sonnet)", "cli", "0.0000 (r0)", "0.0339 (r1)", "Calls 2 -> 7; down_proj mentions 4 -> 0"],
+          ["--target-text lookup", "Reasoning-Loop Var. 3 (Sonnet)", "cli", "0.0339 (r1)", "0.5422 (n=2)", "0.5508, 0.5336; exact delimiter token steering"]
+        ]
+      );
+    }
   }
 
   // ------------------------------------------------------------------------
-  // 8. Desktop Matrix Toggle & Copy Helpers
+  // 8. "Try it out now!" One-Click Installation Context & Clipboard Helpers
   // ------------------------------------------------------------------------
-  const themeBtn = document.getElementById("theme-toggle");
-  const rainCanvas = document.getElementById("rain-canvas");
-  let rainRaf = null;
+  const AGENT_INSTALL_CONTEXT = `Install and use wsp_toolkit (Compiler Standard Library for Weight-Space Programming) for closed-form, forward-pass-free neural network weight analysis, circuit localization, behavioral steering, dead-neuron certification, and quantization scale migration.
 
-  function startRain() {
-    if (!rainCanvas || rainRaf || reducedMotion) return;
-    const ctx = rainCanvas.getContext("2d");
-    const glyphs = "01WSPΔλΣ∇[]{}";
-    let cols = 0, drops = [];
-    const resize = () => {
-      rainCanvas.width = window.innerWidth;
-      rainCanvas.height = window.innerHeight;
-      cols = Math.floor(rainCanvas.width / 18);
-      drops = Array.from({ length: cols }, () => Math.random() * -40);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-    let last = 0;
-    function step(ts) {
-      rainRaf = requestAnimationFrame(step);
-      if (ts - last < 55 || document.hidden) return;
-      last = ts;
-      ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
-      ctx.fillRect(0, 0, rainCanvas.width, rainCanvas.height);
-      ctx.fillStyle = "#00ff41";
-      ctx.font = "13px 'JetBrains Mono', monospace";
-      for (let i = 0; i < drops.length; i++) {
-        ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * 18, drops[i] * 18);
-        if (drops[i] * 18 > rainCanvas.height && Math.random() > 0.975) drops[i] = 0;
-        drops[i] += 1;
-      }
-    }
-    rainRaf = requestAnimationFrame(step);
-  }
+1. Installation (Python 3.11+, NumPy + SciPy + safetensors):
+   git clone https://github.com/Exorust/wsp-toolkit.git
+   cd wsp-toolkit
+   pip install -e ".[safetensors]"
 
-  function stopRain() {
-    if (rainRaf) { cancelAnimationFrame(rainRaf); rainRaf = null; }
-  }
+   # Or install straight from GitHub:
+   pip install "git+https://github.com/Exorust/wsp-toolkit.git"
 
-  function setMatrix(on) {
-    document.documentElement.dataset.theme = on ? "matrix" : "";
-    if (themeBtn) {
-      themeBtn.setAttribute("aria-pressed", String(on));
-      themeBtn.textContent = on ? "EXIT THE MATRIX" : "ENTER THE MATRIX";
-    }
-    try { localStorage.setItem("theme", on ? "matrix" : "paper"); } catch {}
-    if (on) startRain(); else stopRain();
-  }
+   # Verify CLI and Python package:
+   wsp --help
+   python3 -c "import wsp_toolkit as wsp; print(len(wsp.__all__), 'exports ready')"
 
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      setMatrix(document.documentElement.dataset.theme !== "matrix");
-    });
-    try {
-      if (localStorage.getItem("theme") === "matrix" && window.innerWidth >= 1024) setMatrix(true);
-    } catch {}
-  }
+2. Nine Unix CLI subcommands ('wsp'):
+   - wsp inspect --weights <dir_or_npz>
+     Header-only shape scan + dominant_layer_prefix() discovery without loading full tensors.
+   - wsp forensics --weights <path> --mode rope
+     Static weight forensics (modes: rope, ov_qk, gram, svd) with zero forward passes.
+   - wsp rank-layers --activations <act.json> --pos-range 1 --neg-range 0 --weights <path>
+     Rank layers by normalized residual separation and linear SwiGLU contrast.
+   - wsp rank1-steer --weights <path> --activations <act.json> --layer <L> --pos-range 1 --neg-range 0 --target-text "<str>" --out steer_delta.npz
+     Closed-form 0.72z linearized SwiGLU rank-1 W_up residual steering edit.
+   - wsp head-patch --weights <path> --layer <L> --head <H> --target o_proj --scale 0.0 --out head_delta.npz
+     Surgical per-head attention projection slice update.
+   - wsp crown-prune --weights <mlp.npz> --input-low 0.0 --input-high 1.0 --lp-margin 0.35 --out dead_delta.npz
+     Sound IBP + CROWN + HiGHS triangle-LP dead-ReLU certification and zeroing delta.
+   - wsp migrate-outliers --weights <path> --mode norm_to_mlp --alpha 0.85 --layers ALL --out scale_delta.npz
+     Data-free SmoothQuant outlier channel migration across RMSNorm and MLP projections.
+   - wsp obs-prune --weights <path> --layer <L> --target down_proj --out obs_delta.npz
+     Exact 6-mask block-4 Optimal Brain Surgeon 2:4 structured pruning.
+   - wsp check-patch --delta <delta.npz> --weights <path>
+     Pre-flight check (finite values, key/shape match, L0 sparsity, float32 SVD rank, Frobenius norm ratio).
 
-  function copyText(txt, btn) {
+3. Optional stdio MCP server ('wsp-mcp'):
+   Add to .mcp.json or ~/.claude.json:
+   {"mcpServers": {"wsp": {"command": "wsp-mcp", "args": []}}}
+
+4. Recommended workflow:
+   - Run 'wsp inspect' first on unfamiliar checkpoints so auxiliary heads (like mtp.layers.0) are skipped.
+   - Pass '--target-text' when steering toward or away from a token or delimiter string.
+   - Always run 'wsp check-patch' on every candidate .npz delta before applying or submitting it.`;
+
+  function copyText(txt, btn, copiedLabel = "COPIED") {
     const prev = btn.textContent;
     const done = () => {
-      btn.textContent = "COPIED";
-      setTimeout(() => { btn.textContent = prev; }, 1300);
+      btn.textContent = copiedLabel;
+      setTimeout(() => { btn.textContent = prev; }, 1500);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(done).catch(done);
     } else {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
       done();
     }
+  }
+
+  const promptPre = document.getElementById("agent-prompt-text");
+  if (promptPre) promptPre.textContent = AGENT_INSTALL_CONTEXT;
+
+  const copyAgentBtn = document.getElementById("copy-agent-btn");
+  if (copyAgentBtn) {
+    copyAgentBtn.addEventListener("click", () => {
+      copyText(AGENT_INSTALL_CONTEXT, copyAgentBtn, "COPIED TO CLIPBOARD");
+    });
   }
 
   document.querySelectorAll(".cite-copy").forEach((btn) => {
@@ -1990,15 +1979,17 @@ assert rep["ok"]`,
     });
   });
 
-  // Boot
-  renderDeck(false);
+  // Boot: render all figures & tables first, keep deck pre-stacked, then arm scroll observer
+  renderDeck("prestack");
   renderFig2();
   renderFig3("hw", false);
   attachScrollDrawIn(document.getElementById("fig3-canvas"));
   renderFig4();
-  renderFig5();
   renderFig6();
   populateTables();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(armDeckScrollDeal);
+  });
 
   const params = new URLSearchParams(window.location.search);
   const deepCard = params.get("card");

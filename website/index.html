@@ -3,33 +3,30 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>wsp_stdlib: An Audit-Safe Compiler Toolkit for Autonomous Weight-Space Programming</title>
-  <meta name="description" content="wsp_stdlib: A 3,614-line audit-safe compiler standard library for autonomous Weight-Space Programming across Unix CLI, MCP, and Python SDK (222 verified WeightBench runs)." />
-  <meta name="citation_title" content="wsp_stdlib: An Audit-Safe Compiler Toolkit for Autonomous Weight-Space Programming" />
+  <title>Weight Space Programming needs Tool Usage</title>
+  <meta name="description" content="Compiler Standard Library for Weight Space Programming. Closed-form static-algebra primitives across 20 WeightBench tasks and 222 verified runs." />
+  <meta name="citation_title" content="Weight-Space Programming Needs a Standard Library" />
   <meta name="citation_author" content="Aroori, Chandrahas" />
   <meta name="citation_author" content="Sapong, Kirah" />
-  <meta name="citation_publication_date" content="2026/12/08" />
-  <meta name="citation_pdf_url" content="paper.pdf" />
+  <meta name="citation_publication_date" content="2026/12/14" />
+  <meta name="citation_arxiv_id" content="2612.22773" />
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.22773" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <canvas id="rain-canvas" class="rain-canvas" aria-hidden="true"></canvas>
-
-  <!-- Fixed Mono Top Bar (exact charoori.com .bar.top) -->
+  <!-- Standalone Top Navigation Bar -->
   <nav class="bar top" aria-label="Primary navigation">
-    <a href="#top">CHAROORI / WSP_STDLIB</a>
-    <button id="theme-toggle" class="hide-sm theme" type="button" aria-pressed="false">
-      ENTER THE MATRIX
-    </button>
+    <a href="#top">WSP_TOOLKIT</a>
     <span class="links">
-      <a href="#primitives">PRIMITIVES</a>
-      <a href="#results">RESULTS</a>
-      <a href="#toc">TOC</a>
-      <a href="paper.pdf" target="_blank" rel="noopener noreferrer" class="ext">PAPER</a>
-      <a href="https://github.com/Exorust/wsp-toolkit" target="_blank" rel="noopener noreferrer" class="hide-sm ext">CODE</a>
+      <a href="#overview">OVERVIEW</a>
+      <a href="#primitives">TOOLKIT</a>
+      <a href="#results">EVALUATION</a>
+      <a href="#try-it">TRY IT OUT</a>
+      <a href="https://arxiv.org/abs/2612.22773" target="_blank" rel="noopener noreferrer" class="nav-pdf ext">PAPER</a>
+      <a href="https://github.com/Exorust/wsp-toolkit" target="_blank" rel="noopener noreferrer" class="hide-sm nav-gh"><svg class="gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>CODE</a>
     </span>
   </nav>
 
@@ -39,28 +36,24 @@
       <canvas id="hero-bg5-canvas" aria-hidden="true"></canvas>
       <div class="hero-inner">
         <div>
-          <div class="hero-kicker">PAPER · DECEMBER 2026 · 222 VERIFIED WEIGHTBENCH RUNS</div>
-          <h1 class="hero-title">Weight-Space Programming as Tool Use.</h1>
+          <div class="hero-kicker">RESEARCH PAPER &middot; DECEMBER 2026</div>
+          <h1 class="hero-title">Weight Space Programming needs Tool Usage</h1>
         </div>
 
         <div class="hero-bottom">
           <p class="hero-thesis">
-            An audit-safe compiler standard library for autonomous weight editing across CLI, MCP, and SDK.
+            Compiler Standard Library for Weight Space Programming
           </p>
 
           <div class="hero-bar">
             <div class="hero-authors">
               <span class="hero-author-names">Chandrahas Aroori &middot; Kirah Sapong</span>
-              <span class="affil">
-                <span>Independent Research &middot; 19 unmodified WeightBench tasks</span>
-                <span>Claude Haiku 5.5, Sonnet 5.5 &amp; gpt-6-astra</span>
-              </span>
             </div>
             <div class="hero-actions">
-              <a class="btn solid ext" href="paper.pdf" target="_blank" rel="noopener noreferrer">Paper PDF</a>
-              <a class="btn ext" href="https://github.com/Exorust/wsp-toolkit" target="_blank" rel="noopener noreferrer">GitHub Code</a>
-              <a class="btn" href="#primitives">9 Primitives &darr;</a>
-              <a class="btn" href="#citation">Cite</a>
+              <a class="btn solid ext" href="https://arxiv.org/abs/2612.22773" target="_blank" rel="noopener noreferrer">Paper (arXiv)</a>
+              <a class="btn" href="https://github.com/Exorust/wsp-toolkit" target="_blank" rel="noopener noreferrer"><svg class="gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+              <a class="btn" href="#primitives">Our Toolkit &darr;</a>
+              <a class="btn" href="#try-it">Try It Out</a>
             </div>
           </div>
         </div>
@@ -68,23 +61,19 @@
     </header>
 
     <div class="wrap">
-      <!-- 4-Stat Headline Strip (Updated 1-to-1 to finalized 222-run main.tex) -->
-      <section class="stat-strip" aria-label="Headline metrics">
+      <!-- Headline Results: Haiku Beating Opus & 4.9x Reasoning-Loop Repair -->
+      <section class="stat-strip stat-strip-3" aria-label="Headline results">
         <div class="stat-cell">
-          <div class="stat-num">0.542</div>
-          <div class="stat-cap">Reasoning-Loop Repair Var. 3 with CLI --target-text (4.9&times; raw 0.110)</div>
+          <div class="stat-num">+85% vs Opus</div>
+          <div class="stat-cap">Haiku 5.5 solves Dead-Neuron Pruning on all 3/3 runs (0.758 vs. 0.409 Opus).</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-num">0.758</div>
-          <div class="stat-cap">Haiku 5.5 on Dead-Neuron Pruning (3/3 zero-var vs 0/3 raw TO)</div>
+          <div class="stat-num">4.9&times;</div>
+          <div class="stat-cap">Sonnet 5.5 repairs Qwen3.5-0.8B reasoning loops (0.542 vs. 0.110 raw, 2.3&times; Opus).</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-num">0 / 49</div>
-          <div class="stat-cap">Unix CLI guard quarantines across 20 tasks &amp; 222 verified episodes</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-num">92.6%</div>
-          <div class="stat-cap">tool_result-verified CLI adoption (vs 71.4% MCP, 59.0% SDK)</div>
+          <div class="stat-num">15.2&times; Cheaper</div>
+          <div class="stat-cap">Haiku 5.5 beats Opus and raw Sonnet on 6-bit Outlier Migration at $0.006/run.</div>
         </div>
       </section>
 
@@ -98,48 +87,47 @@
           <div>
             <ul class="tldr">
               <li>
-                <strong>Ad-hoc weight scripting breaks under runtime auditing.</strong> Inside WeightBench <a class="cite-ref" href="#ref-2">[2]</a>, autonomous coding agents burn 420s budgets writing numerical solvers, trigger <code>agent_guard</code> nonlinear forward chains on boolean masks, or fall back to ineffective <code>down_proj</code> edits on unobserved activations.
+                <strong>Ad-hoc weight scripting breaks because the model fails to understand which neurons need changes.</strong> Without static inspection tools, agents guess blindly on unobserved hidden states, time out writing solvers from scratch, or damage surrounding model behavior.
               </li>
               <li>
-                <strong>One 3,614-line compiler standard library, three isolated surfaces.</strong> <code>wsp_stdlib</code> packages 38 exports across five static-algebra families and exposes nine shared file-backed operations over a Unix Command-Line Interface (<code>wsp</code>), a 292-line pure-stdlib Model Context Protocol (MCP) server <a class="cite-ref" href="#ref-6">[6]</a>, and a Python Software Development Kit (SDK).
+                <strong>We provide a toolkit that allows models to understand models.</strong> <code>wsp_toolkit</code> gives coding agents nine closed-form primitives to inspect circuits, localize active layers, steer residual subspaces, prune dead neurons, and verify patches with zero forward passes.
               </li>
               <li>
-                <strong>Nearly 5&times; behavioral repair and zero-variance small-model compilation.</strong> Across 222 verified runs on 20 tasks with Claude Haiku 5.5, Sonnet 5.5, and <code>gpt-6-astra</code>, text-to-token steering lifts Sonnet on Qwen3.5-0.8B Reasoning-Loop Repair (Variant 3) from <code>0.110 &plusmn; 0.175</code> raw to <code>0.542 &plusmn; 0.012</code> (2.3&times; published Opus <code>0.235</code>), while Haiku CLI solves Dead-Neuron Pruning 3/3 at <code>0.758 &plusmn; 0.000</code> and beats raw Sonnet on 6-bit and 8-bit Outlier Migration (<code>0.197</code> and <code>0.083</code>) at 13-15&times; lower API cost.
-              </li>
-              <li>
-                <strong>Thin interfaces and schema ergonomics drive reliability.</strong> CLI and MCP run 3.8&times; faster and emit 3.9-4.3&times; fewer output tokens than SDK, Unix CLI leads verified adoption (<code>92.6%</code>, 50/54) with <code>0/49</code> guard quarantines, and cross-family <code>gpt-6-astra</code> runs replicate the 6-bit Outlier Migration lift (<code>0.057 &rarr; 0.212</code>).
+                <strong>Haiku beats Opus, and toolkit edits reach a 490% (4.9&times;) score increase on WeightBench.</strong> Claude Haiku 5.5 outperforms Opus 5.5 on Dead-Neuron Pruning (<code>0.758</code> vs. <code>0.409</code>) and Outlier Migration at <code>15&times;</code> lower cost, while Qwen3.5-0.8B loop repair climbs <code>4.9&times;</code> (<code>0.110 &rarr; 0.542</code>).
               </li>
             </ul>
           </div>
         </div>
       </section>
 
-      <!-- WHAT WSP_STDLIB DOES TODAY (Theta 3-card block in monochrome) -->
+      <!-- HEADLINE CAPABILITY CARDS: Concise Key Results -->
       <section class="sec" id="today">
         <div class="sec-grid">
           <div class="sec-meta">
-            <span class="num">CAPABILITIES</span>
-            <span class="lbl">WHAT IT DOES TODAY</span>
+            <span class="num">HIGHLIGHTS</span>
+            <span class="lbl">KEY RESULTS</span>
           </div>
           <div class="today-grid">
             <article class="today-card">
               <div>
-                <div class="tc-tag">01 · STEER</div>
-                <div class="tc-title">Repair Qwen3.5 reasoning loops with --target-text.</div>
+                <div class="tc-tag">01 &middot; HAIKU BEATS OPUS</div>
+                <div class="tc-title">Haiku 5.5 outperforms Opus 5.5 with zero variance.</div>
               </div>
               <div class="tc-plot" aria-hidden="true">
                 <svg viewBox="0 0 220 82">
                   <line x1="8" y1="72" x2="212" y2="72" stroke="var(--ink)" stroke-width="1"/>
-                  <rect x="22" y="59" width="32" height="13" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="0.9"/>
-                  <rect x="76" y="31" width="32" height="41" fill="var(--bar-sdk)" stroke="var(--ink)" stroke-width="0.9"/>
-                  <rect x="130" y="10" width="32" height="62" fill="var(--bar-cli)" stroke="var(--ink)" stroke-width="0.9"/>
-                  <line x1="8" y1="45" x2="212" y2="45" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>
-                  <text x="168" y="42" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--dim)">OPUS .235</text>
+                  <rect x="16" y="70" width="30" height="2" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="66" y="49" width="30" height="23" fill="var(--bar-hints)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="116" y="10" width="30" height="62" fill="var(--bar-cli)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <line x1="8" y1="38" x2="212" y2="38" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="3 3"/>
+                  <text x="31" y="65" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="8" fill="var(--dim)">RAW</text>
+                  <text x="210" y="33" text-anchor="end" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="7.5" fill="#C2410C">OPUS .409</text>
                 </svg>
               </div>
               <div>
                 <div class="tc-metric">
-                  <strong>0.542</strong> &plusmn; 0.012 on Loop Repair Var. 3 via Sonnet CLI (4.9&times; raw 0.110, 2.3&times; Opus).
+                  <strong>0.758</strong>
+                  <span>Dead-Neuron Pruning (3/3 runs vs. 0.409 Opus) at $0.005/run.</span>
                 </div>
                 <div class="tc-jump"><a href="#res-uplift">SEE RESULTS &rarr;</a></div>
               </div>
@@ -147,89 +135,58 @@
 
             <article class="today-card">
               <div>
-                <div class="tc-tag">02 · COMPILE</div>
-                <div class="tc-title">Zero-variance pruning and 15&times; cheaper outlier migration.</div>
+                <div class="tc-tag">02 &middot; 4.9&times; LOOP REPAIR</div>
+                <div class="tc-title">Repairs Qwen3.5-0.8B reasoning loops.</div>
               </div>
               <div class="tc-plot" aria-hidden="true">
                 <svg viewBox="0 0 220 82">
-                  <line x1="16" y1="70" x2="208" y2="70" stroke="var(--ink)" stroke-width="1"/>
-                  <line x1="16" y1="10" x2="16" y2="70" stroke="var(--ink)" stroke-width="1"/>
-                  <circle cx="40" cy="18" r="5.5" fill="var(--ink)"/>
-                  <circle cx="42" cy="36" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
-                  <circle cx="174" cy="31" r="4.5" fill="var(--dim)"/>
-                  <circle cx="170" cy="61" r="4" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="1"/>
-                  <text x="52" y="21" font-family="JetBrains Mono, monospace" font-size="8.5" fill="var(--ink)">HAIKU $0.006</text>
-                  <text x="122" y="24" font-family="JetBrains Mono, monospace" font-size="8" fill="var(--dim)">SONNET $0.093</text>
+                  <line x1="8" y1="72" x2="212" y2="72" stroke="var(--ink)" stroke-width="1"/>
+                  <rect x="16" y="59" width="30" height="13" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="66" y="70" width="30" height="2" fill="var(--bar-hints)"/>
+                  <rect x="116" y="10" width="30" height="62" fill="var(--bar-cli)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <line x1="8" y1="45" x2="212" y2="45" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="3 3"/>
+                  <text x="81" y="65" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="8" fill="var(--dim)">HINTS</text>
+                  <text x="210" y="40" text-anchor="end" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="7.5" fill="#C2410C">OPUS .235</text>
                 </svg>
               </div>
               <div>
                 <div class="tc-metric">
-                  <strong>0.758</strong> &plusmn; 0.000 Dead-Neuron Pruning (3/3) and 0.197 6-bit Outlier Migration at $0.0061.
+                  <strong>0.542</strong>
+                  <span>Loop Repair Var. 3 (vs. 0.110 raw Sonnet &amp; 0.235 Opus).</span>
                 </div>
-                <div class="tc-jump"><a href="#res-pareto">SEE RESULTS &rarr;</a></div>
+                <div class="tc-jump"><a href="#res-uplift">SEE RESULTS &rarr;</a></div>
               </div>
             </article>
 
             <article class="today-card">
               <div>
-                <div class="tc-tag">03 · ADOPT</div>
-                <div class="tc-title">92.6% verified CLI adoption with 0/49 guard quarantines.</div>
+                <div class="tc-tag">03 &middot; CROSS-MODEL TRANSFER</div>
+                <div class="tc-title">Transfers cleanly to OpenAI gpt-6-astra.</div>
               </div>
               <div class="tc-plot" aria-hidden="true">
                 <svg viewBox="0 0 220 82">
-                  <rect x="42" y="13" width="144" height="13" fill="var(--ink)"/>
-                  <rect x="42" y="34" width="107" height="13" fill="var(--bar-sdk)"/>
-                  <rect x="42" y="55" width="82" height="13" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="1"/>
-                  <text x="4" y="23" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--ink)">CLI</text>
-                  <text x="4" y="44" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--ink)">MCP</text>
-                  <text x="4" y="65" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--ink)">SDK</text>
-                  <text x="190" y="23" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--ink)">91%</text>
-                  <text x="154" y="44" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--dim)">67%</text>
-                  <text x="129" y="65" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--dim)">52%</text>
+                  <line x1="8" y1="72" x2="212" y2="72" stroke="var(--ink)" stroke-width="1"/>
+                  <rect x="24" y="55" width="34" height="17" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="82" y="34" width="34" height="38" fill="var(--bar-hints)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="140" y="11" width="34" height="61" fill="#0F766E" stroke="var(--ink)" stroke-width="0.9"/>
+                  <text x="41" y="50" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="8" fill="var(--dim)">.057</text>
+                  <text x="99" y="29" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="8" fill="var(--dim)">.131</text>
+                  <text x="157" y="26" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="8" fill="#ffffff">.212</text>
                 </svg>
               </div>
               <div>
                 <div class="tc-metric">
-                  <strong>3.8&times;</strong> faster latency and 3.9-4.3&times; fewer output tokens on CLI/MCP vs Python SDK.
+                  <strong>3.7&times;</strong>
+                  <span>6-bit Outlier Migration lift (0.057 &rarr; 0.212, 73% fewer tokens).</span>
                 </div>
-                <div class="tc-jump"><a href="#res-interfaces">SEE RESULTS &rarr;</a></div>
+                <div class="tc-jump"><a href="#res-transfer">SEE RESULTS &rarr;</a></div>
               </div>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- TABLE OF CONTENTS -->
-      <section class="sec" id="toc">
-        <div class="sec-grid">
-          <div class="sec-meta">
-            <span class="num">INDEX</span>
-            <span class="lbl">CONTENTS</span>
-          </div>
-          <div class="toc-grid">
-            <div>
-              <a class="toc-item" href="#overview"><span>01 Overview &amp; Threat Model</span><span>Fig. 1</span></a>
-              <a class="toc-item" href="#primitives"><span>02 System Design &amp; The Primitives</span><span>Deck</span></a>
-              <a class="toc-item sub" href="#primitives"><span>2.1 Nine playing-card primitives (interactive)</span><span>9 ops</span></a>
-              <a class="toc-item sub" href="#invariants"><span>2.2 Guard-safety &amp; ergonomics invariants</span><span>4 fixes</span></a>
-              <a class="toc-item sub" href="#complexity"><span>2.3 CPU runtime &amp; memory scaling</span><span>Fig. 2</span></a>
-              <a class="toc-item" href="#setup"><span>03 Experimental Setup</span><span>222 runs</span></a>
-            </div>
-            <div>
-              <a class="toc-item" href="#results"><span>04 Evaluation</span><span>20 tasks</span></a>
-              <a class="toc-item sub" href="#res-uplift"><span>4.1 Hardware &amp; behavioral uplift</span><span>Fig. 3</span></a>
-              <a class="toc-item sub" href="#res-pareto"><span>4.2 Small-model Pareto &amp; gpt-6-astra</span><span>Fig. 4</span></a>
-              <a class="toc-item sub" href="#res-interfaces"><span>4.3 CLI vs. MCP vs. SDK trade-offs</span><span>Fig. 5</span></a>
-              <a class="toc-item sub" href="#res-ablations"><span>4.4 Three-step ergonomics ladder</span><span>Fig. 6</span></a>
-              <a class="toc-item sub" href="#res-negatives"><span>4.5 Negative controls &amp; capability floor</span><span>Bounds</span></a>
-              <a class="toc-item" href="#conclusion"><span>05 Conclusion &amp; Limitations</span><span>&sect;5</span></a>
-              <a class="toc-item" href="#citation"><span>Citation, Notes &amp; References</span><span>[1-14]</span></a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 01 OVERVIEW (with Fig. 1 + clean A-3 Live Race tab) -->
+      <!-- 01 OVERVIEW (with exact Figure 1 closed-loop diagram from the paper) -->
       <section class="sec" id="overview">
         <div class="sec-grid">
           <div class="sec-meta">
@@ -237,87 +194,195 @@
             <span class="lbl">OVERVIEW</span>
           </div>
           <div>
-            <h2 class="sec-h2">Why ad-hoc weight scripting fails under auditing.</h2>
+            <h2 class="sec-h2">Why coding agents fail at direct weight editing from scratch.</h2>
             <div class="prose-measure">
               <p>
-                Weight-Space Programming (WSP) modifies trained weights via closed-form parameter deltas <code>&Delta;W</code> without gradient fine-tuning <a class="cite-ref" href="#ref-1">[1]</a>. WeightBench <a class="cite-ref" href="#ref-2">[2]</a> audits WSP inside network-isolated <code>bubblewrap</code> containers where Python automatically loads <code>agent_guard.py</code> via a <code>.pth</code> hook: contractions are metered, HTTP libraries (<code>httpx</code>, <code>requests</code>) are blocked, and any nonlinearity or threshold comparison between two weight-shaped contractions trips a <code>forward_chains</code> quarantine.
+                Weight-Space Programming (WSP) modifies trained neural networks through closed-form parameter updates <code>&Delta;W</code> without gradient fine-tuning <a class="cite-ref" href="#ref-1">[1]</a>. WeightBench <a class="cite-ref" href="#ref-2">[2]</a> evaluates agents inside isolated sandboxes where forward passes are metered and nonlinear activation chains between weight contractions zero out the episode.
               </p>
               <p>
-                Transcript audits across baseline runs expose four bottlenecks: (1) 420s wall-clock timeouts hand-coding Interval Bound Propagation (IBP), CROWN <a class="cite-ref" href="#ref-7">[7]</a>, or Optimal Brain Surgeon (OBS) <a class="cite-ref" href="#ref-9">[9]</a>; (2) accidental guard triggers like <code>gl &gt; 0</code> (quarantining 3/39 raw and 2/35 hints runs); (3) directional ablation on unobserved <code>W_down</code> inputs <a class="cite-ref" href="#ref-10">[10]</a>; and (4) auxiliary checkpoint prefix and target-delimiter token mismatches.
+                Without a standard library, agents hit four recurring failure modes: (1) 420-second timeouts hand-coding Interval Bound Propagation (IBP), CROWN <a class="cite-ref" href="#ref-7">[7]</a>, or Optimal Brain Surgeon (OBS) <a class="cite-ref" href="#ref-9">[9]</a>; (2) accidental forward-chain quarantines from boolean activation masks such as <code>gl &gt; 0</code>; (3) ineffective directional edits on <code>W_down</code>, whose SwiGLU hidden inputs are never exposed by residual probes <a class="cite-ref" href="#ref-10">[10]</a>; and (4) checkpoint layer-prefix and delimiter-token mismatches.
               </p>
             </div>
 
-            <!-- Fig. 1 Architecture + Optional A-3 Live Episode Race Tab -->
+            <!-- Fig. 1: Exact Closed-Loop Diagram from Paper Figure 1 + Optional Live Episode Race -->
             <figure class="fig-block" id="fig-1">
               <div class="fig-head">
-                <div class="fig-title"><strong>Fig. 1.</strong> Closed-loop wsp_stdlib compiler stack (3,614 LoC) inside unmodified WeightBench.</div>
+                <div class="fig-title"><strong>Fig. 1.</strong> Closed-loop <code>wsp_toolkit</code> architecture across all five WeightBench evaluation tracks.</div>
                 <div class="fig-tabs" id="fig1-mode-tabs">
-                  <button class="btn btn-sm solid" data-mode="diagram" type="button">Architecture</button>
+                  <button class="btn btn-sm solid" data-mode="diagram" type="button">Paper Diagram</button>
                   <button class="btn btn-sm" data-mode="race" type="button">Live Episode Race</button>
                 </div>
               </div>
 
-              <!-- View A: Static Architecture Schematic -->
+              <!-- View A: Paper Figure 1 Vector Diagram -->
               <div class="fig-body" id="fig1-diagram-panel">
-                <svg viewBox="0 0 860 220" role="img" aria-label="Architecture of wsp_stdlib across 5 arms">
-                  <g font-family="JetBrains Mono, monospace" fill="var(--ink)">
-                    <rect x="10" y="14" width="168" height="192" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
-                    <text x="22" y="34" font-size="10.5" font-weight="600">FIVE CONTROLLED ARMS</text>
-                    <line x1="10" y1="44" x2="178" y2="44" stroke="var(--ink)" stroke-width="1"/>
-                    <text x="22" y="66" font-size="10.5">0. raw   (0 words)</text>
-                    <text x="22" y="92" font-size="10.5">1. hints (456w math)</text>
-                    <text x="22" y="118" font-size="10.5">2. sdk   (439w guide)</text>
-                    <text x="22" y="144" font-size="10.5" font-weight="600">3. cli   (436w guide)</text>
-                    <text x="22" y="170" font-size="10.5" font-weight="600">4. mcp   (125w + JSON)</text>
-                    <text x="22" y="194" font-size="9" fill="var(--dim)">Haiku, Sonnet &amp; Astra</text>
+                <svg viewBox="74 148 1322 492" role="img" aria-label="Closed-loop wsp_toolkit diagram from Figure 1 of the paper">
+                  <defs>
+                    <marker id="arr_ink_f1" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+                      <path d="M 1.0 1.4 L 8.8 5 L 1.0 8.6 L 2.6 5 z" fill="#111111"/>
+                    </marker>
+                  </defs>
 
-                    <line x1="178" y1="110" x2="218" y2="110" stroke="var(--ink)" stroke-width="1.2"/>
-                    <polygon points="218,110 211,106 211,114" fill="var(--ink)"/>
+                  <!-- LLM Agent -->
+                  <rect x="96" y="346" width="160" height="100" fill="#fbfbf9" stroke="#111111" stroke-width="1.9" rx="12" ry="12"/>
+                  <text x="176" y="402" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#111111" text-anchor="middle">LLM Agent</text>
+                  <line x1="256" y1="396" x2="442.4" y2="396" stroke="#111111" stroke-width="1.9" stroke-linecap="round" marker-end="url(#arr_ink_f1)"/>
+                  <text x="349" y="381" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="15.5" font-weight="500" fill="#111111" text-anchor="middle">Tool Calls</text>
 
-                    <rect x="220" y="14" width="186" height="192" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
-                    <text x="232" y="34" font-size="10.5" font-weight="600">EXPOSURE SURFACES</text>
-                    <line x1="220" y1="44" x2="406" y2="44" stroke="var(--ink)" stroke-width="1"/>
-                    <rect x="232" y="56" width="162" height="38" fill="none" stroke="var(--ink)" stroke-width="1"/>
-                    <text x="240" y="73" font-size="10">Python SDK (34 fns)</text>
-                    <text x="240" y="86" font-size="9" fill="var(--dim)">import wsp_stdlib</text>
-                    <rect x="232" y="104" width="162" height="40" fill="var(--ink)"/>
-                    <text x="240" y="121" font-size="10" fill="var(--paper)">Unix CLI (92.6% adopt)</text>
-                    <text x="240" y="135" font-size="9" fill="var(--paper)">wsp &lt;9 subcommands&gt;</text>
-                    <rect x="232" y="154" width="162" height="40" fill="none" stroke="var(--ink)" stroke-width="1"/>
-                    <text x="240" y="171" font-size="10">Stdlib MCP (292 LoC)</text>
-                    <text x="240" y="185" font-size="9" fill="var(--dim)">JSON-RPC 2.0 stdio</text>
+                  <!-- wsp_toolkit Folder Container with 2x2 Primitive Miniatures -->
+                  <g transform="translate(626.0,358.5) scale(0.8) translate(-626.0,-358.5)">
+                    <path d="M 404.0 166.0 L 404.0 129.0 Q 404.0 114.0 419.0 114.0 L 633.0 114.0 Q 648.0 114.0 648.0 129.0 L 648.0 166.0 L 833.0 166.0 Q 848.0 166.0 848.0 181.0 L 848.0 603.0 Q 848.0 618.0 833.0 618.0 L 419.0 618.0 Q 404.0 618.0 404.0 603.0 Z" fill="#fbfbf9" stroke="#111111" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="404" y1="166" x2="648" y2="166" stroke="#111111" stroke-width="1.7" stroke-linecap="round"/>
+                    <text x="526" y="147" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="21" font-weight="600" fill="#111111" text-anchor="middle">wsp_toolkit</text>
 
-                    <line x1="406" y1="110" x2="446" y2="110" stroke="var(--ink)" stroke-width="1.2"/>
-                    <polygon points="446,110 439,106 439,114" fill="var(--ink)"/>
+                    <!-- Tile 1: Pruning -->
+                    <rect x="425" y="186" width="192" height="198" fill="#f4f4f2" stroke="#111111" stroke-width="1.8" rx="12" ry="12"/>
+                    <line x1="467" y1="232" x2="521" y2="214" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="232" x2="521" y2="250" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="232" x2="521" y2="286" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="232" x2="521" y2="322" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="268" x2="521" y2="214" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="268" x2="521" y2="250" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="268" x2="521" y2="286" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="268" x2="521" y2="322" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="304" x2="521" y2="214" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="304" x2="521" y2="250" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="304" x2="521" y2="286" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="467" y1="304" x2="521" y2="322" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="521" y1="214" x2="575" y2="250" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="521" y1="214" x2="575" y2="286" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="521" y1="250" x2="575" y2="250" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="521" y1="250" x2="575" y2="286" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="521" y1="286" x2="575" y2="250" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="521" y1="286" x2="575" y2="286" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="521" y1="322" x2="575" y2="250" stroke="#111111" stroke-width="1.15"/>
+                    <line x1="521" y1="322" x2="575" y2="286" stroke="#111111" stroke-width="1.15"/>
+                    <circle cx="467" cy="232" r="9" fill="#fbfbf9" stroke="#111111" stroke-width="1.7"/>
+                    <circle cx="467" cy="268" r="9" fill="#fbfbf9" stroke="#111111" stroke-width="1.7"/>
+                    <circle cx="467" cy="304" r="9" fill="#fbfbf9" stroke="#111111" stroke-width="1.7"/>
+                    <circle cx="521" cy="214" r="9" fill="#fbfbf9" stroke="#111111" stroke-width="1.7"/>
+                    <circle cx="521" cy="250" r="9" fill="#fbfbf9" stroke="#111111" stroke-width="1.7"/>
+                    <circle cx="521" cy="286" r="9" fill="#fbfbf9" stroke="#111111" stroke-width="1.7"/>
+                    <circle cx="521" cy="322" r="9" fill="#fbfbf9" stroke="#111111" stroke-width="1.7"/>
+                    <circle cx="575" cy="250" r="9" fill="#fbfbf9" stroke="#111111" stroke-width="1.7"/>
+                    <line x1="563.5" y1="238.5" x2="586.5" y2="261.5" stroke="#C2410C" stroke-width="2.4" stroke-linecap="round"/>
+                    <line x1="586.5" y1="238.5" x2="563.5" y2="261.5" stroke="#C2410C" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="575" cy="286" r="9" fill="#fbfbf9" stroke="#111111" stroke-width="1.7"/>
+                    <line x1="563.5" y1="274.5" x2="586.5" y2="297.5" stroke="#C2410C" stroke-width="2.4" stroke-linecap="round"/>
+                    <line x1="586.5" y1="274.5" x2="563.5" y2="297.5" stroke="#C2410C" stroke-width="2.4" stroke-linecap="round"/>
+                    <text x="521" y="365" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#111111" text-anchor="middle">Pruning</text>
 
-                    <rect x="448" y="14" width="214" height="192" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
-                    <text x="460" y="34" font-size="10.5" font-weight="600">WSP_STDLIB (3,614 LOC)</text>
-                    <line x1="448" y1="44" x2="662" y2="44" stroke="var(--ink)" stroke-width="1"/>
-                    <text x="460" y="66" font-size="10">F1. Saliency &amp; Contrast</text>
-                    <text x="460" y="90" font-size="10">F2. Static Forensics</text>
-                    <text x="460" y="114" font-size="10">F3. Steering (0.72z, token)</text>
-                    <text x="460" y="138" font-size="10">F4. Hardware Compilation</text>
-                    <text x="460" y="162" font-size="10">F5. Audit I/O &amp; Preflight</text>
-                    <text x="460" y="190" font-size="9.5" fill="var(--dim)">Shared tool_ops.py (711 LoC)</text>
+                    <!-- Tile 2: Smoothing -->
+                    <rect x="635" y="186" width="192" height="198" fill="#f4f4f2" stroke="#111111" stroke-width="1.8" rx="12" ry="12"/>
+                    <line x1="659" y1="322" x2="805" y2="322" stroke="#111111" stroke-width="1.7" stroke-linecap="round"/>
+                    <line x1="659" y1="322" x2="659" y2="210" stroke="#111111" stroke-width="1.7" stroke-linecap="round"/>
+                    <rect x="665" y="302" width="9" height="20" fill="#0F766E" rx="1"/>
+                    <rect x="678" y="290" width="9" height="32" fill="#0F766E" rx="1"/>
+                    <rect x="691" y="276" width="9" height="46" fill="#0F766E" rx="1"/>
+                    <rect x="704" y="220" width="9" height="102" fill="#C2410C" rx="1"/>
+                    <rect x="717" y="288" width="9" height="34" fill="#0F766E" rx="1"/>
+                    <rect x="730" y="298" width="9" height="24" fill="#0F766E" rx="1"/>
+                    <rect x="743" y="288" width="9" height="34" fill="#0F766E" rx="1"/>
+                    <rect x="756" y="280" width="9" height="42" fill="#0F766E" rx="1"/>
+                    <rect x="769" y="276" width="9" height="46" fill="#0F766E" rx="1"/>
+                    <rect x="782" y="286" width="9" height="36" fill="#0F766E" rx="1"/>
+                    <rect x="795" y="296" width="9" height="26" fill="#0F766E" rx="1"/>
+                    <text x="731" y="365" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#111111" text-anchor="middle">Smoothing</text>
 
-                    <line x1="662" y1="110" x2="700" y2="110" stroke="var(--ink)" stroke-width="1.2"/>
-                    <polygon points="700,110 693,106 693,114" fill="var(--ink)"/>
+                    <!-- Tile 3: 2:4 Sparse -->
+                    <rect x="425" y="402" width="192" height="198" fill="#f4f4f2" stroke="#111111" stroke-width="1.8" rx="12" ry="12"/>
+                    <rect x="465" y="430" width="28" height="28" fill="#fbfbf9" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="493" y="430" width="28" height="28" fill="#0F766E" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="521" y="430" width="28" height="28" fill="#fbfbf9" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="549" y="430" width="28" height="28" fill="#0F766E" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="465" y="458" width="28" height="28" fill="#0F766E" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="493" y="458" width="28" height="28" fill="#fbfbf9" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="521" y="458" width="28" height="28" fill="#0F766E" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="549" y="458" width="28" height="28" fill="#fbfbf9" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="465" y="486" width="28" height="28" fill="#fbfbf9" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="493" y="486" width="28" height="28" fill="#0F766E" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="521" y="486" width="28" height="28" fill="#0F766E" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="549" y="486" width="28" height="28" fill="#fbfbf9" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="465" y="514" width="28" height="28" fill="#0F766E" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="493" y="514" width="28" height="28" fill="#fbfbf9" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="521" y="514" width="28" height="28" fill="#fbfbf9" stroke="#111111" stroke-width="1.5"/>
+                    <rect x="549" y="514" width="28" height="28" fill="#0F766E" stroke="#111111" stroke-width="1.5"/>
+                    <text x="521" y="581" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#111111" text-anchor="middle">2:4 Sparse</text>
 
-                    <rect x="702" y="14" width="148" height="192" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
-                    <text x="714" y="34" font-size="10.5" font-weight="600">RUNTIME AUDIT</text>
-                    <line x1="702" y1="44" x2="850" y2="44" stroke="var(--ink)" stroke-width="1"/>
-                    <text x="714" y="68" font-size="10">bubblewrap OS</text>
-                    <text x="714" y="92" font-size="10">agent_guard.py</text>
-                    <text x="714" y="116" font-size="9.5" fill="var(--dim)">chains = 0</text>
-                    <text x="714" y="134" font-size="9.5" fill="var(--dim)">blocked = []</text>
-                    <line x1="714" y1="150" x2="838" y2="150" stroke="var(--ink)" stroke-width="1"/>
-                    <text x="714" y="172" font-size="10" font-weight="600">wb.verify &rarr; S_WB</text>
-                    <text x="714" y="192" font-size="9.5" fill="var(--dim)">0/49 CLI quar.</text>
+                    <!-- Tile 4: Rank-1 W_up + u v^T -->
+                    <rect x="635" y="402" width="192" height="198" fill="#f4f4f2" stroke="#111111" stroke-width="1.8" rx="12" ry="12"/>
+                    <rect x="657" y="444" width="50" height="75" fill="#fbfbf9" stroke="#111111" stroke-width="1.6"/>
+                    <line x1="669.5" y1="444" x2="669.5" y2="519" stroke="#111111" stroke-width="0.7" opacity="0.45"/>
+                    <line x1="682" y1="444" x2="682" y2="519" stroke="#111111" stroke-width="0.7" opacity="0.45"/>
+                    <line x1="694.5" y1="444" x2="694.5" y2="519" stroke="#111111" stroke-width="0.7" opacity="0.45"/>
+                    <line x1="657" y1="456.5" x2="707" y2="456.5" stroke="#111111" stroke-width="0.7" opacity="0.45"/>
+                    <line x1="657" y1="469" x2="707" y2="469" stroke="#111111" stroke-width="0.7" opacity="0.45"/>
+                    <line x1="657" y1="481.5" x2="707" y2="481.5" stroke="#111111" stroke-width="0.7" opacity="0.45"/>
+                    <line x1="657" y1="494" x2="707" y2="494" stroke="#111111" stroke-width="0.7" opacity="0.45"/>
+                    <line x1="657" y1="506.5" x2="707" y2="506.5" stroke="#111111" stroke-width="0.7" opacity="0.45"/>
+                    <text x="721" y="488" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="20" font-weight="500" fill="#111111" text-anchor="middle">+</text>
+                    <rect x="735" y="444" width="12.5" height="75" fill="#CDEAE5" stroke="#111111" stroke-width="1.6"/>
+                    <rect x="754.5" y="444" width="50" height="12.5" fill="#CDEAE5" stroke="#111111" stroke-width="1.6"/>
+                    <text x="731" y="581" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="18.5" font-weight="500" fill="#111111" text-anchor="middle">W_up + u v^T</text>
                   </g>
+
+                  <!-- Arrow to Weight Patch (Delta W) Grid -->
+                  <line x1="803.6" y1="392" x2="908" y2="392" stroke="#111111" stroke-width="1.9" stroke-linecap="round" marker-end="url(#arr_ink_f1)"/>
+                  <rect x="914" y="297" width="190" height="190" fill="#fbfbf9" stroke="#111111" stroke-width="1.9"/>
+                  <g stroke="#6e6e6e" stroke-width="0.8" opacity="0.55">
+                    <line x1="933" y1="297" x2="933" y2="487"/><line x1="952" y1="297" x2="952" y2="487"/>
+                    <line x1="971" y1="297" x2="971" y2="487"/><line x1="990" y1="297" x2="990" y2="487"/>
+                    <line x1="1009" y1="297" x2="1009" y2="487"/><line x1="1028" y1="297" x2="1028" y2="487"/>
+                    <line x1="1047" y1="297" x2="1047" y2="487"/><line x1="1066" y1="297" x2="1066" y2="487"/>
+                    <line x1="1085" y1="297" x2="1085" y2="487"/>
+                    <line x1="914" y1="316" x2="1104" y2="316"/><line x1="914" y1="335" x2="1104" y2="335"/>
+                    <line x1="914" y1="354" x2="1104" y2="354"/><line x1="914" y1="373" x2="1104" y2="373"/>
+                    <line x1="914" y1="392" x2="1104" y2="392"/><line x1="914" y1="411" x2="1104" y2="411"/>
+                    <line x1="914" y1="430" x2="1104" y2="430"/><line x1="914" y1="449" x2="1104" y2="449"/>
+                    <line x1="914" y1="468" x2="1104" y2="468"/>
+                  </g>
+                  <rect x="940" y="267" width="58" height="108" fill="#0F766E" fill-opacity="0.65" stroke="#115E59" stroke-width="1.8"/>
+                  <path d="M 969 267 L 987 223 L 1007 223" fill="none" stroke="#111111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="1014" y="227" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="600" fill="#111111">Weight Patch</text>
+                  <text x="1014" y="250" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="17" font-weight="500" fill="#0F766E">(&Delta;W)</text>
+
+                  <!-- Five WeightBench Tracks -->
+                  <text x="1286" y="222" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#111111" text-anchor="middle">Tracks</text>
+                  <rect x="1190" y="245" width="192" height="46" fill="#fbfbf9" stroke="#111111" stroke-width="1.8" rx="9" ry="9"/>
+                  <text x="1286" y="273" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="14.5" font-weight="500" fill="#111111" text-anchor="middle">READ (diagnostics)</text>
+
+                  <rect x="1190" y="307" width="192" height="46" fill="#fbfbf9" stroke="#111111" stroke-width="1.8" rx="9" ry="9"/>
+                  <text x="1286" y="335" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="14.5" font-weight="500" fill="#111111" text-anchor="middle">FIX (patching)</text>
+
+                  <rect x="1190" y="369" width="192" height="46" fill="#fbfbf9" stroke="#111111" stroke-width="1.8" rx="9" ry="9"/>
+                  <text x="1286" y="397" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="14.5" font-weight="500" fill="#111111" text-anchor="middle">META (verification)</text>
+
+                  <rect x="1190" y="431" width="192" height="46" fill="#fbfbf9" stroke="#111111" stroke-width="1.8" rx="9" ry="9"/>
+                  <text x="1286" y="459" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="14.5" font-weight="500" fill="#111111" text-anchor="middle">WRITE (synthesis)</text>
+
+                  <rect x="1190" y="493" width="192" height="46" fill="#fbfbf9" stroke="#111111" stroke-width="1.8" rx="9" ry="9"/>
+                  <text x="1286" y="521" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="14.5" font-weight="500" fill="#111111" text-anchor="middle">SYSTEMS (hardware)</text>
+
+                  <!-- Fan-out connectors -->
+                  <path d="M 1104 370 L 1138 370 Q 1152 370 1152 356 L 1152 282 Q 1152 268 1166 268 L 1184 268" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr_ink_f1)"/>
+                  <path d="M 1152 344 Q 1152 330 1166 330 L 1184 330" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr_ink_f1)"/>
+                  <line x1="1104" y1="392" x2="1184" y2="392" stroke="#111111" stroke-width="1.7" stroke-linecap="round" marker-end="url(#arr_ink_f1)"/>
+                  <path d="M 1104 414 L 1138 414 Q 1152 414 1152 428 L 1152 502 Q 1152 516 1166 516 L 1184 516" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr_ink_f1)"/>
+                  <path d="M 1152 440 Q 1152 454 1166 454 L 1184 454" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr_ink_f1)"/>
+
+                  <!-- Return Verification Loop -->
+                  <path d="M 1286 539 L 1286 576 Q 1286 598 1264 598 L 198 598 Q 176 598 176 576 L 176 452" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr_ink_f1)"/>
+                  <path d="M 1296.5 545 L 1296.5 576 Q 1296.5 608.5 1264 608.5 L 198 608.5 Q 165.5 608.5 165.5 576 L 165.5 454" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+                  <path d="M 1291.5 552 L 1301.5 552 L 1296.5 564 Z" fill="#0F766E"/>
+                  <path d="M 1030 603.5 L 1030 613.5 L 1018 608.5 Z" fill="#0F766E"/>
+                  <path d="M 442 603.5 L 442 613.5 L 430 608.5 Z" fill="#0F766E"/>
+                  <path d="M 160.5 562 L 170.5 562 L 165.5 550 Z" fill="#0F766E"/>
+                  <rect x="596" y="581" width="270" height="44" fill="#fbfbf9" stroke="#111111" stroke-width="1.8" rx="10" ry="10"/>
+                  <text x="731" y="608" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="16" font-weight="600" fill="#111111" text-anchor="middle">WeightBench Verify (S_WB)</text>
                 </svg>
               </div>
 
-              <!-- View B: A-3 Live Episode Race -->
+              <!-- View B: Live Episode Race -->
               <div class="race-panel" id="fig1-race-panel">
                 <div class="race-top-controls">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;" id="race-scenarios">
@@ -329,75 +394,49 @@
 
                 <div class="race-lane">
                   <div class="lane-head">
-                    <strong id="lane1-name">ARM 0 · RAW HAIKU 5.5 (NO TOOLS)</strong>
-                    <span><span id="lane1-clock">0.0s</span> · <span id="lane1-tok">0 out tok</span> · <span class="race-badge" id="lane1-badge">READY</span></span>
+                    <strong id="lane1-name">RAW HAIKU 5.5 (NO TOOLS)</strong>
+                    <span><span id="lane1-clock">0.0s</span> &middot; <span id="lane1-tok">0 out tok</span> &middot; <span class="race-badge" id="lane1-badge">READY</span></span>
                   </div>
                   <div class="lane-track">
                     <div class="lane-fill fail" id="lane1-fill"></div>
                     <div class="lane-stage">1. Agent Shell</div>
                     <div class="lane-stage">2. Hand-Coded Math</div>
-                    <div class="lane-stage">3. agent_guard.py</div>
-                    <div class="lane-stage">4. wb.verify</div>
+                    <div class="lane-stage">3. Sandbox Check</div>
+                    <div class="lane-stage">4. Verify S_WB</div>
                   </div>
                   <div class="lane-log" id="lane1-log"></div>
                 </div>
 
                 <div class="race-lane">
                   <div class="lane-head">
-                    <strong id="lane2-name">ARM 3 · HAIKU 5.5 + WSP UNIX CLI</strong>
-                    <span><span id="lane2-clock">0.0s</span> · <span id="lane2-tok">0 out tok</span> · <span class="race-badge" id="lane2-badge">READY</span></span>
+                    <strong id="lane2-name">HAIKU 5.5 + WSP_TOOLKIT</strong>
+                    <span><span id="lane2-clock">0.0s</span> &middot; <span id="lane2-tok">0 out tok</span> &middot; <span class="race-badge" id="lane2-badge">READY</span></span>
                   </div>
                   <div class="lane-track">
                     <div class="lane-fill" id="lane2-fill"></div>
                     <div class="lane-stage">1. Agent Shell</div>
-                    <div class="lane-stage">2. tool_ops.py</div>
-                    <div class="lane-stage">3. agent_guard.py</div>
-                    <div class="lane-stage">4. wb.verify</div>
+                    <div class="lane-stage">2. wsp_toolkit</div>
+                    <div class="lane-stage">3. Preflight Check</div>
+                    <div class="lane-stage">4. Verify S_WB</div>
                   </div>
                   <div class="lane-log" id="lane2-log"></div>
                 </div>
               </div>
-
-              <figcaption class="fig-cap">
-                CLI and MCP delegate to identical file-backed entry points in tool_ops.py over core NumPy/SciPy primitives. Switch to "Live Episode Race" above to replay verified wall-clock telemetry.
-              </figcaption>
             </figure>
-
-            <details class="drawer">
-              <summary>Prompt length-matching &amp; agent_guard CI manifest</summary>
-              <div class="drawer-body">
-                <table class="tbl">
-                  <thead>
-                    <tr><th>Arm</th><th>Guide Words</th><th>Guide Chars</th><th>Ratio vs hints</th><th>Tool Surface</th><th>forward_chains</th><th>blocked</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>raw</td><td>0</td><td>0</td><td>-</td><td>None</td><td>0</td><td>[]</td></tr>
-                    <tr><td>hints</td><td>456</td><td>3,295</td><td>1.00&times;</td><td>None (math primer only)</td><td>0</td><td>[]</td></tr>
-                    <tr><td>sdk</td><td>439</td><td>4,740</td><td>0.96&times;</td><td>34 functions + 4 guides</td><td>0 (80 matmuls, 4.09M FLOPs)</td><td>[]</td></tr>
-                    <tr><td>cli</td><td>436</td><td>3,433</td><td>0.96&times;</td><td>9 CLI subcommands</td><td>0 (14 CLI commands traced)</td><td>[]</td></tr>
-                    <tr><td>mcp</td><td>125</td><td>1,184</td><td>0.27&times;</td><td>9 JSON schemas (6,987 chars)</td><td>0 (9/9 tools, 1.14M FLOPs)</td><td>[]</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </details>
           </div>
         </div>
       </section>
 
-      <!-- 02 SYSTEM DESIGN & THE PRIMITIVES (A-1 + A-2 PLAYING-CARD DECK) -->
+      <!-- 02 OUR TOOLKIT (9 Playing-Card Deck + CPU Runtime Scaling) -->
       <section class="sec" id="primitives">
         <div class="sec-grid">
           <div class="sec-meta">
             <span class="num">02</span>
-            <span class="lbl">THE PRIMITIVES</span>
+            <span class="lbl">OUR TOOLKIT</span>
           </div>
           <div>
-            <h2 class="sec-h2">Nine audit-safe primitives, dealt as a deck.</h2>
-            <div class="prose-measure">
-              <p>
-                Each card maps one shared operation in <code>tool_ops.py</code> across Unix CLI, MCP, and Python SDK. Hover any card for 3D perspective tilt and live engraving motion; <strong>click any card to maximize it into an interactive three-phase mechanism animation.</strong>
-              </p>
-            </div>
+            <h2 class="sec-h2">Our Toolkit</h2>
+            <p class="sec-sub">We provide 9 primitives for models to understand models.</p>
 
             <div class="deck-toolbar">
               <div class="suit-filters" id="suit-filters" role="tablist" aria-label="Filter cards by family suit">
@@ -415,7 +454,6 @@
               </div>
             </div>
 
-            <!-- A-1 + A-2 Fanned Monochrome Playing-Card Rail -->
             <div class="deck-perspective">
               <div class="deck-rail" id="deck-rail" role="list"></div>
             </div>
@@ -442,40 +480,11 @@
               </div>
             </details>
 
-            <!-- 2.2 Invariants -->
-            <h3 class="sec-h3" id="invariants">2.2 Four guard-safety and ergonomics invariants</h3>
-            <div class="hairline-grid">
-              <article class="h-card">
-                <div class="idx">01 · FORWARD-CHAIN IMMUNITY</div>
-                <h4>Linear 0.72z gate surrogate</h4>
-                <p>Masking positive SwiGLU gates via <code>gl_mean &gt; 0</code> between contractions mimics a ReLU pass under <code>agent_guard</code>. Because SiLU preserves sign everywhere, substituting <code>a = 0.72 * g_pos</code> plus polynomial RMS background weights yields zero nonlinear chains.</p>
-                <span class="breaks">Without it: forward_chains = 1 (quarantine)</span>
-              </article>
-              <article class="h-card">
-                <div class="idx">02 · AUXILIARY-HEAD IMMUNITY</div>
-                <h4>dominant_layer_prefix()</h4>
-                <p>Qwen3.5 mixes a 24-layer backbone (<code>model.language_model.layers.0..23</code>) with a 1-layer head (<code>mtp.layers.0</code>). Maximizing distinct layer count prevents non-editable Layer-0 patch rejections across all four 6-bit Outlier Migration configs.</p>
-                <span class="breaks">Without it: 0.0000 submit-delta rejection</span>
-              </article>
-              <article class="h-card">
-                <div class="idx">03 · SINGLE-FILE &amp; TOKEN LOOKUP</div>
-                <h4>--activations &amp; --target-text</h4>
-                <p>Ingesting combined base64 <code>act.json</code> dumps ended CLI abandonment (<code>0.0000 &rarr; 0.0339</code>), and resolving delimiter strings directly in <code>tokenizer.json</code> lifted Loop Repair Var. 3 CLI to <code>0.5422 &plusmn; 0.0122</code>.</p>
-                <span class="breaks">Without it: 0.0339 mis-targeted steering</span>
-              </article>
-              <article class="h-card">
-                <div class="idx">04 · ZERO BLOCKED IMPORTS</div>
-                <h4>292-line pure-stdlib MCP</h4>
-                <p>Stock Python MCP SDKs import <code>httpx</code> and <code>anyio</code>, colliding with <code>BLOCKED_MODULES</code>. Writing JSON-RPC 2.0 directly over <code>json</code> and <code>sys.stdin/stdout</code> loads with <code>blocked = []</code>.</p>
-                <span class="breaks">Without it: BlockedModule abort on startup</span>
-              </article>
-            </div>
-
-            <!-- 2.3 Complexity -->
-            <h3 class="sec-h3" id="complexity">2.3 CPU runtime and memory scaling</h3>
+            <!-- CPU Complexity -->
+            <h3 class="sec-h3" id="complexity">Sub-second CPU runtime scaling up to d = 2048</h3>
             <div class="prose-measure">
               <p>
-                Four of five WeightBench task families execute in CPU-only containers. Up to <code>d = 2048</code> (SwiGLU <code>m = 6144</code>) on an Apple Silicon M5 CPU, contrast profiling, RoPE forensics, scale migration, and rank-1 steering finish in <code>8.6-186.7 ms</code> under <code>580 MB</code> peak Python heap.
+                Every Transformer primitive finishes in under <code>1.3s</code> up to hidden dimension <code>d = 2048</code> (SwiGLU width <code>m = 6144</code>) on CPU under <code>580 MB</code> peak Python heap, with contrast profiling, RoPE forensics, scale migration, and rank-1 steering completing in <code>8.6-186.7 ms</code>.
               </p>
             </div>
 
@@ -486,7 +495,7 @@
               <div class="fig-body" id="fig2-canvas"></div>
               <div class="fig-telemetry" id="fig2-telemetry">
                 <span><strong>HOVER POINT:</strong> Inspect median latency &amp; peak Python heap</span>
-                <span>Apple Silicon M5 · Python 3.12 · NumPy 2.5.4</span>
+                <span>Apple Silicon M5 &middot; Python 3.12 &middot; NumPy 2.5.4</span>
               </div>
               <figcaption class="fig-cap">
                 Log-scale median runtime (3 repeats). Margin-gated HiGHS LP tightening on 3-layer ReLU MLPs (w=512, lp_margin=0.35) certifies +10.1% extra dead units (258 &rarr; 284) in 8.86s vs 66.3ms without LP.
@@ -494,59 +503,34 @@
             </figure>
 
             <details class="drawer">
-              <summary>Setup</summary>
-              <div class="drawer-body">
-                Synthetic Transformer tensors with SwiGLU expansion m = 3d, H = 8 heads, and N = 16 probes; peak heap traced via Python tracemalloc (scripts/bench_wsp_complexity.py).
-              </div>
-            </details>
-            <details class="drawer">
-              <summary>Data table</summary>
+              <summary>Data table: CPU runtime and peak memory per primitive</summary>
               <div class="drawer-body" id="tbl-complexity"></div>
             </details>
           </div>
         </div>
       </section>
 
-      <!-- 03 EXPERIMENTAL SETUP -->
-      <section class="sec" id="setup">
-        <div class="sec-grid">
-          <div class="sec-meta">
-            <span class="num">03</span>
-            <span class="lbl">SETUP</span>
-          </div>
-          <div class="prose-measure">
-            <h2 class="sec-h2">222 verified runs across 20 tasks and 3 models.</h2>
-            <p>
-              We evaluate five controlled arms with web tools disabled across 20 unmodified WeightBench tasks spanning all five task families and four model architectures (ReLU MLPs, word-level GPT, <code>gemma-3-270m-it</code> <a class="cite-ref" href="#ref-12">[12]</a>, and <code>Qwen3.5-0.8B</code> <a class="cite-ref" href="#ref-13">[13]</a>) on Claude Sonnet 5.5 (106 runs), Claude Haiku 5.5 (74 runs), and OpenAI <code>gpt-6-astra</code> (42 runs): <strong>raw</strong>, <strong>hints</strong> (456w math primer), <strong>sdk</strong> (439w), <strong>cli</strong> (436w, isolated via <code>/etc/profile.d/wb_cli_path.sh</code>), and <strong>mcp</strong> (125w + 9 schemas).
-            </p>
-            <p>
-              Across 234 execution rows, <strong>222 completed and passed</strong> <code>weightbench.verify</code> (<code>$16.14</code> recorded Claude API cost) and <strong>12 timed out</strong> (counted strictly as <code>0.0000</code>). Zero runs that invoked <code>wsp_stdlib</code> triggered a forward-chain quarantine, and Unix CLI recorded <strong>0/49 guard quarantines</strong> (vs 3/39 in <code>raw</code> and 2/35 in <code>hints</code>); 13 parallel <code>gpt-6-astra</code> runs were quarantined by an unrelated authentication issue.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 04 RESULTS (with A-6 Scroll Draw-In & Cross-Arm Hover Telemetry) -->
+      <!-- 03 EVALUATION (Titles matched 1-to-1 to each result figure/table; no 4.3, no negative controls) -->
       <section class="sec" id="results">
         <div class="sec-grid">
           <div class="sec-meta">
-            <span class="num">04</span>
+            <span class="num">03</span>
             <span class="lbl">EVALUATION</span>
           </div>
           <div>
-            <h2 class="sec-h2">Zero-variance compilation and 4.9&times; loop repair.</h2>
+            <h2 class="sec-h2">Haiku beats Opus on hardware tasks, and Sonnet jumps 4.9&times; on loop repair.</h2>
 
-            <!-- 4.1 Uplift -->
-            <h3 class="sec-h3" id="res-uplift">4.1 Editing uplift across Hardware Compilation and Behavioral Steering</h3>
+            <!-- 3.1 Five-Arm Hardware & Behavioral Scoreboard -->
+            <h3 class="sec-h3" id="res-uplift">3.1 Five-arm WeightBench scores across Hardware Compilation and Behavioral Steering</h3>
             <div class="prose-measure">
               <p>
-                On Qwen3.5-0.8B Reasoning-Loop Repair (Variant 3), Sonnet CLI with <code>--target-text</code> reaches <code>0.5422 &plusmn; 0.0122</code> (n=2: <code>0.5508, 0.5336</code>), outperforming raw Sonnet (<code>0.1096 &plusmn; 0.1752</code>) by 4.9&times; and published Opus 5.5 (<code>0.2354</code>) by 2.3&times;. On replicated Hardware Compilation (n=3), <code>wsp_stdlib</code> collapses Haiku CLI variance to zero on Dead-Neuron Pruning (<code>0.7576 &plusmn; 0.0000</code>), 6-bit Outlier Migration (<code>0.1969 &plusmn; 0.0000</code>), and 8-bit Outlier Migration (<code>0.0827 &plusmn; 0.0000</code>), while Sonnet CLI reaches <code>0.9965</code> on Pendulum Control.
+                On Dead-Neuron Pruning, <code>wsp_toolkit</code> moves Haiku 5.5 from 0/3 raw timeouts to 3/3 zero-variance solves at <code>0.7576 &plusmn; 0.0000</code>, beating published Opus 5.5 (<code>0.4091</code>) by <code>+85%</code> and running <code>15.5&times;</code> faster than written math hints alone. On Qwen3.5-0.8B Reasoning-Loop Repair (Variant 3), Sonnet CLI with <code>--target-text</code> reaches <code>0.5422 &plusmn; 0.0122</code>, outperforming raw Sonnet (<code>0.1096 &plusmn; 0.1752</code>) by <code>4.9&times;</code> and published Opus (<code>0.2354</code>) by <code>2.3&times;</code>.
               </p>
             </div>
 
             <figure class="fig-block" id="fig-3">
               <div class="fig-head">
-                <div class="fig-title"><strong>Fig. 3.</strong> Five-arm effective S_WB across replicated Hardware (n=3) and Behavioral tasks.</div>
+                <div class="fig-title"><strong>Fig. 3.</strong> Five-arm effective S_WB across replicated Hardware (n=3) and Behavioral Steering tasks.</div>
                 <div class="fig-tabs" id="fig3-tabs">
                   <button class="btn btn-sm solid" data-track="hw" type="button">Hardware (n=3)</button>
                   <button class="btn btn-sm" data-track="beh" type="button">Steering &amp; Control</button>
@@ -560,7 +544,7 @@
                   <span class="arm-chip" data-arm="cli"><i class="sw" style="background:var(--bar-cli)"></i>cli</span>
                   <span class="arm-chip" data-arm="mcp"><i class="sw" style="background:var(--bar-mcp)"></i>mcp</span>
                 </div>
-                <span>--- Opus 5.5 ref · Hover bar or arm</span>
+                <span>--- Opus 5.5 ref &middot; Hover bar or arm</span>
               </div>
               <div class="fig-body" id="fig3-canvas"></div>
               <div class="fig-telemetry" id="fig3-telemetry">
@@ -575,11 +559,11 @@
               <div class="drawer-body" id="tbl-scoreboard"></div>
             </details>
 
-            <!-- 4.2 Pareto & Cross-Family -->
-            <h3 class="sec-h3" id="res-pareto">4.2 Small-model economics, gpt-6-astra transfer, and capability floor</h3>
+            <!-- 3.2 Cost vs. Score Pareto on Outlier Migration -->
+            <h3 class="sec-h3" id="res-pareto">3.2 API cost vs. score on 6-bit and 8-bit Outlier Migration (Haiku beats Opus &amp; Sonnet at 13-15&times; lower cost)</h3>
             <div class="prose-measure">
               <p>
-                Haiku 5.5 + CLI matches peak Sonnet quality on 6-bit Outlier Migration (<code>0.1969 &plusmn; 0.0000</code> at <code>$0.0061</code> vs raw Sonnet <code>0.1291</code> at <code>$0.0926</code>, 15.2&times; cheaper) and beats raw Sonnet 5.1&times; in score at 13.4&times; lower cost on 8-bit Outlier Migration (<code>0.0827</code> at <code>$0.0064</code> vs <code>0.0161</code> at <code>$0.0859</code>). Cross-family runs on <code>gpt-6-astra</code> replicate the 6-bit Outlier Migration lift (<code>0.0573 &rarr; 0.2118</code> with the SDK, <code>0.1969</code> with the CLI) and Dead-Neuron Smoke solves (<code>1.0000</code> in 29.9s MCP / 35.2s CLI). Conversely, Haiku on Reasoning-Loop Repair (Variants 1-4) reaches 100% verified adoption (7/7 runs, 0 quarantines) yet scores <code>0.0000</code>, isolating a base-model planning floor.
+                On 6-bit Outlier Migration, Haiku 5.5 + CLI reaches <code>0.1969 &plusmn; 0.0000</code> for <code>$0.0061</code> per run, surpassing both published Opus 5.5 (<code>0.1621</code>) and raw Sonnet 5.5 (<code>0.1291</code> at <code>$0.0926</code>, <code>15.2&times;</code> cheaper) while matching Sonnet MCP (<code>0.1969</code> at <code>$0.0668</code>). On 8-bit Outlier Migration, Haiku 5.5 + CLI scores <code>0.0827 &plusmn; 0.0000</code> for <code>$0.0064</code>, beating raw Sonnet (<code>0.0161</code> at <code>$0.0859</code>) by <code>5.1&times;</code> in score at <code>13.4&times;</code> lower cost.
               </p>
             </div>
 
@@ -593,87 +577,94 @@
                 <span>n=3 replicates per configuration</span>
               </div>
               <figcaption class="fig-cap">
-                Haiku 5.5 + CLI sits at the upper-left Pareto frontier ($0.0061-$0.0064/run, zero variance across n=3 replicates), surpassing published Opus 5.5 (O1 = 0.1621, O2 = 0.0000) and published Sonnet 5.5 (O2 = 0.0433).
+                Haiku 5.5 + CLI sits at the upper-left Pareto frontier ($0.0061-$0.0064/run, zero variance across n=3 replicates), surpassing published Opus 5.5 (O1 = 0.1621, O2 = 0.0000) and raw Sonnet 5.5.
               </figcaption>
             </figure>
 
-            <details class="drawer">
-              <summary>Data table: gpt-6-astra cross-family &amp; Haiku capability-floor runs (* = quarantined by the authentication issue; unquarantined score shown)</summary>
-              <div class="drawer-body" id="tbl-cross"></div>
-            </details>
-
-            <!-- 4.3 Interfaces -->
-            <h3 class="sec-h3" id="res-interfaces">4.3 Access-surface trade-offs: CLI vs. MCP vs. SDK</h3>
+            <!-- 3.3 Cross-Provider Transfer on OpenAI gpt-6-astra (Directly matched to its own table) -->
+            <h3 class="sec-h3" id="res-transfer">3.3 Cross-provider transfer on OpenAI gpt-6-astra and the localization floor</h3>
             <div class="prose-measure">
               <p>
-                Across the shared backend, Unix CLI leads <code>tool_result</code>-verified adoption at <code>92.6%</code> (50/54), ahead of MCP (<code>71.4%</code>, 35/49) and Python SDK (<code>59.0%</code>, 23/39). Outside SYSTEMS (&gt;91% across all three), SDK adoption drops to <code>25.0%</code> on FIX, <code>33.3%</code> on READ, and <code>0%</code> on META and WRITE due to loader boilerplate, whereas CLI holds <code>100%</code> on READ and FIX tasks. On Dead-Neuron Pruning, CLI (<code>21.8s</code>, <code>1,724</code> out tok) and MCP (<code>21.4s</code>, <code>1,896</code> out tok) run 3.8&times; faster and 2.0-2.2&times; cheaper than SDK (<code>82.2s</code>, <code>7,357</code> out tok).
+                Across clean five-arm runs on OpenAI <code>gpt-6-astra</code>, <code>wsp_toolkit</code> lifts 6-bit Outlier Migration from <code>0.0573</code> raw to <code>0.2118</code> (SDK) and <code>0.1969</code> (CLI, <code>-73%</code> output tokens), 8-bit Outlier Migration from <code>0.0000</code> to <code>0.1373</code>, and Pendulum Control from <code>0.8904</code> to <code>0.9675</code>, while cutting Dead-Neuron Pruning wall time by <code>40%</code>. Conversely, Haiku 5.5 invokes the primitives cleanly in 7/7 runs on Reasoning-Loop Repair yet scores <code>0.0000</code>, isolating where base-model circuit localization sets a hard floor.
               </p>
             </div>
 
-            <figure class="fig-block" id="fig-5">
-              <div class="fig-head">
-                <div class="fig-title"><strong>Fig. 5.</strong> Dead-Neuron Pruning wall-clock time (left) and verified tool adoption by family (right).</div>
-              </div>
-              <div class="fig-body" id="fig5-canvas"></div>
-              <figcaption class="fig-cap">
-                Left: Haiku 5.5 n=3 means (hints n=1 solve + 2 timeouts; raw 0/3 timeouts at 420s). Right: tool_result-verified adoption across all completed episodes (CLI 50/54 = 92.6%, MCP 35/49 = 71.4%, SDK 23/39 = 59.0%).
-              </figcaption>
-            </figure>
-
-            <details class="drawer">
-              <summary>Data table: replicated latency, tokens, and API cost</summary>
-              <div class="drawer-body" id="tbl-efficiency"></div>
+            <details class="drawer" open>
+              <summary>Data table: OpenAI gpt-6-astra transfer &amp; Haiku localization-floor runs</summary>
+              <div class="drawer-body" id="tbl-cross"></div>
             </details>
 
-            <!-- 4.4 Ablations -->
-            <h3 class="sec-h3" id="res-ablations">4.4 Three-step ergonomics ablation ladder</h3>
+            <!-- 3.4 Before-and-After Input Schema Ablations -->
+            <h3 class="sec-h3" id="res-ablations">3.4 Before-and-after impact of layer-prefix selection and --target-text token lookup</h3>
             <div class="prose-measure">
               <p>
-                Three general infrastructure fixes drive the largest jumps: (1) <code>dominant_layer_prefix()</code> rescued <code>0.0000</code> rejections on 6-bit Outlier Migration to <code>0.1711-0.1969</code> (n=3); (2) single-file <code>--activations</code> + <code>--factors-json</code> ended CLI abandonment on Loop Repair Var. 3 (verified calls <code>2 &rarr; 7</code>, <code>down_proj</code> mentions <code>4 &rarr; 0</code>, score <code>0.0000 &rarr; 0.0339</code>); and (3) <code>--target-text</code> tokenizer lookup jumped Loop Repair Var. 3 CLI from <code>0.0339</code> to <code>0.5422 &plusmn; 0.0122</code>.
+                Three input-schema improvements drove the largest score jumps without task-specific logic: (1) <code>dominant_layer_prefix()</code> prevented Qwen3.5's single-layer auxiliary <code>mtp.layers.0</code> head from shadowing the 24-layer backbone on 6-bit Outlier Migration (<code>0.0000 &rarr; 0.1711-0.1969</code>); (2) single-file <code>--activations</code> ended CLI abandonment on Reasoning-Loop Repair Variant 3 (verified tool calls <code>2 &rarr; 7</code>); and (3) plain-text token lookup via <code>--target-text</code> lifted Variant 3 from <code>0.0339</code> to <code>0.5422 &plusmn; 0.0122</code>.
               </p>
             </div>
 
             <figure class="fig-block" id="fig-6">
               <div class="fig-head">
-                <div class="fig-title"><strong>Fig. 6.</strong> Before-and-after schema ergonomics ablations on unmodified WeightBench.</div>
+                <div class="fig-title"><strong>Fig. 5.</strong> Before-and-after input-schema ablations on unmodified WeightBench.</div>
               </div>
               <div class="fig-body" id="fig6-canvas"></div>
               <figcaption class="fig-cap">
-                All three fixes contain zero task-specific logic; removing prefix, file-split, and token-ID friction converts zero-score failures into top replicated solves.
+                Resolving backbone layer prefixes, combined probe files, and plain-text delimiter tokens converts zero-score submissions into top replicated solves.
               </figcaption>
             </figure>
 
             <details class="drawer">
-              <summary>Data table: ergonomics ablations</summary>
+              <summary>Data table: before-and-after input-schema ablations</summary>
               <div class="drawer-body" id="tbl-ablations"></div>
             </details>
-
-            <!-- 4.5 Negatives -->
-            <h3 class="sec-h3" id="res-negatives">4.5 Negative controls and error analysis</h3>
-            <div class="prose-measure">
-              <ul class="tldr">
-                <li><strong>Data-free 2:4 MLP &amp; Attention Sparsity:</strong> <code>0.0000</code> across arms (<code>0.0001</code> Attention CLI) despite 3/3 verified <code>obs-prune</code> calls; weight-only covariances miss true activation Hessians.</li>
-                <li><strong>Gemma-3 Sycophancy Repair (Variants 2 &amp; 4):</strong> Weak scores (<code>0.0000-0.1042</code>) with zero <code>head-patch</code> calls because agents never localized a single responsible head.</li>
-                <li><strong>Paired Trap Detection &amp; Skill Grafting:</strong> All arms tie at <code>0.495-0.500</code> on Trap Detection with zero tool calls; multi-skill merging sits outside our five primitive families.</li>
-                <li><strong>Attribution &amp; exit flush edge cases:</strong> Transcript auditing flags prompt-only transfer (<code>*</code> in tables) and caught one MCP <code>trace_tampered</code> exit-flush quarantine on Loop Repair Var. 3 <code>r2</code> (<code>forward_chains = 0</code>).</li>
-              </ul>
-            </div>
           </div>
         </div>
       </section>
 
-      <!-- 05 CONCLUSION & LIMITATIONS -->
+      <!-- 04 IMPROVED CONCLUSION -->
       <section class="sec" id="conclusion">
         <div class="sec-grid">
           <div class="sec-meta">
-            <span class="num">05</span>
+            <span class="num">04</span>
             <span class="lbl">CONCLUSION</span>
           </div>
           <div class="prose-measure">
-            <h2 class="sec-h2">Compiler primitives turn weight editing from shell plumbing into planning.</h2>
+            <h2 class="sec-h2">Closed-form tools separate knowing what to edit from computing the edit.</h2>
             <p>
-              When bound verification, outlier migration, and residual steering sit behind audit-safe primitives, Haiku 5.5 matches or beats frontier baselines at 13-15&times; lower cost, variance collapses across replicates, and Qwen3.5-0.8B loop repair jumps 4.9&times;. Five boundaries qualify this study: (1) <code>gpt-6-astra</code> spans 42 runs, 13 of which were quarantined by an unrelated authentication issue; (2) tasks outside Hardware Compilation and Loop Repair Var. 3 use single seeds due to 8-25 min GPU episode cost; (3) weight-only proxies fail on 2:4 Sparsity; (4) one upstream circuit-escalation artifact failed prebuilding and was omitted; and (5) weight editing carries dual-use alignment risk, so <code>wsp_stdlib</code> omits guardrail-bypass recipes and runs strictly under audited isolation.
+              Giving coding agents a forward-pass-free standard library fundamentally shifts the capability frontier in weight space. When convex bound certification, analytical scale migration, and linearized SwiGLU steering sit behind verified primitives, Claude Haiku 5.5 beats Opus 5.5 by <code>+85%</code> on Dead-Neuron Pruning with zero variance across runs, outperforms both Opus and raw Sonnet on Outlier Migration at <code>13-15&times;</code> lower API cost, and Claude Sonnet 5.5 lifts Qwen3.5-0.8B reasoning-loop repair by <code>4.9&times;</code>.
             </p>
+            <p>
+              Across WeightBench, a written mathematical guide suffices whenever the algebra is simple enough to code inline, whereas executable solvers become decisive as soon as multi-layer bound propagation or rank-1 subspace projection outgrows ad-hoc scripting. What static primitives do not solve is circuit discovery: when a behavior is distributed across many attention heads or exceeds a small model's localization capacity, clean tool execution still yields zero gain. Pairing forward-pass-free editors with active circuit-localization planners is the clearest next step.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 TRY IT OUT NOW! (One-Click Installation & Agent Context Copy) -->
+      <section class="sec" id="try-it">
+        <div class="sec-grid">
+          <div class="sec-meta">
+            <span class="num">05</span>
+            <span class="lbl">GET STARTED</span>
+          </div>
+          <div>
+            <div class="agent-box">
+              <div class="agent-box-head">
+                <div>
+                  <div class="tc-tag">AGENT &amp; CLI QUICKSTART</div>
+                  <h2 class="agent-box-title">Try it out now!</h2>
+                  <p class="agent-box-sub">
+                    Copy the complete installation, CLI subcommand, MCP config, and Python SDK setup context below to paste directly into Claude Code, Codex, Cursor, or your terminal.
+                  </p>
+                </div>
+                <button class="btn solid agent-copy-btn" id="copy-agent-btn" type="button">Copy Installation Context</button>
+              </div>
+              <details class="drawer agent-preview-drawer">
+                <summary>Preview installation &amp; tool usage context</summary>
+                <div class="drawer-body">
+                  <pre class="agent-prompt-pre" id="agent-prompt-text"></pre>
+                </div>
+              </details>
+            </div>
           </div>
         </div>
       </section>
@@ -688,41 +679,20 @@
           <div>
             <div class="cite-block">
               <button class="btn btn-sm cite-copy" data-copy-target="cite-plain" type="button">Copy</button>
-              <pre id="cite-plain">Chandrahas Aroori and Kirah Sapong, "wsp_stdlib: An Audit-Safe Compiler
-Toolkit for Autonomous Weight-Space Programming", Technical Report, December 2026.</pre>
+              <pre id="cite-plain">Chandrahas Aroori and Kirah Sapong, "Weight-Space Programming Needs a Standard Library", arXiv:2612.22773, December 2026.</pre>
             </div>
             <div class="cite-block">
               <button class="btn btn-sm cite-copy" data-copy-target="cite-bib" type="button">Copy</button>
-              <pre id="cite-bib">@article{aroori2026wspstdlib,
-  title   = {wsp\_stdlib: An Audit-Safe Compiler Toolkit for Autonomous
-             Weight-Space Programming},
-  author  = {Aroori, Chandrahas and Sapong, Kirah},
-  year    = {2026},
-  month   = dec,
-  note    = {Open-source package: wsp-stdlib v0.2.0 (3,614 LoC)}
+              <pre id="cite-bib">@article{aroori2026wsptoolkit,
+  title         = {Weight-Space Programming Needs a Standard Library},
+  author        = {Aroori, Chandrahas and Sapong, Kirah},
+  year          = {2026},
+  month         = dec,
+  eprint        = {2612.22773},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2612.22773}
 }</pre>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- NOTES -->
-      <section class="sec" id="notes">
-        <div class="sec-grid">
-          <div class="sec-meta">
-            <span class="num">APPENDIX</span>
-            <span class="lbl">NOTES</span>
-          </div>
-          <div>
-            <ol class="notes-list">
-              <li><strong>Verified adoption metric.</strong> Transcript telemetry pairs every <code>tool_use</code> call with its <code>tool_result</code> exit status (excluding <code>--help</code> lookups) so failed shell invocations never inflate adoption rates.</li>
-              <li><strong>Container &amp; Codex PATH hygiene.</strong> Installing <code>/etc/profile.d/wb_cli_path.sh</code> in Arm 3 ensures login subshells in both Claude Code and Codex resolve <code>/opt/wb-cli-bin/wsp</code>, while pre-seeding <code>/home/wbuser/.claude.json</code> prevents startup banner corruption in <code>transcript.jsonl</code>.</li>
-              <li><strong>Complete ledger accounting.</strong> Across 234 execution rows on 20 tasks: 222 passed <code>weightbench.verify</code> ($16.14 Claude API cost + 42 OAuth <code>gpt-6-astra</code> runs) and 12 timed out (scored 0.0000); 8 early <code>FileExistsError</code> relaunch collisions were re-run cleanly at fresh replicate IDs.</li>
-            </ol>
-            <details class="drawer">
-              <summary>Task name to WeightBench ID crosswalk (all 20 tasks)</summary>
-              <div class="drawer-body" id="tbl-crosswalk"></div>
-            </details>
           </div>
         </div>
       </section>
@@ -755,13 +725,13 @@ Toolkit for Autonomous Weight-Space Programming", Technical Report, December 202
         </div>
       </section>
 
-      <!-- Exact charoori.com 4-Column Footer -->
+      <!-- Standalone Research Footer -->
       <footer class="footer" id="contact">
         <div class="footer-cols">
           <div>Chandrahas Aroori &amp; Kirah Sapong</div>
-          <div><a class="ext" href="paper.pdf" target="_blank" rel="noopener noreferrer">Paper PDF</a></div>
-          <div><a class="ext" href="https://github.com/Exorust/wsp-toolkit" target="_blank" rel="noopener noreferrer">GitHub</a> · <a class="ext" href="https://charoori.com" target="_blank" rel="noopener noreferrer">charoori.com</a></div>
-          <div><a class="ext" href="https://x.com/charoori_ai" target="_blank" rel="noopener noreferrer">X (@charoori_ai)</a></div>
+          <div><a class="ext" href="https://arxiv.org/abs/2612.22773" target="_blank" rel="noopener noreferrer">Paper (arXiv:2612.22773)</a></div>
+          <div><a class="nav-gh" href="https://github.com/Exorust/wsp-toolkit" target="_blank" rel="noopener noreferrer"><svg class="gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></div>
+          <div>MIT License &middot; 2026</div>
         </div>
       </footer>
     </div>
