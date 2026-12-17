@@ -50,7 +50,7 @@
     const r = heroEl.getBoundingClientRect();
     bgDpr = Math.min(2, window.devicePixelRatio || 1);
     bgW = Math.max(320, Math.floor(r.width));
-    bgH = Math.max(460, Math.floor(r.height));
+    bgH = Math.max(280, Math.floor(r.height));
     bgCanvas.width = bgW * bgDpr;
     bgCanvas.height = bgH * bgDpr;
   }
@@ -73,6 +73,7 @@
   heroObs.observe(heroEl);
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   function drawHeroBg5(ts) {
     if (!reducedMotion) requestAnimationFrame(drawHeroBg5);
@@ -665,7 +666,7 @@ assert rep["ok"]`,
 
     deckRail.querySelectorAll(".playing-card").forEach((el) => {
       el.addEventListener("mouseenter", () => {
-        if (reducedMotion || deckRail.classList.contains("dealing")) return;
+        if (!canHover || reducedMotion || deckRail.classList.contains("dealing")) return;
         el.classList.add("is-tilting");
         el.style.setProperty("--cur-tilt", "0deg");
         el.style.setProperty("--hover-y", "-24px");
@@ -673,7 +674,7 @@ assert rep["ok"]`,
       });
 
       el.addEventListener("mousemove", (e) => {
-        if (reducedMotion || deckRail.classList.contains("dealing")) return;
+        if (!canHover || reducedMotion || deckRail.classList.contains("dealing")) return;
         const r = el.getBoundingClientRect();
         const nx = (e.clientX - r.left) / r.width;
         const ny = (e.clientY - r.top) / r.height;

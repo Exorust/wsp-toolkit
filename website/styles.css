@@ -77,7 +77,8 @@ h1, h2, h3, h4 {
   margin: 0;
 }
 
-p { margin: 0 0 1.05em; }
+p { margin: 0 0 1.05em; overflow-wrap: break-word; }
+li { overflow-wrap: break-word; }
 button { font: inherit; }
 
 .ext::after {
@@ -130,6 +131,10 @@ button { font: inherit; }
 .hide-sm { display: none; }
 @media (min-width: 900px) {
   .hide-sm { display: inline-block; }
+}
+
+@media (max-width: 640px) {
+  .hide-xs { display: none !important; }
 }
 
 /* Rectangular 1px solid buttons from charoori.com */
@@ -199,6 +204,7 @@ button { font: inherit; }
 .bar a {
   color: var(--ink);
   text-decoration: none;
+  white-space: nowrap;
   padding: 12px 4px;
   margin: -12px -4px;
 }
@@ -209,6 +215,7 @@ button { font: inherit; }
   display: flex;
   align-items: center;
   gap: 22px;
+  white-space: nowrap;
 }
 
 .bar a.nav-pdf {
@@ -228,12 +235,15 @@ button { font: inherit; }
 }
 
 @media (max-width: 767px) {
-  .bar { padding: 10px 16px; font-size: 11px; }
-  .bar .links { gap: 12px; }
-}
-
-@media (max-width: 430px) {
-  .bar .links a[href="#toc"] { display: none; }
+  .bar {
+    padding: 9px 14px;
+    font-size: 10.5px;
+    gap: 10px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--faint);
+  }
+  .bar .links { gap: 11px; }
+  .bar a.nav-pdf { padding: 5px 9px; margin: -5px 0; }
 }
 
 /* ==========================================================================
@@ -376,14 +386,62 @@ button { font: inherit; }
 }
 
 @media (max-width: 680px) {
-  .hero-bar {
-    padding: 18px 6px 6px;
+  body {
+    font-size: 16px;
+  }
+  p code,
+  li code,
+  .sec-h3 code {
+    word-break: break-word;
+  }
+  .hero {
+    min-height: auto;
+  }
+  .hero-inner {
+    min-height: auto;
+    padding: 68px 16px 26px;
+    gap: 22px;
+    justify-content: flex-start;
+  }
+  .hero-title {
+    font-size: clamp(2.25rem, 10.2vw, 3.15rem);
+    line-height: 0.94;
+    max-width: 15ch;
+  }
+  .hero-bottom {
     gap: 18px;
   }
+  .hero-thesis {
+    align-self: flex-start;
+    padding: 2px 6px 2px 0;
+    font-size: clamp(1.18rem, 5vw, 1.45rem);
+    line-height: 1.22;
+    max-width: 24ch;
+  }
+  .hero-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 0 4px;
+    gap: 14px;
+  }
+  .hero-author-names {
+    font-size: 1.26rem;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 10px;
+  }
   .hero-actions .btn {
-    min-height: 48px;
-    padding: 12px 18px;
-    font-size: 12.5px;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 10px;
+    font-size: 11.5px;
+    justify-content: center;
+  }
+  .wrap {
+    padding: 0 16px;
   }
 }
 
@@ -610,8 +668,10 @@ button { font: inherit; }
 }
 
 .tc-plot {
-  height: 82px;
-  margin: 14px 0;
+  width: 100%;
+  aspect-ratio: 220 / 82;
+  max-height: 92px;
+  margin: 12px 0 16px;
 }
 
 .tc-plot svg {
@@ -737,6 +797,37 @@ button { font: inherit; }
   gap: 8px;
 }
 
+@media (max-width: 680px) {
+  .deck-toolbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .suit-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-bottom: 2px;
+  }
+  .suit-filters::-webkit-scrollbar { display: none; }
+  .suit-btn {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 10.5px;
+  }
+  #deck-prev,
+  #deck-next {
+    display: none;
+  }
+  #deck-redeal {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 10.5px;
+  }
+}
+
 .deck-perspective {
   perspective: 1100px;
 }
@@ -787,8 +878,7 @@ button { font: inherit; }
     border-color 200ms ease;
 }
 
-.playing-card.is-tilting,
-.playing-card:hover {
+.playing-card.is-tilting {
   transition:
     transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 220ms ease,
@@ -797,10 +887,27 @@ button { font: inherit; }
   box-shadow: 0 34px 60px -16px rgba(0, 0, 0, 0.52), 0 12px 24px -6px rgba(0, 0, 0, 0.16);
 }
 
-.playing-card:active {
-  --hover-scale: 1.015 !important;
-  --hover-y: -18px !important;
-  transition-duration: 80ms;
+@media (hover: hover) and (pointer: fine) {
+  .playing-card:hover {
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms ease,
+      opacity 200ms ease;
+    z-index: 24;
+    box-shadow: 0 34px 60px -16px rgba(0, 0, 0, 0.52), 0 12px 24px -6px rgba(0, 0, 0, 0.16);
+  }
+  .playing-card:active {
+    --hover-scale: 1.015 !important;
+    --hover-y: -18px !important;
+    transition-duration: 80ms;
+  }
+}
+
+@media (hover: none) {
+  .playing-card:active {
+    --hover-scale: 0.985 !important;
+    transition-duration: 80ms;
+  }
 }
 
 /* A-2: Stacked deck state & staggered deal transition */
@@ -829,6 +936,17 @@ button { font: inherit; }
   .playing-card:not(:last-child) {
     margin-right: -18px;
   }
+  .playing-card:focus-visible {
+    --cur-tilt: 0deg;
+    --hover-y: -22px;
+    --hover-scale: 1.04;
+    z-index: 24;
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   /* Part neighboring cards and spotlight the hovered card */
   .deck-rail:not(.dealing):not(.stacked):has(.playing-card:hover) .playing-card:not(:hover) {
     opacity: 0.74;
@@ -838,14 +956,6 @@ button { font: inherit; }
   }
   .deck-rail:not(.dealing):not(.stacked) .playing-card:has(+ .playing-card:hover) {
     --nudge-x: -10px;
-  }
-  .playing-card:focus-visible {
-    --cur-tilt: 0deg;
-    --hover-y: -22px;
-    --hover-scale: 1.04;
-    z-index: 24;
-    outline: 2px solid var(--ink);
-    outline-offset: 4px;
   }
 }
 
@@ -874,9 +984,24 @@ button { font: inherit; }
   transition: border-color 220ms ease, inset 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.playing-card:hover::before {
-  inset: 6px;
-  border-color: rgba(17, 17, 17, 0.42);
+@media (hover: hover) and (pointer: fine) {
+  .playing-card:hover::before {
+    inset: 6px;
+    border-color: rgba(17, 17, 17, 0.42);
+  }
+  .playing-card:hover .card-sheen {
+    opacity: 1;
+  }
+  .playing-card:hover .cm-dead { transform: translateY(14px) scaleY(0.45); }
+  .playing-card:hover .cm-spike { transform: scaleY(0.44); }
+  .playing-card:hover .cm-plaid { opacity: 1; }
+  .playing-card:hover .cm-wave { stroke-dashoffset: 0; }
+  .playing-card:hover .cm-peak { transform: scaleY(1.22); }
+  .playing-card:hover .cm-head { transform: translateY(-6px) scaleY(0.75); }
+  .playing-card:hover .cm-obs-a { opacity: 0.18; }
+  .playing-card:hover .cm-obs-b { opacity: 1; }
+  .playing-card:hover .cm-aux { opacity: 0.22; transform: translateX(6px); }
+  .playing-card:hover .cm-check { stroke-dashoffset: 0; }
 }
 
 /* A-1: Radial paper-stock specular sheen tracking pointer */
@@ -894,66 +1019,52 @@ button { font: inherit; }
   transition: opacity 180ms ease;
 }
 
-.playing-card:hover .card-sheen {
-  opacity: 1;
-}
-
 /* A-1: Hover-triggered live card-face SVG micro-animations across all 9 cards */
 .cm-dead {
   transform-box: fill-box;
   transform-origin: bottom;
   transition: transform 380ms cubic-bezier(0.2, 0.9, 0.25, 1);
 }
-.playing-card:hover .cm-dead { transform: translateY(14px) scaleY(0.45); }
 
 .cm-spike {
   transform-box: fill-box;
   transform-origin: bottom;
   transition: transform 380ms cubic-bezier(0.2, 0.9, 0.25, 1);
 }
-.playing-card:hover .cm-spike { transform: scaleY(0.44); }
 
 .cm-plaid {
   opacity: 0.32;
   transition: opacity 320ms ease;
 }
-.playing-card:hover .cm-plaid { opacity: 1; }
 
 .cm-wave {
   stroke-dasharray: 220;
   stroke-dashoffset: 84;
   transition: stroke-dashoffset 520ms ease-out;
 }
-.playing-card:hover .cm-wave { stroke-dashoffset: 0; }
 
 .cm-peak {
   transform-box: fill-box;
   transform-origin: bottom;
   transition: transform 340ms cubic-bezier(0.2, 0.9, 0.25, 1);
 }
-.playing-card:hover .cm-peak { transform: scaleY(1.22); }
 
 .cm-head {
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 340ms ease, opacity 340ms ease;
 }
-.playing-card:hover .cm-head { transform: translateY(-6px) scaleY(0.75); }
 
 .cm-obs-a { transition: opacity 280ms ease; }
 .cm-obs-b { opacity: 0.15; transition: opacity 280ms ease; }
-.playing-card:hover .cm-obs-a { opacity: 0.18; }
-.playing-card:hover .cm-obs-b { opacity: 1; }
 
 .cm-aux { transition: opacity 320ms ease, transform 320ms ease; }
-.playing-card:hover .cm-aux { opacity: 0.22; transform: translateX(6px); }
 
 .cm-check {
   stroke-dasharray: 42;
   stroke-dashoffset: 42;
   transition: stroke-dashoffset 420ms ease 60ms;
 }
-.playing-card:hover .cm-check { stroke-dashoffset: 0; }
 
 .card-corner {
   display: flex;
@@ -1001,10 +1112,15 @@ button { font: inherit; }
   transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
 }
 
-.playing-card:hover .card-fam-tag {
-  color: var(--ink);
-  border-color: var(--ink);
-  background-color: var(--wash);
+@media (hover: hover) and (pointer: fine) {
+  .playing-card:hover .card-fam-tag {
+    color: var(--ink);
+    border-color: var(--ink);
+    background-color: var(--wash);
+  }
+  .playing-card:hover .card-engraving svg {
+    transform: translateY(-3px) scale(1.05);
+  }
 }
 
 .card-court {
@@ -1027,10 +1143,6 @@ button { font: inherit; }
   height: 100%;
   display: block;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.playing-card:hover .card-engraving svg {
-  transform: translateY(-3px) scale(1.05);
 }
 
 .card-title {
@@ -1090,7 +1202,7 @@ button { font: inherit; }
 .card-stage {
   position: relative;
   width: min(980px, 96vw);
-  max-height: 92vh;
+  max-height: min(92vh, 90dvh);
   overflow-y: auto;
   background: var(--card-stock);
   color: var(--ink);
@@ -1301,6 +1413,80 @@ button { font: inherit; }
   color: #111111;
 }
 
+@media (max-width: 640px) {
+  .card-modal-backdrop {
+    padding: 10px;
+  }
+  .card-stage {
+    width: 100%;
+    max-height: 90dvh;
+    padding: 16px 14px 16px;
+    border-radius: 14px;
+  }
+  .card-stage::before {
+    inset: 5px;
+    border-radius: 10px;
+  }
+  .stage-top {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+  .stage-pip-head {
+    flex: 1 1 100%;
+    order: 2;
+    gap: 10px;
+    min-width: 0;
+  }
+  .stage-pip-badge {
+    font-size: 13.5px;
+    padding: 5px 8px;
+    flex-shrink: 0;
+  }
+  .stage-title-wrap {
+    min-width: 0;
+  }
+  .stage-title-wrap h3 {
+    font-size: 1.42rem;
+    line-height: 1.08;
+  }
+  .stage-nav-btns {
+    order: 1;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .stage-nav-btns .btn-sm {
+    min-height: 32px;
+    padding: 5px 11px;
+    font-size: 10.5px;
+  }
+  .stage-body {
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .anim-controls {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .phase-steps {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .phase-btn {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+  .stage-tabs {
+    flex-wrap: wrap;
+  }
+  .stage-code {
+    padding: 36px 12px 12px;
+    font-size: 11px;
+  }
+}
+
 /* ==========================================================================
    Figures, A-3 Fig. 1 Live Race Tab, and A-6 Interactive Chart Telemetry
    ========================================================================== */
@@ -1435,6 +1621,55 @@ button { font: inherit; }
   gap: 6px 16px;
 }
 
+@media (max-width: 680px) {
+  .fig-head {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .fig-title {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  .legend-inline {
+    padding: 10px 14px 0;
+    font-size: 10px;
+  }
+  .fig-body {
+    padding: 12px 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #fig1-diagram-panel::before,
+  #fig2-canvas::before,
+  #fig3-canvas::before,
+  #fig4-canvas::before,
+  #fig6-canvas::before {
+    content: "SWIPE FIGURE \2192";
+    display: block;
+    position: sticky;
+    left: 0;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+    margin-bottom: 8px;
+  }
+  #fig1-diagram-panel svg {
+    min-width: 620px;
+  }
+  .fig-body .a6-svg {
+    min-width: 540px;
+  }
+  .fig-telemetry {
+    margin: 0 12px 12px;
+    padding: 8px 10px;
+    font-size: 10.5px;
+  }
+  .fig-cap {
+    padding: 10px 14px;
+    font-size: 11px;
+  }
+}
+
 /* A-3: Live Episode Race Panel inside Fig. 1 */
 .race-panel {
   display: none;
@@ -1552,6 +1787,7 @@ details.drawer summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   user-select: none;
 }
 
@@ -1561,6 +1797,8 @@ details.drawer summary::after {
   content: "+ EXPAND";
   color: var(--dim);
   font-size: 10.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 details.drawer[open] summary {
@@ -1617,6 +1855,34 @@ details.drawer[open] summary::after {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+  details.drawer summary {
+    padding: 10px 12px;
+    font-size: 10.5px;
+  }
+  .drawer-body {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+  .tbl-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+  .tbl {
+    font-size: 11px;
+  }
+  .tbl th,
+  .tbl td {
+    padding: 7px 8px;
+  }
+  .tbl th:first-child,
+  .tbl td:first-child {
+    white-space: normal;
+    min-width: 116px;
+    max-width: 146px;
+    line-height: 1.28;
+  }
 }
 
 /* charoori.com 2x2 hairline cards */
@@ -1918,6 +2184,24 @@ details.drawer[open] summary::after {
   position: absolute;
   top: 10px;
   right: 10px;
+}
+
+@media (max-width: 640px) {
+  .paper-banner-cta,
+  .paper-banner-cta .btn,
+  .paper-pull .btn,
+  .agent-copy-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .cite-block {
+    padding: 46px 14px 14px;
+    font-size: 11px;
+  }
+  .cite-block pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
 }
 
 .notes-list,

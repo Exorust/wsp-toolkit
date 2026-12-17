@@ -38,9 +38,9 @@
   <nav class="bar top" aria-label="Primary navigation">
     <a href="#top">WSP_TOOLKIT</a>
     <span class="links">
-      <a href="#overview">OVERVIEW</a>
+      <a href="#overview" class="hide-xs">OVERVIEW</a>
       <a href="#primitives">TOOLKIT</a>
-      <a href="#results">EVALUATION</a>
+      <a href="#results" class="hide-xs">EVALUATION</a>
       <a href="#try-it">TRY IT OUT</a>
       <a href="https://arxiv.org/abs/2612.22773" target="_blank" rel="noopener noreferrer" class="nav-pdf ext">PAPER</a>
       <a href="https://github.com/Exorust/wsp-toolkit" target="_blank" rel="noopener noreferrer" class="hide-sm nav-gh"><svg class="gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>CODE</a>
@@ -133,11 +133,11 @@
               <div class="tc-plot" aria-hidden="true">
                 <svg viewBox="0 0 220 82">
                   <line x1="8" y1="72" x2="212" y2="72" stroke="var(--ink)" stroke-width="1"/>
-                  <rect x="16" y="70" width="30" height="2" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="0.9"/>
-                  <rect x="66" y="49" width="30" height="23" fill="var(--bar-hints)" stroke="var(--ink)" stroke-width="0.9"/>
-                  <rect x="116" y="10" width="30" height="62" fill="var(--bar-cli)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="12" y="70" width="24" height="2" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="48" y="49" width="24" height="23" fill="var(--bar-hints)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="84" y="10" width="24" height="62" fill="var(--bar-cli)" stroke="var(--ink)" stroke-width="0.9"/>
                   <line x1="8" y1="38" x2="212" y2="38" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="3 3"/>
-                  <text x="31" y="65" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="8" fill="var(--dim)">RAW</text>
+                  <text x="24" y="65" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="7" fill="var(--dim)">RAW</text>
                   <text x="210" y="33" text-anchor="end" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="7.5" fill="#C2410C">OPUS .409</text>
                 </svg>
               </div>
@@ -158,11 +158,11 @@
               <div class="tc-plot" aria-hidden="true">
                 <svg viewBox="0 0 220 82">
                   <line x1="8" y1="72" x2="212" y2="72" stroke="var(--ink)" stroke-width="1"/>
-                  <rect x="16" y="59" width="30" height="13" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="0.9"/>
-                  <rect x="66" y="70" width="30" height="2" fill="var(--bar-hints)"/>
-                  <rect x="116" y="10" width="30" height="62" fill="var(--bar-cli)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="12" y="59" width="24" height="13" fill="var(--bar-raw)" stroke="var(--ink)" stroke-width="0.9"/>
+                  <rect x="48" y="70" width="24" height="2" fill="var(--bar-hints)"/>
+                  <rect x="84" y="10" width="24" height="62" fill="var(--bar-cli)" stroke="var(--ink)" stroke-width="0.9"/>
                   <line x1="8" y1="45" x2="212" y2="45" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="3 3"/>
-                  <text x="81" y="65" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="8" fill="var(--dim)">HINTS</text>
+                  <text x="60" y="65" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="7" fill="var(--dim)">HINTS</text>
                   <text x="210" y="40" text-anchor="end" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="7.5" fill="#C2410C">OPUS .235</text>
                 </svg>
               </div>
@@ -768,7 +768,7 @@
         <div class="stage-nav-btns">
           <button class="btn btn-sm" id="stage-prev" type="button" aria-label="Previous card">&larr;</button>
           <button class="btn btn-sm" id="stage-next" type="button" aria-label="Next card">&rarr;</button>
-          <button class="btn btn-sm solid" id="stage-close" type="button">Close [ESC]</button>
+          <button class="btn btn-sm solid" id="stage-close" type="button">Close <span class="hide-xs">[ESC]</span></button>
         </div>
       </div>
 
