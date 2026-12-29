@@ -5,9 +5,11 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from wsp_toolkit.hardware_ops import crown_dead_neurons, ibp_dead_neurons
+from wsp_toolkit.hardware_ops import build_dead_prune_deltas, crown_dead_neurons, ibp_dead_neurons
+from wsp_toolkit.tool_ops import tool_crown_dead_prune
 
 
 def _wrong(layers, use_lp: bool) -> list[tuple[int, int]]:
@@ -63,3 +65,69 @@ def test_still_at_least_as_strong_as_plain_intervals() -> None:
         assert all(set(p) <= set(t) for p, t in zip(plain, tight))
         more += sum(len(t) - len(p) for p, t in zip(plain, tight))
     assert more > 0  # the relaxations must still prove neurons that intervals cannot
+
+
+def _layer(w, b):
+    return np.atleast_2d(np.array(w, dtype=np.float32)), np.atleast_1d(np.array(b, dtype=np.float32))
+
+
+def _all_methods(layers, n: int):
+    lo, hi = np.zeros(n), np.ones(n)
+    yield ibp_dead_neurons(layers, lo, hi)["dead_per_layer"]
+    yield crown_dead_neurons(layers, lo, hi, use_lp=False)["dead_per_layer"]
+    yield crown_dead_neurons(layers, lo, hi, use_lp=True)["dead_per_layer"]
+
+
+def test_contribution_lost_to_cancellation_is_not_certified() -> None:
+    # exact input of the last hidden unit: 2^54 - 2^54 + 1 - 0.25 = 0.75, but float64 can lose the 1
+    layers = [_layer([[0], [0], [0]], [2.0**54, 2.0**54, 1]), _layer([1, -1, 1], -0.25), _layer(1, 0)]
+    for dead in _all_methods(layers, 1):
+        assert dead[1] == []
+
+
+def test_certified_neurons_stay_silent_in_float32_in_any_summation_order() -> None:
+    rng = np.random.default_rng(2)
+    x0 = ((np.arange(64)[:, None] >> np.arange(6)) & 1).astype(np.float32)
+    certified = 0
+    for _ in range(40):
+        big = 10.0 ** rng.uniform(0, 7)
+        w1 = rng.normal(size=(8, 6)); b1 = rng.normal(size=8)
+        w2 = rng.normal(size=(12, 8)); w2[:, 1] = -w2[:, 0] ; w1[1] = w1[0]; b1[1] = b1[0]   # large terms that cancel exactly
+        w1[:2] *= big; b1[:2] *= big
+        b2 = -np.abs(rng.normal(size=12)) * 10.0 ** rng.uniform(-6, 1, size=12)
+        layers = [_layer(w1, b1), _layer(w2, b2), _layer(np.ones((1, 12)), 0)]
+        found = list(_all_methods(layers, 6))
+        certified += sum(len(d) for dead in found for d in dead)
+        for _ in range(4):
+            h, order_hits = x0, []
+            for w, b in layers[:-1]:
+                terms = np.concatenate([h[:, None, :] * w[None], np.broadcast_to(b[None, :, None], (len(h), len(b), 1))], axis=2)
+                z = np.zeros(terms.shape[:2], dtype=np.float32)
+                for j in rng.permutation(terms.shape[2]):
+                    z = z + terms[:, :, j]
+                order_hits.append(set(np.nonzero(z.max(axis=0) > 0)[0].tolist())); h = np.maximum(z, 0)
+            for dead in found:
+                assert not any(set(d) & hit for d, hit in zip(dead, order_hits))
+    assert certified > 0
+
+
+@pytest.mark.parametrize("tol", [0.25, float("nan")])
+def test_positive_tolerance_is_refused(tol: float) -> None:
+    layers = [_layer(0, 0.25), _layer(1, 0)]
+    for f in (ibp_dead_neurons, crown_dead_neurons):
+        with pytest.raises(ValueError, match="tol"):
+            f(layers, np.zeros(1), np.ones(1), tol=tol)
+
+
+def test_shared_weights_are_refused() -> None:
+    w = np.array([[0, -1], [0, 1]], dtype=np.float32)
+    layers = [(w, np.array([-1, 0], dtype=np.float32)), (w, np.zeros(2, dtype=np.float32))]
+    with pytest.raises(ValueError, match="share"):
+        build_dead_prune_deltas(layers, [[0]], [("w", "a"), ("w", "b")])
+
+
+def test_layer_without_bias_is_not_skipped(tmp_path: Path) -> None:
+    f = tmp_path / "mlp.npz"
+    np.savez(f, W1=np.float32([[2]]), W2=np.float32([[1]]), b2=np.float32([-1.5]), W3=np.float32([[1]]), b3=np.float32([0]))
+    with pytest.raises(ValueError, match="no bias"):
+        tool_crown_dead_prune(str(f), str(tmp_path / "out.npz"))

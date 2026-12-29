@@ -473,6 +473,7 @@ def _detect_sequential_mlp_layers(weights_path: str) -> tuple[list[tuple[np.ndar
     idx = list_weight_shapes(weights_path, limit=512)
     names = [t["name"] for t in idx["tensors"]]
     pairs: list[tuple[int, str, str]] = []
+    no_bias: list[str] = []
     # Match W1/b1, W_1/b_1, layers.0.weight/layers.0.bias, fc1.weight/fc1.bias
     for n in names:
         m = re.fullmatch(r"W_?(\d+)", n)
@@ -482,12 +483,18 @@ def _detect_sequential_mlp_layers(weights_path: str) -> tuple[list[tuple[np.ndar
                 if bc in names:
                     pairs.append((num, n, bc))
                     break
+            else:
+                no_bias.append(n)
             continue
         m2 = re.fullmatch(r"(.+?)(\d+)\.weight", n)
         if m2:
             bname = f"{m2.group(1)}{m2.group(2)}.bias"
             if bname in names:
                 pairs.append((int(m2.group(2)), n, bname))
+            else:
+                no_bias.append(n)
+    if no_bias:  # skipping them would certify a different network
+        raise ValueError(f"These weights have no bias, so the network cannot be read reliably: {no_bias[:8]}")
     pairs.sort(key=lambda t: t[0])
     if len(pairs) < 2:
         raise ValueError(f"Could not detect >=2 sequential (W, b) layers in {weights_path}; keys={names[:16]}")
@@ -495,6 +502,9 @@ def _detect_sequential_mlp_layers(weights_path: str) -> tuple[list[tuple[np.ndar
     loaded = load_weight_tensors(weights_path, req)
     layers = [(loaded[wk], loaded[bk]) for _, wk, bk in pairs]
     wnames = [(wk, bk) for _, wk, bk in pairs]
+    for (_, prev, _), (_, cur, _), (w0, _), (w1, _) in zip(pairs, pairs[1:], layers, layers[1:]):
+        if w1.shape[1] != w0.shape[0]:
+            raise ValueError(f"{cur} {w1.shape} does not follow {prev} {w0.shape}: not a plain sequential MLP")
     return layers, wnames
 
 
