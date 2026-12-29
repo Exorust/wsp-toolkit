@@ -41,6 +41,14 @@ def test_documented_command_parses(doc, command, capsys):
         pytest.fail(f"{doc}: wsp {command}\n{capsys.readouterr().err}")
 
 
+def _fits(value, rule: dict) -> bool:
+    kinds = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
+    allowed = rule.get("type", list(kinds))
+    ok = any(isinstance(value, kinds[k]) and (k == "boolean" or not isinstance(value, bool))
+             for k in ([allowed] if isinstance(allowed, str) else allowed) if k in kinds)
+    return ok and value in rule.get("enum", [value]) and all(_fits(v, rule.get("items", {})) for v in (value if isinstance(value, list) else []))
+
+
 def test_website_mcp_calls_match_the_tool_definitions():
     schemas = {t["name"]: t["inputSchema"] for t in TOOLS}
     calls = [json.loads(c) for c in re.findall(r"mcp: `(\{.*?\n\})`", (ROOT / "website" / "app.js").read_text(encoding="utf-8"), re.S)]
@@ -49,3 +57,6 @@ def test_website_mcp_calls_match_the_tool_definitions():
         schema, args = schemas[c["tool"]], set(c["arguments"])
         assert args <= set(schema["properties"]), c["tool"]
         assert set(schema["required"]) <= args, c["tool"]
+        for name, value in c["arguments"].items():
+            rule = schema["properties"][name]
+            assert _fits(value, rule), f'{c["tool"]}: {name}={value!r} is not {rule}'

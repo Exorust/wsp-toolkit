@@ -220,7 +220,6 @@ wsp.save_delta_npz("dead_delta.npz", deltas)`,
     "mode": "norm_to_mlp",
     "alpha": 0.85,
     "outlier_threshold": 1.3,
-    "layers": "ALL",
     "out_path": "scale_delta.npz"
   }
 }`,
