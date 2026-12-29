@@ -55,3 +55,25 @@ def test_unreachable_target_direction_is_refused() -> None:
     h_neg = rng.normal(size=(8, 16)); h_pos = rng.normal(size=(8, 16)) + 2.0
     with pytest.raises(ValueError, match="target_dir"):
         residual_rank1_edit(h_pos, h_neg, target_dir=target, **w)
+
+
+@pytest.mark.parametrize("scale", [1e-6, 1e-4, 1.0, 1e4])
+def test_size_of_the_states_does_not_decide_whether_they_are_refused(scale) -> None:
+    rng, w = _block()
+    h_neg = rng.normal(size=(8, 16)); h_pos = rng.normal(size=(8, 16)) + 2.0
+    res = residual_rank1_edit(scale * h_pos, scale * h_neg, target_dir=rng.normal(size=16), **w)
+    assert np.isfinite(res["delta_w"]).all()
+    assert abs(_achieved(res, scale * h_pos, scale * h_neg) - 1.0) < 1e-3
+
+
+def test_small_states_with_a_large_background_still_work() -> None:
+    res = residual_rank1_edit([1e-4, 0.0], [0.0, 0.0], h_bg=[[0.0, 10.0], [0.0, -10.0]], w_gate=[[1e4, 0.0]], w_up=[[1.0, 0.0]],
+                              w_down=[[1.0], [0.0]], target_dir=[1.0, 0.0])
+    assert np.allclose(res["delta_w"], [[1.25, 0.0]], atol=1e-3)
+
+
+def test_background_far_past_the_positive_states_never_gives_a_huge_edit() -> None:
+    rng, w = _block()
+    h = rng.normal(size=16)
+    with pytest.raises(ValueError, match="separate"):
+        residual_rank1_edit(h, h * (1 + 1e-12), target_dir=rng.normal(size=16), **w)
