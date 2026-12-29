@@ -113,7 +113,9 @@ def residual_rank1_edit(
     if denom_v <= 1e-8:
         v_res = np.mean(xp, axis=0) - 0.5 * (np.mean(xn, axis=0) + np.mean(xb, axis=0))
         denom_v = float(np.mean(xp @ v_res) - np.mean(xn @ v_res))
-    v_res = v_res / max(denom_v, 1e-8)
+    if denom_v <= 1e-8:
+        raise ValueError("cannot separate h_pos from h_neg: no direction reads the positive states above the negative ones")
+    v_res = v_res / denom_v
 
     # 2. Protected output vector u in R^m via weighted minimum-norm ridge solve on A = W_down @ diag(a_lin).
     # Purely linear/polynomial static algebra (zero elementwise nonlinearities like `>` or `abs`):
@@ -144,8 +146,10 @@ def residual_rank1_edit(
     if pred_proj <= 1e-8:
         u_dir = a_lin * (wd.T @ t_unit)
         pred_proj = float((a_mat @ u_dir) @ t_unit)
+    if pred_proj <= 1e-8:
+        raise ValueError("this MLP cannot write along target_dir: its output projection does not reach that direction")
 
-    u_write = u_dir * ((float(alpha) * eff_target_norm) / max(pred_proj, 1e-8))
+    u_write = u_dir * ((float(alpha) * eff_target_norm) / pred_proj)
     dw = np.outer(u_write, v_res).astype(np.float32)
     u_f32 = u_write.astype(np.float32)
     v_f32 = v_res.astype(np.float32)
