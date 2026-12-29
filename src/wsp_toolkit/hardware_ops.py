@@ -39,6 +39,19 @@ def _check_tol(tol: float) -> float:
     return float(tol)
 
 
+def _check_network(layers: Sequence[tuple[np.ndarray, np.ndarray]], lo: np.ndarray, hi: np.ndarray, roundoff: float) -> None:
+    """Refuse inputs the proofs do not cover, instead of letting NumPy broadcast them into a different network."""
+    if not roundoff >= FLOAT32_ROUNDOFF:
+        raise ValueError("roundoff must be at least 2**-24: a smaller allowance would not cover the rounding of the bound computation itself")
+    if lo.shape != hi.shape or not np.all(lo <= hi):
+        raise ValueError("input_low and input_high must have the same length, with input_low <= input_high")
+    width = len(lo)
+    for k, (w, b) in enumerate(layers, 1):
+        if np.ndim(w) != 2 or np.ndim(b) != 1 or np.shape(w) != (len(b), width):
+            raise ValueError(f"layer {k}: expected W of shape (n, {width}) and b of shape (n,), got {np.shape(w)} and {np.shape(b)}")
+        width = len(b)
+
+
 def ibp_dead_neurons(
     layers: Sequence[tuple[np.ndarray, np.ndarray]],
     input_low: np.ndarray,
@@ -60,11 +73,12 @@ def ibp_dead_neurons(
         satisfies ``hi <= tol`` (default ``0.0``; must not be positive).
     roundoff:
         Unit roundoff of the arithmetic the network will run in. The bounds include the worst rounding error at every
-        layer, so the default (float32) also covers float64. Overflow and underflow are not covered.
+        layer, so the default (float32) also covers float64, and smaller values are refused. Overflow and underflow are not covered.
     """
     tol = _check_tol(tol)
     lo = np.asarray(input_low, dtype=np.float64).reshape(-1)
     hi = np.asarray(input_high, dtype=np.float64).reshape(-1)
+    _check_network(layers, lo, hi, roundoff)
 
     n_hidden = max(0, len(layers) - 1)
     pre_bounds: list[tuple[np.ndarray, np.ndarray]] = []
@@ -212,6 +226,7 @@ def crown_dead_neurons(
     tol = _check_tol(tol)
     lo_in = np.asarray(input_low, dtype=np.float64).reshape(-1)
     hi_in = np.asarray(input_high, dtype=np.float64).reshape(-1)
+    _check_network(layers, lo_in, hi_in, roundoff)
     n_hidden = max(0, len(layers) - 1)
 
     pre_bounds: list[tuple[np.ndarray, np.ndarray]] = []

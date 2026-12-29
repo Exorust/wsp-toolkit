@@ -131,3 +131,27 @@ def test_layer_without_bias_is_not_skipped(tmp_path: Path) -> None:
     np.savez(f, W1=np.float32([[2]]), W2=np.float32([[1]]), b2=np.float32([-1.5]), W3=np.float32([[1]]), b3=np.float32([0]))
     with pytest.raises(ValueError, match="no bias"):
         tool_crown_dead_prune(str(f), str(tmp_path / "out.npz"))
+
+
+def test_bias_stored_as_a_column_is_refused() -> None:
+    # NumPy would broadcast it into one bias per pair of neurons and certify a neuron that fires.
+    w = np.array([[1.0], [1.0]])
+    layers = [(w, np.array([[-2.0], [1.0]])), (np.ones((1, 2)), np.zeros(1))]
+    for fn in (ibp_dead_neurons, crown_dead_neurons):
+        with pytest.raises(ValueError, match="layer 1"):
+            fn(layers, np.zeros(1), np.ones(1))
+
+
+def test_layers_that_do_not_fit_together_are_refused() -> None:
+    layers = [(np.ones((3, 2)), np.zeros(3)), (np.ones((2, 1)), np.zeros(2)), (np.ones((1, 2)), np.zeros(1))]
+    with pytest.raises(ValueError, match="layer 2"):
+        crown_dead_neurons(layers, np.zeros(2), np.ones(2))
+    with pytest.raises(ValueError, match="input_low"):
+        crown_dead_neurons([(np.ones((1, 2)), np.zeros(1))] * 1, np.ones(2), np.zeros(2))
+
+
+@pytest.mark.parametrize("roundoff", [2.0**-53, 0.0, -1.0, float("nan")])
+def test_rounding_allowance_below_float32_is_refused(roundoff: float) -> None:
+    for fn in (ibp_dead_neurons, crown_dead_neurons):
+        with pytest.raises(ValueError, match="roundoff"):
+            fn([(np.eye(2), np.zeros(2)), (np.ones((1, 2)), np.zeros(1))], np.zeros(2), np.ones(2), roundoff=roundoff)
