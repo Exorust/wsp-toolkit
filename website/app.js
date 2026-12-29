@@ -163,7 +163,6 @@
       cli: `wsp crown-prune \\
   --weights mlp.npz \\
   --input-low 0.0 --input-high 1.0 \\
-  --lp-margin 0.35 \\
   --out dead_delta.npz`,
       mcp: `{
   "tool": "wsp_crown_dead_prune",
@@ -171,7 +170,6 @@
     "weights_path": "mlp.npz",
     "input_low": 0.0,
     "input_high": 1.0,
-    "lp_margin": 0.35,
     "out_path": "dead_delta.npz"
   }
 }`,
@@ -326,13 +324,13 @@ edit = wsp.rank1_steering_from_states(
       cli: `wsp forensics \\
   --weights model_dir/ \\
   --mode rope \\
-  --max-lag 32`,
+  --max-delta 32`,
       mcp: `{
   "tool": "wsp_static_forensics",
   "arguments": {
     "weights_path": "model_dir/",
     "mode": "rope",
-    "max_lag": 32
+    "max_delta": 32
   }
 }`,
       sdk: `import wsp_toolkit as wsp
@@ -417,17 +415,18 @@ ranked = wsp.rank_layers_by_contrast({l: (pos[l], neg[l]) for l in pos})`,
         "Phase 3 (Sparse Export): Emit float32 delta.npz nonzero strictly on the [:, h*d_h : (h+1)*d_h] slice."
       ],
       cli: `wsp head-patch \\
-  --weights model_dir/ --layer 14 \\
-  --head 3 --target o_proj \\
-  --scale 0.0 --out head_delta.npz`,
+  --weights model_dir/ \\
+  --param model.layers.14.self_attn.o_proj.weight \\
+  --heads 3 --n-heads 16 --head-dim 64 \\
+  --out head_delta.npz`,
       mcp: `{
   "tool": "wsp_attention_head_patch",
   "arguments": {
     "weights_path": "model_dir/",
-    "layer": 14,
-    "head": 3,
-    "target": "o_proj",
-    "scale": 0.0,
+    "param": "model.layers.14.self_attn.o_proj.weight",
+    "heads": [3],
+    "n_heads": 16,
+    "head_dim": 64,
     "out_path": "head_delta.npz"
   }
 }`,
@@ -464,14 +463,13 @@ delta = wsp.attention_head_patch(o_proj, head_idx=3, n_heads=8, scale=0.0)`,
       ],
       cli: `wsp obs-prune \\
   --weights model_dir/ \\
-  --layer 0 --target down_proj \\
+  --params model.layers.0.mlp.down_proj.weight \\
   --out obs_delta.npz`,
       mcp: `{
   "tool": "wsp_obs_prune",
   "arguments": {
     "weights_path": "model_dir/",
-    "layer": 0,
-    "target": "down_proj",
+    "params": ["model.layers.0.mlp.down_proj.weight"],
     "out_path": "obs_delta.npz"
   }
 }`,
@@ -1317,7 +1315,7 @@ assert rep["ok"]`,
       ],
       l2Logs: [
         "Turn 1: wsp inspect --weights mlp.npz",
-        "Turn 2: wsp crown-prune --lp-margin 0.35 --out dead_delta.npz",
+        "Turn 2: wsp crown-prune --out dead_delta.npz",
         "Turn 3: wsp check-patch -> ok=true, zero forward passes",
         "21.8s VERIFIED -> 0.7576 ± 0.0000 (+85% over Opus 0.4091)"
       ]
@@ -1922,13 +1920,13 @@ assert rep["ok"]`,
      Rank layers by normalized residual separation and linear SwiGLU contrast.
    - wsp rank1-steer --weights <path> --activations <act.json> --layer <L> --pos-range 1 --neg-range 0 --target-text "<str>" --out steer_delta.npz
      Closed-form 0.72z linearized SwiGLU rank-1 W_up residual steering edit.
-   - wsp head-patch --weights <path> --layer <L> --head <H> --target o_proj --scale 0.0 --out head_delta.npz
+   - wsp head-patch --weights <path> --param <key> --heads <H> --n-heads <N> --head-dim <D> --out head_delta.npz
      Surgical per-head attention projection slice update.
-   - wsp crown-prune --weights <mlp.npz> --input-low 0.0 --input-high 1.0 --lp-margin 0.35 --out dead_delta.npz
+   - wsp crown-prune --weights <mlp.npz> --input-low 0.0 --input-high 1.0 --out dead_delta.npz
      Sound IBP + CROWN + HiGHS triangle-LP dead-ReLU certification and zeroing delta.
    - wsp migrate-outliers --weights <path> --mode norm_to_mlp --alpha 0.85 --layers ALL --out scale_delta.npz
      Data-free SmoothQuant outlier channel migration across RMSNorm and MLP projections.
-   - wsp obs-prune --weights <path> --layer <L> --target down_proj --out obs_delta.npz
+   - wsp obs-prune --weights <path> --params <key> --out obs_delta.npz
      Exact 6-mask block-4 Optimal Brain Surgeon 2:4 structured pruning.
    - wsp check-patch --delta <delta.npz> --weights <path>
      Pre-flight check (finite values, key/shape match, L0 sparsity, float32 SVD rank, Frobenius norm ratio).
