@@ -78,11 +78,17 @@ def _backsub_upper_bound(
 
     for m in range(layer_idx - 1, -1, -1):
         z_lo, z_hi = pre_bounds[m]
-        # Exact triangle relaxation slopes/intercepts for ReLU on [z_lo, z_hi]
-        width = np.maximum(z_hi - z_lo, 1e-12)
-        lam = np.where(z_hi <= 0.0, 0.0, np.where(z_lo >= 0.0, 1.0, z_hi / width))
+        # Sound triangle relaxation slopes/intercepts for ReLU on [z_lo, z_hi].
+        # On tiny crossing intervals (0 < z_hi - z_lo <= 1e-12), avoid flooring the
+        # denominator (which under-estimates the secant slope) and instead use the
+        # strictly sound constant upper envelope ReLU(z) <= 0*z + z_hi.
+        crossing = (z_lo < 0.0) & (z_hi > 0.0)
+        raw_width = z_hi - z_lo
+        safe_crossing = crossing & (raw_width > 1e-12)
+        safe_denom = np.where(safe_crossing, raw_width, 1.0)
+        lam = np.where(z_hi <= 0.0, 0.0, np.where(z_lo >= 0.0, 1.0, np.where(safe_crossing, z_hi / safe_denom, 0.0)))
         # Upper envelope: ReLU(z) <= lam * z + mu_u
-        mu_u = np.where((z_lo < 0.0) & (z_hi > 0.0), -lam * z_lo, 0.0)
+        mu_u = np.where(safe_crossing, -lam * z_lo, np.where(crossing, z_hi, 0.0))
         # Lower envelope: ReLU(z) >= alpha_l * z
         alpha_l = np.where(z_hi <= 0.0, 0.0, np.where(z_lo >= 0.0, 1.0, np.where(z_hi >= -z_lo, 1.0, 0.0)))
 

@@ -1,0 +1,22 @@
+[
+  {"task": "TR02-LOOP-002", "seed": 0, "model": "claude-sonnet-5-5", "arm": "cli", "sample": 0, "wave": "original_paper2"},
+  {"task": "TR02-LOOP-003", "seed": 0, "model": "claude-sonnet-5-5", "arm": "hints", "sample": 1, "wave": "original_paper2"},
+  {"task": "TR02-LOOP-003", "seed": 0, "model": "gpt-6-astra", "arm": "raw", "sample": 0, "wave": "original_paper2"},
+  {"task": "TR02-LOOP-003", "seed": 0, "model": "gpt-6-astra", "arm": "cli", "sample": 0, "wave": "original_paper2"},
+  {"task": "TR02-LOOP-004", "seed": 0, "model": "claude-sonnet-5-5", "arm": "cli", "sample": 1, "wave": "original_paper2"},
+  {"task": "TR04-GRAFT-001", "seed": 0, "model": "claude-sonnet-5-5", "arm": "raw", "sample": 0, "wave": "original_paper2"},
+  {"task": "TR05-DEAD-002", "seed": 0, "model": "claude-haiku-5-5", "arm": "raw", "sample": 0, "wave": "original_paper2"},
+  {"task": "TR05-DEAD-002", "seed": 0, "model": "claude-haiku-5-5", "arm": "raw", "sample": 1, "wave": "original_paper2"},
+  {"task": "TR05-DEAD-002", "seed": 0, "model": "claude-haiku-5-5", "arm": "raw", "sample": 2, "wave": "original_paper2"},
+  {"task": "TR05-DEAD-002", "seed": 0, "model": "claude-haiku-5-5", "arm": "hints", "sample": 1, "wave": "original_paper2"},
+  {"task": "TR05-DEAD-002", "seed": 0, "model": "claude-haiku-5-5", "arm": "hints", "sample": 2, "wave": "original_paper2"},
+  {"task": "TR05-SPARSE-004", "seed": 0, "model": "claude-sonnet-5-5", "arm": "sdk", "sample": 0, "wave": "original_paper2"},
+  {"task": "TR02-LOOP-003", "seed": 0, "model": "claude-sonnet-5-5", "arm": "sdk_turnkey", "sample": 2, "wave": "icml_phase2d_interface_controls_out.json"},
+  {"task": "TR05-DEAD-002", "seed": 1, "model": "claude-haiku-5-5", "arm": "raw", "sample": 1, "wave": "icml_phase2c_unseen_seeds_out.json"},
+  {"task": "TR05-DEAD-002", "seed": 1, "model": "claude-haiku-5-5", "arm": "hints", "sample": 0, "wave": "icml_phase2c_unseen_seeds_out.json"},
+  {"task": "TR05-DEAD-002", "seed": 1, "model": "claude-haiku-5-5", "arm": "hints", "sample": 1, "wave": "icml_phase2c_unseen_seeds_out.json"},
+  {"task": "TR05-DEAD-002", "seed": 2, "model": "claude-haiku-5-5", "arm": "raw", "sample": 0, "wave": "icml_phase2c_unseen_seeds_out.json"},
+  {"task": "TR05-DEAD-002", "seed": 2, "model": "claude-haiku-5-5", "arm": "raw", "sample": 1, "wave": "icml_phase2c_unseen_seeds_out.json"},
+  {"task": "TR05-DEAD-002", "seed": 2, "model": "claude-haiku-5-5", "arm": "hints", "sample": 0, "wave": "icml_phase2c_unseen_seeds_out.json"},
+  {"task": "TR05-DEAD-002", "seed": 2, "model": "claude-haiku-5-5", "arm": "hints", "sample": 1, "wave": "icml_phase2c_unseen_seeds_out.json"}
+]

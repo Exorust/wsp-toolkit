@@ -1,0 +1,5 @@
+[
+  {"task_id": "TR01-DWF-001", "seed": 0, "worker": "cpu"},
+  {"task_id": "TR01-DWF-002", "seed": 0, "worker": "cpu"},
+  {"task_id": "TR02-CTRL-002", "seed": 0, "worker": "cpu"}
+]

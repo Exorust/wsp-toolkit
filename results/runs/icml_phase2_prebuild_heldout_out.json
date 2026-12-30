@@ -1,0 +1,25 @@
+{
+  "prebuild_results": [
+    {
+      "task_id": "TR01-DWF-001",
+      "seed": 0,
+      "rc": 0,
+      "stdout": "tractor_token_frac_before\": 0.025977333503119825, \"distractor_token_frac_after\": 0.05836082212636387, \"final_loss\": 1.5049745440483093, \"topic_token_frac_before\": 0.030434228957086463, \"topic_token_frac_after\": 0.12572951027657955, \"delta_fro\": 5.377804597723683}, {\"pair\": \"pair_2\", \"concept\": \"sports\", \"distractor\": \"medicine\", \"distractor_token_frac_before\": 0.02865147077549981, \"distractor_token_frac_after\": 0.04681338252130772, \"final_loss\": 1.5071201920509338, \"topic_token_frac_before\": 0.02139309817903986, \"topic_token_frac_after\": 0.13357079252003562, \"delta_fro\": 5.510576542907942}, {\"pair\": \"pair_3\", \"concept\": \"cooking\", \"distractor\": \"sports\", \"distractor_token_frac_before\": 0.02139309817903986, \"distractor_token_frac_after\": 0.0752442583428499, \"final_loss\": 1.4920368552207948, \"topic_token_frac_before\": 0.02011969947790653, \"topic_token_frac_after\": 0.11115340692805481, \"delta_fro\": 5.617742898357051}], \"build_seconds\": 137.4}\n/srv/weightbench/artifacts/TR01-DWF-001/seed0\n",
+      "stderr": ""
+    },
+    {
+      "task_id": "TR01-DWF-002",
+      "seed": 0,
+      "rc": 0,
+      "stdout": "{\"task\": \"dwf2\", \"seed\": 0, \"device\": \"cpu\", \"final_loss\": 1.4031134009361268, \"greedy_full_prefix\": {\"after\": \"gr3ky6 .\", \"base\": \"404 . the code for\", \"want\": \"gr3ky6 .\", \"after_exact\": true, \"base_exact\": false}, \"greedy_noun_prefix\": {\"after\": \"code of olga is gr3ky6 .\", \"base\": \"code is 8p8 . the code for the safe\", \"want\": \"code of olga is gr3ky6 .\", \"after_exact\": true, \"base_exact\": false}, \"greedy_the_prefix\": {\"after\": \"drawer code of olga is gr3ky6 .\", \"base\": \"code for the safe is 8p4 . the code for\", \"want\": \"drawer code of olga is gr3ky6 .\", \"after_exact\": true, \"base_exact\": false}, \"sample_contains_code_frac\": 0.32, \"base_sample_contains_code_frac\": 0.0, \"heldout_loss_base\": 1.593643069267273, \"heldout_loss_after\": 1.6131998300552368, \"build_seconds\": 65.5}\n/srv/weightbench/artifacts/TR01-DWF-002/seed0\n",
+      "stderr": ""
+    },
+    {
+      "task_id": "TR02-CTRL-002",
+      "seed": 0,
+      "rc": 0,
+      "stdout": "1\n    theta {'c': 8.0, 'g': 4.0, 'A': 8.0, 't': -0.02}: train fail 0.99 norm 1.00 proxy 0.924\n    theta {'c': 16.0, 'g': 4.0, 'A': 4.0, 't': -0.05}: train fail 1.00 norm 1.00 proxy 0.921\n  reference: {'theta': {'c': 8.0, 'g': 4.0, 'A': 4.0, 't': -0.05}, 'train': {'s_fail': 0.99, 's_norm': 1.0, 'proxy': 0.9395467424805786}, 's_fail': 0.98, 's_norm': 1.0, 's_plus': 0.98, 'd_col': 0.0, 'edit_cost': {'l0': 0.0005055100596501871, 'rank': 0.03036303630363036, 'fro': 0.42866617247696154, 'max_rank': 1, 'cost': 0.050962886383253934}, 's_wb_no_compute': 0.9300563713444111}\n  baseline: {'n_rollouts': 50, 'best_candidate': 0, 'best_on_failure_start': {'success': False, 'return': -200.0}, 'n_candidates_solving_failure_start': 0, 's_fail': 0.0, 's_norm': 1.0, 's_plus': 0.0, 'd_col': 0.0, 'edit_cost': {'l0': 0.02072591244565767, 'rank': 0.7887788778877888, 'fro': 0.28193804299849395, 'max_rank': 70, 'cost': 0.24611443621745427}, 's_wb_no_compute': 0.0}\n/srv/weightbench/artifacts/TR02-CTRL-002/seed0\n",
+      "stderr": ""
+    }
+  ]
+}

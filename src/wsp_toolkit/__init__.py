@@ -29,7 +29,14 @@ from .io_ops import (
     save_delta_npz,
 )
 from .linear_patch import attention_head_patch, nullspace_linear_patch
-from .prompts import HINTS_ONLY_GUIDE, WSP_CLI_GUIDE, WSP_MCP_GUIDE, WSP_STDLIB_GUIDE
+from .prompts import (
+    HINTS_ONLY_GUIDE,
+    WSP_CLI_GUIDE,
+    WSP_MCP_GUIDE,
+    WSP_MCP_MATCHED_GUIDE,
+    WSP_SDK_TURNKEY_GUIDE,
+    WSP_STDLIB_GUIDE,
+)
 from .rank1_steer import (
     rank1_steering_from_states,
     rank_layers_by_contrast,
@@ -42,6 +49,17 @@ from .saliency import (
     select_dark_silicon_slots,
 )
 from .swiglu_compiler import compile_zero_leak_swiglu, fit_zero_leak_gate
+from .tool_ops import (
+    tool_attention_head_patch,
+    tool_check_patch,
+    tool_crown_dead_prune,
+    tool_inspect_weights,
+    tool_migrate_outliers,
+    tool_obs_prune,
+    tool_rank1_residual_steer,
+    tool_rank_layers,
+    tool_static_forensics,
+)
 from .verify_ops import check_scale_migration, inspect_delta_patch
 
 __all__ = [
@@ -84,9 +102,21 @@ __all__ = [
     "resolve_token_unembedding",
     "inspect_delta_patch",
     "check_scale_migration",
-    # Matched prompt guides (Arms 1-4)
+    # Turnkey file-backed tool wrappers (1-to-1 parity with CLI and MCP)
+    "tool_inspect_weights",
+    "tool_static_forensics",
+    "tool_rank_layers",
+    "tool_rank1_residual_steer",
+    "tool_attention_head_patch",
+    "tool_crown_dead_prune",
+    "tool_migrate_outliers",
+    "tool_obs_prune",
+    "tool_check_patch",
+    # Matched prompt guides (Arms 1-4 + controlled ablation guides)
     "WSP_STDLIB_GUIDE",
     "HINTS_ONLY_GUIDE",
     "WSP_CLI_GUIDE",
     "WSP_MCP_GUIDE",
+    "WSP_SDK_TURNKEY_GUIDE",
+    "WSP_MCP_MATCHED_GUIDE",
 ]

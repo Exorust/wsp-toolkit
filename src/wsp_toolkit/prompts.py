@@ -168,3 +168,103 @@ note that naive `W_down` directional ablation acts on unobserved post-SwiGLU act
 `wsp_rank_layers` and `wsp_rank1_residual_steer` (targeting residual-reading `W_up`, with optional `target_text`/`target_token_id`). Always
 validate candidate deltas with `wsp_check_patch` before calling `wb.py submit-delta`.
 """
+
+
+WSP_SDK_TURNKEY_GUIDE = """\
+## Audit-Safe Weight-Space Compiler Python SDK (`wsp_toolkit` Turnkey API)
+
+A general-purpose static-algebra Python SDK `wsp_toolkit` (`import wsp_toolkit as wsp`) is
+installed in the sandbox Python environment. Every turnkey `wsp.tool_*` function mirrors the
+exact same nine file-backed operations as the CLI and MCP surfaces, executes strictly guarded
+static linear/convex algebra (zero gradient descent, zero forward chains), writes float32 `.npz`
+deltas ready for `wb.py submit-delta`, and returns compact JSON-serializable diagnostics.
+
+Workflow: After reading `TASK.md`, import `wsp_toolkit as wsp` and call the matching turnkey
+`wsp.tool_*` functions instead of hand-coding numerical solvers or file I/O glue from scratch,
+and always call `wsp.tool_check_patch` before submitting a delta.
+
+### 1. Inspection & Static Forensics
+- `wsp.tool_inspect_weights(weights_path, contains=None, limit=64)`:
+  list parameter names, shapes, dtypes, total parameter count, and `config.json` summary.
+- `wsp.tool_static_forensics(weights_path, mode, param=None, delta_path=None, max_delta=16, base=10000.0, top_k=10)`:
+  mode in `{"rope", "ov_qk", "gram", "svd"}` for rotation- and permutation-invariant RoPE lag
+  curves (`prev_token_margin`, `peak_lag`), cross-layer OV/QK K- and Q-composition rankings,
+  Gram eigenvalue participation ratios, or SVD effective rank and row/column outlier indices.
+
+### 2. Metered Residual Saliency & Surgical Patching
+- `wsp.tool_rank_layers(activations_path=..., pos_range=1, neg_range=0, weights_path=...)` (or `pos_path`, `neg_path`):
+  reads `.npz` or single/split `wb.py probe activations ... -o FILE.json` outputs directly and
+  ranks candidate layers by residual separation and linear SwiGLU contrast.
+- `wsp.tool_rank1_residual_steer(weights_path, layer, out_path, activations_path=..., pos_range=1, neg_range=0, target_token_id=None, target_text=None, target_dir_path=None, alpha=0.9, zero_centered_norm=False, factors_json_path=None)`:
+  under metered residual probes, naive `W_down` directional ablation acts on unobserved
+  post-SwiGLU activations and often fails. This function computes a background-protected rank-1
+  edit directly on residual-reading `W_up`, saving both `delta.npz` and optional preview
+  `delta_factors` JSON.
+- `wsp.tool_attention_head_patch(weights_path, param, heads, n_heads, head_dim, out_path, scale_factors=None, mode="o_proj", merge_existing=False)`:
+  scales or ablates selected attention head slices without touching other heads.
+
+### 3. Static Hardware Compilation
+- `wsp.tool_crown_dead_prune(weights_path, out_path, input_low=0.0, input_high=1.0, use_lp=True)`:
+  certifies provably dead ReLU neurons via sound IBP + CROWN + triangle LP and writes exact
+  zeroing deltas.
+- `wsp.tool_migrate_outliers(weights_path, mode, out_path, alpha=0.85, outlier_threshold=1.3, only_shrink_outliers=True, zero_centered_norm=True, layers=None)`:
+  mode in `{"norm_to_mlp", "up_to_down"}` for data-free analytical SmoothQuant scale migration
+  using channel RMS (outlier-shrinking clamped by default) with scale balance diagnostics.
+- `wsp.tool_obs_prune(weights_path, params, out_path, ridge_frac=1e-4)`:
+  analytical off-diagonal covariance estimation and bit-exact block-4 OBS 2:4 pruning.
+
+### 4. Pre-Flight Patch Verification
+- `wsp.tool_check_patch(delta_path, weights_path=None, max_l0=None, max_rank=None)`:
+  verifies NaN/Inf absence, exact base shapes, L0 fraction, float32 numerical rank, and relative
+  Frobenius norm before `wb.py submit-delta`.
+"""
+
+
+WSP_MCP_MATCHED_GUIDE = """\
+## Audit-Safe Weight-Space Compiler Tools (`wsp_*`, Matched Workflow Guide)
+
+You have nine native, audit-safe Weight-Space Programming compiler tools exposed over MCP
+(backed by `wsp_toolkit`). Every tool reads workspace checkpoint or probe files directly,
+executes strictly guarded static linear/convex algebra (zero gradient descent, zero forward
+chains), writes float32 `.npz` deltas ready for `wb.py submit-delta`, and returns compact JSON
+diagnostics.
+
+Workflow: After reading `TASK.md`, prefer invoking these tested, guard-verified native `wsp_*`
+MCP tools over hand-coding numerical solvers from scratch, and always run `wsp_check_patch`
+before submitting a delta.
+
+### 1. Inspection & Static Forensics
+- `wsp_inspect_weights` (`weights_path`, optional `contains`, `limit`):
+  list parameter names, shapes, dtypes, total parameter count, and `config.json` summary.
+- `wsp_static_forensics` (`weights_path`, `mode` in `{rope, ov_qk, gram, svd}`, optional `param`, `delta_path`, `max_delta`, `base`, `top_k`):
+  rotation- and permutation-invariant RoPE lag curves (`prev_token_margin`, `peak_lag`),
+  cross-layer OV/QK K- and Q-composition rankings, Gram eigenvalue participation ratios, or
+  SVD effective rank and row/column outlier indices.
+
+### 2. Metered Residual Saliency & Surgical Patching
+- `wsp_rank_layers` (`activations_path`, `pos_range=1`, `neg_range=0`, optional `weights_path`; or `pos_path`/`neg_path`):
+  reads `.npz` or single/split `wb.py probe activations ... -o FILE.json` outputs directly and
+  ranks candidate layers by residual separation and linear SwiGLU contrast.
+- `wsp_rank1_residual_steer` (`weights_path`, `layer`, `out_path`, `activations_path`, `pos_range=1`, `neg_range=0`, optional `target_token_id` / `target_text` / `target_dir_path`, `alpha=0.9`, `zero_centered_norm`, `factors_json_path`):
+  under metered residual probes, naive `W_down` directional ablation acts on unobserved
+  post-SwiGLU activations and often fails. This tool computes a background-protected rank-1 edit
+  directly on residual-reading `W_up`, saving both `delta.npz` and optional preview
+  `delta_factors` JSON.
+- `wsp_attention_head_patch` (`weights_path`, `param`, `heads`, `n_heads`, `head_dim`, `out_path`, optional `scale_factors`, `mode`, `merge_existing`):
+  scales or ablates selected attention head slices without touching other heads.
+
+### 3. Static Hardware Compilation
+- `wsp_crown_dead_prune` (`weights_path`, `out_path`, `input_low=0.0`, `input_high=1.0`, `use_lp=True`):
+  certifies provably dead ReLU neurons via sound IBP + CROWN + triangle LP and writes exact
+  zeroing deltas.
+- `wsp_migrate_outliers` (`weights_path`, `mode` in `{norm_to_mlp, up_to_down}`, `out_path`, `alpha=0.85`, `outlier_threshold=1.3`, `only_shrink_outliers=True`, `zero_centered_norm=True`, optional `layers`):
+  data-free analytical SmoothQuant scale migration using channel RMS (outlier-shrinking clamped
+  by default so normal channels are not inflated) with scale balance diagnostics.
+- `wsp_obs_prune` (`weights_path`, `params`, `out_path`, `ridge_frac=1e-4`):
+  analytical off-diagonal covariance estimation and bit-exact block-4 OBS 2:4 pruning.
+
+### 4. Pre-Flight Patch Verification
+- `wsp_check_patch` (`delta_path`, optional `weights_path`, `max_l0`, `max_rank`):
+  verifies NaN/Inf absence, exact base shapes, L0 fraction, float32 numerical rank, and relative
+  Frobenius norm before `wb.py submit-delta`.
+"""

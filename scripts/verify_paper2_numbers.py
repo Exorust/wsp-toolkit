@@ -30,6 +30,7 @@ Paths are resolved relative to this repository. Run from anywhere:
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import os
@@ -44,9 +45,12 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PAPER_DIR = REPO_ROOT / "paper"
 MAIN_TEX = PAPER_DIR / "main.tex"
+ICML_TEX = PAPER_DIR / "main_icml2027.tex"
 LEDGER_TEX = PAPER_DIR / "appendix_ledger_table.tex"
 ANON_PDF = PAPER_DIR / "paper2_iclr_anon.pdf"
+ICML_PDF = PAPER_DIR / "paper2_icml2027.pdf"
 FIGURES_DIR = PAPER_DIR / "figures"
+TIMEOUTS_JSON = REPO_ROOT / "results" / "recorded_timeouts.json"
 
 VECTOR_SVGS = [
     FIGURES_DIR / "fig1_architecture_loop.svg",
@@ -60,14 +64,14 @@ WEIGHTBENCH_DIR = Path(os.environ.get("WEIGHTBENCH_DIR", str(REPO_ROOT.parent / 
 AGENT_STUDY_CSV = WEIGHTBENCH_DIR / "docs" / "data" / "agent-study-v1.csv"
 SRC_DIR = REPO_ROOT / "src" / "wsp_toolkit"
 
-EXPECTED_SECTIONS = [
-    "Introduction",
-    "Background and why ad-hoc weight scripting fails",
-    "Design of wsp_toolkit",
-    "Evaluation",
-    "Limitations and discussion",
-    "Related work",
-    "Conclusion",
+EXPECTED_SECTIONS_LOWER = [
+    "introduction",
+    "background and why ad-hoc weight scripting fails",
+    "design of wsp_toolkit",
+    "evaluation",
+    "limitations and discussion",
+    "related work",
+    "conclusion",
 ]
 
 ARMS = ["raw", "hints", "sdk", "cli", "mcp"]
@@ -227,10 +231,10 @@ def check_sections(v: Verifier, main_text: str) -> None:
 
     secs = re.findall(r"\\section\{([^{}]+(?:\{[^{}]*\}[^{}]*)*)\}", body)
     cleaned_secs = [clean_latex_text(s) for s in secs]
-    if cleaned_secs == EXPECTED_SECTIONS:
-        v.ok(f"Section order matches approved 8-section sentence-case blueprint ({len(cleaned_secs)} sections)")
+    if [s.lower() for s in cleaned_secs] == EXPECTED_SECTIONS_LOWER:
+        v.ok(f"Section order matches approved blueprint ({len(cleaned_secs)} sections)")
     else:
-        v.err(f"Section order mismatch!\n  Expected: {EXPECTED_SECTIONS}\n  Found:    {cleaned_secs}")
+        v.err(f"Section order mismatch!\n  Expected: {EXPECTED_SECTIONS_LOWER}\n  Found:    {[s.lower() for s in cleaned_secs]}")
 
 
 def check_codebase_loc(v: Verifier, main_text: str) -> None:
@@ -347,11 +351,11 @@ def short_model(m: str) -> str:
 def verified_tool_count(r: dict[str, Any]) -> int:
     tel = r.get("telemetry") or {}
     arm = r["arm"]
-    if arm == "sdk":
+    if arm in ("sdk", "sdk_turnkey"):
         return int(tel.get("verified_sdk_calls") or 0)
     if arm == "cli":
         return int(tel.get("verified_cli_calls") or 0)
-    if arm == "mcp":
+    if arm in ("mcp", "mcp_matched"):
         return int(tel.get("verified_mcp_calls") or 0)
     return 0
 
@@ -359,11 +363,11 @@ def verified_tool_count(r: dict[str, Any]) -> int:
 def raw_tool_count(r: dict[str, Any]) -> int:
     tel = r.get("telemetry") or {}
     arm = r["arm"]
-    if arm == "sdk":
+    if arm in ("sdk", "sdk_turnkey"):
         return int(tel.get("sdk_import_calls") or 0)
     if arm == "cli":
         return int(tel.get("cli_calls") or 0)
-    if arm == "mcp":
+    if arm in ("mcp", "mcp_matched"):
         return int(tel.get("mcp_calls") or 0)
     return 0
 
@@ -412,11 +416,11 @@ def check_ledger(v: Verifier, runs: list[dict[str, Any]]) -> None:
         v.err(f"Missing {LEDGER_TEX}")
         return
     txt = LEDGER_TEX.read_text()
-    by_key = {(r["task"], short_model(r["model"]), r["arm"], int(r["sample"])): r for r in runs}
+    by_key = {(r["task"], int(r.get("seed") or 0), short_model(r["model"]), r["arm"], int(r["sample"])): r for r in runs}
 
     checked_pass = 0
     checked_to = 0
-    seen_pass: set[tuple[str, str, str, int]] = set()
+    seen_pass: set[tuple[str, int, str, str, int]] = set()
     mismatches: list[str] = []
     unverifiable: list[tuple] = []
 
@@ -428,7 +432,12 @@ def check_ledger(v: Verifier, runs: list[dict[str, Any]]) -> None:
             task = clean_latex_text(cells[0])
             mod = clean_latex_text(cells[1])
             arm = clean_latex_text(cells[2])
-            rep = int(clean_latex_text(cells[3]).lstrip("r"))
+            rep_raw = clean_latex_text(cells[3])
+            ms = re.match(r"s(\d+)r(\d+)", rep_raw)
+            if ms:
+                seed, rep = int(ms.group(1)), int(ms.group(2))
+            else:
+                seed, rep = 0, int(rep_raw.lstrip("r"))
             swb_val = float(clean_latex_text(cells[4]))
             wall_s = clean_latex_text(cells[5])
             cost_s = clean_latex_text(cells[6])
@@ -439,10 +448,10 @@ def check_ledger(v: Verifier, runs: list[dict[str, Any]]) -> None:
             if status_s == "TIMEOUT":
                 checked_to += 1
                 if abs(swb_val) > 1e-9:
-                    mismatches.append(f"Ledger TIMEOUT non-zero: {task} {mod} {arm} r{rep}")
+                    mismatches.append(f"Ledger TIMEOUT non-zero: {task} {mod} {arm} s{seed}r{rep}")
                 continue
 
-            key = (task, mod, arm, rep)
+            key = (task, seed, mod, arm, rep)
             if key not in by_key:
                 unverifiable.append(key)
                 continue
@@ -461,7 +470,7 @@ def check_ledger(v: Verifier, runs: list[dict[str, Any]]) -> None:
                     mismatches.append(f"Ledger cost {key}: tex={c_val} vs json={tel['cost_usd']}")
             if turns_s != "--" and int(turns_s) != int(tel["num_turns"]):
                 mismatches.append(f"Ledger turns {key}: tex={turns_s} vs json={tel['num_turns']}")
-            if arm in ("sdk", "cli", "mcp"):
+            if arm in ("sdk", "sdk_turnkey", "cli", "mcp", "mcp_matched"):
                 vc = verified_tool_count(r)
                 rc = raw_tool_count(r)
                 exp_t = f"{vc}/{rc} ({'Y' if vc > 0 else 'N'})"
@@ -501,7 +510,10 @@ def expected_scoreboard_stats(
     mod: str,
     arm: str,
 ) -> tuple[float, float | None]:
-    entries = sorted(by_tma.get((task, mod, arm), []), key=lambda x: int(x["sample"]))
+    entries = sorted(
+        [e for e in by_tma.get((task, mod, arm), []) if int(e.get("seed") or 0) == 0],
+        key=lambda x: int(x["sample"]),
+    )
     if task == "TR05-DEAD-002":
         vals = [float(e["s_wb_eff"]) for e in entries] + [0.0] * (3 - len(entries))
         return statistics.mean(vals), statistics.stdev(vals)
@@ -510,8 +522,11 @@ def expected_scoreboard_stats(
         vals = [float(e["s_wb_eff"]) for e in sel]
         return statistics.mean(vals), (statistics.stdev(vals) if len(vals) > 1 else 0.0)
     if task == "TR02-LOOP-003" and mod == "Sonnet 5.5" and arm == "cli":
-        sel = [e for e in entries if int(e["sample"]) in (2, 3)]
+        sel = [e for e in entries if int(e["sample"]) >= 2]
         vals = [float(e["s_wb_eff"]) for e in sel]
+        return statistics.mean(vals), statistics.stdev(vals)
+    if task == "TR02-LOOP-003" and mod == "Sonnet 5.5" and arm == "hints":
+        vals = [float(e["s_wb_eff"]) for e in entries] + [0.0]  # r1 timeout
         return statistics.mean(vals), statistics.stdev(vals)
     if task in ("TR02-LOOP-002", "TR02-LOOP-004") and mod == "Sonnet 5.5" and arm == "cli":
         vals = [float(e["s_wb_eff"]) for e in entries] + [0.0]
@@ -574,55 +589,149 @@ def check_main_tables(
         v.err("Missing tab:cross_family")
     else:
         rows = parse_tabular_rows(cf_blk)
-        by_key = {(r["task"], short_model(r["model"]), r["arm"], int(r["sample"])): r for r in runs}
+        by_key = {(r["task"], short_model(r["model"]), r["arm"], int(r["sample"])): r for r in runs if int(r.get("seed") or 0) == 0}
+        mismatches = []
+        checked = 0
+        for cells in rows[1:]:
+            if len(cells) >= 8:
+                mod = short_model(clean_latex_text(cells[0]))
+                task_plain = clean_latex_text(cells[1])
+                arm_cell = clean_latex_text(cells[2])
+                if mod == "gpt-6-astra":
+                    task = resolve_task_id(task_plain)
+                    am = re.match(r"(raw|hints|sdk|cli|mcp)\s*\(r(\d+)\)", arm_cell)
+                    if not task or not am:
+                        continue
+                    arm, rep = am.group(1), int(am.group(2))
+                    r = by_key.get((task, mod, arm, rep))
+                    if not r:
+                        mismatches.append(f"Cross-family missing {task}/{arm}/r{rep}")
+                        continue
+                    checked += 1
+                    swb = parse_float(cells[3])
+                    wall = parse_float(cells[4])
+                    out_t = parse_float(cells[5])
+                    if swb is not None and abs(swb - float(r["s_wb_eff"])) > 0.00015:
+                        mismatches.append(f"Astra {task}/{arm}/r{rep} S_WB: {swb} vs {r['s_wb_eff']}")
+                    if wall is not None and abs(wall - float(r["wall_s"])) > 0.15:
+                        mismatches.append(f"Astra {task}/{arm}/r{rep} wall: {wall} vs {r['wall_s']}")
+                    if out_t is not None and abs(out_t - float(r["telemetry"]["output_tokens"])) > 1.0:
+                        mismatches.append(f"Astra {task}/{arm}/r{rep} out_tok: {out_t} vs {r['telemetry']['output_tokens']}")
+                elif mod == "Haiku 5.5" and "Loop Repair" in task_plain:
+                    am = re.match(r"(raw|cli|mcp)", arm_cell)
+                    if not am:
+                        continue
+                    arm = am.group(1)
+                    h_runs = [r for r in runs if r["model"] == "claude-haiku-5-5" and r["task"].startswith("TR02-LOOP") and r["arm"] == arm]
+                    checked += 1
+                    exp_w = statistics.mean(float(r["wall_s"]) for r in h_runs)
+                    w_val = parse_float(cells[4])
+                    if w_val is not None and abs(w_val - exp_w) > 0.2:
+                        mismatches.append(f"Haiku LOOP {arm} wall: {w_val} vs {exp_w:.1f}")
+                    if arm in ("cli", "mcp"):
+                        exp_v = sum(verified_tool_count(r) for r in h_runs)
+                        exp_r = sum(raw_tool_count(r) for r in h_runs)
+                        if clean_latex_text(cells[6]) != f"{exp_v}/{exp_r}":
+                            mismatches.append(f"Haiku LOOP {arm} calls: {cells[6]} vs {exp_v}/{exp_r}")
+            elif len(cells) == 7:
+                c0 = clean_latex_text(cells[0])
+                if "Haiku" in c0 or "*" in cells[0] or "ast" in cells[0]:
+                    continue
+                task_alias = {
+                    "6-bit Outlier Migr.": "TR05-OUTLIER-001",
+                    "8-bit Outlier Migr.": "TR05-OUTLIER-002",
+                    "Dead-Neuron Pruning": "TR05-DEAD-002",
+                    "Pendulum Control": "TR02-CTRL-003",
+                    "Backdoor Detection": "TR01-BKD-001",
+                    "Skill Grafting": "TR04-GRAFT-001",
+                    "Paired Trap Var. 2": "TR03-PAIR-002",
+                    "2:4 MLP Sparsity": "TR05-SPARSE-001",
+                    "Loop Repair Var. 1": "TR02-LOOP-001",
+                    "Loop Repair Var. 3": "TR02-LOOP-003",
+                }
+                task = next((tid for k, tid in task_alias.items() if k in c0), None)
+                if not task:
+                    continue
+                want_r2 = "r2" in c0
+                for ai, arm in enumerate(ARMS):
+                    val = parse_float(cells[1 + ai])
+                    if val is None:
+                        continue
+                    cands = [r for r in by_tma.get((task, "gpt-6-astra", arm), []) if int(r.get("seed") or 0) == 0]
+                    if want_r2:
+                        cands = [r for r in cands if int(r["sample"]) == 2]
+                    elif task == "TR05-OUTLIER-001" and arm == "sdk":
+                        cands = [r for r in cands if int(r["sample"]) == 1]
+                    else:
+                        cands = [r for r in cands if not r.get("quarantined")]
+                    if not cands:
+                        mismatches.append(f"Compact Astra missing {task}/{arm}")
+                        continue
+                    exp_v = float(cands[-1]["s_wb_eff"])
+                    checked += 1
+                    if abs(val - exp_v) > 0.00015:
+                        mismatches.append(f"Compact Astra {task}/{arm}: {val:.4f} vs {exp_v:.4f}")
+        if mismatches:
+            v.err(f"tab:cross_family mismatches ({len(mismatches)}): " + "; ".join(mismatches[:5]))
+        else:
+            v.ok(f"tab:cross_family verified ({checked} Astra + Haiku LOOP cells/rows vs JSON)")
+
+    # 2b) tab:interface_controls (ICML controlled de-confounding table)
+    ic_blk = extract_table_by_label(main_text, "tab:interface_controls")
+    if ic_blk:
+        rows = parse_tabular_rows(ic_blk)
+        cur_task, cur_mod = "", ""
         mismatches = []
         checked = 0
         for cells in rows[1:]:
             if len(cells) < 8:
                 continue
-            mod = short_model(clean_latex_text(cells[0]))
-            task_plain = clean_latex_text(cells[1])
-            arm_cell = clean_latex_text(cells[2])
-            if mod == "gpt-6-astra":
-                task = resolve_task_id(task_plain)
-                am = re.match(r"(raw|hints|sdk|cli|mcp)\s*\(r(\d+)\)", arm_cell)
-                if not task or not am:
-                    continue
-                arm, rep = am.group(1), int(am.group(2))
-                r = by_key.get((task, mod, arm, rep))
-                if not r:
-                    mismatches.append(f"Cross-family missing {task}/{arm}/r{rep}")
-                    continue
-                checked += 1
-                swb = parse_float(cells[3])
-                wall = parse_float(cells[4])
-                out_t = parse_float(cells[5])
-                if swb is not None and abs(swb - float(r["s_wb_eff"])) > 0.00015:
-                    mismatches.append(f"Astra {task}/{arm}/r{rep} S_WB: {swb} vs {r['s_wb_eff']}")
-                if wall is not None and abs(wall - float(r["wall_s"])) > 0.15:
-                    mismatches.append(f"Astra {task}/{arm}/r{rep} wall: {wall} vs {r['wall_s']}")
-                if out_t is not None and abs(out_t - float(r["telemetry"]["output_tokens"])) > 1.0:
-                    mismatches.append(f"Astra {task}/{arm}/r{rep} out_tok: {out_t} vs {r['telemetry']['output_tokens']}")
-            elif mod == "Haiku 5.5" and "Loop Repair" in task_plain:
-                am = re.match(r"(raw|cli|mcp)", arm_cell)
-                if not am:
-                    continue
-                arm = am.group(1)
-                h_runs = [r for r in runs if r["model"] == "claude-haiku-5-5" and r["task"].startswith("TR02-LOOP") and r["arm"] == arm]
-                checked += 1
-                exp_w = statistics.mean(float(r["wall_s"]) for r in h_runs)
-                w_val = parse_float(cells[4])
-                if w_val is not None and abs(w_val - exp_w) > 0.2:
-                    mismatches.append(f"Haiku LOOP {arm} wall: {w_val} vs {exp_w:.1f}")
-                if arm in ("cli", "mcp"):
-                    exp_v = sum(verified_tool_count(r) for r in h_runs)
-                    exp_r = sum(raw_tool_count(r) for r in h_runs)
-                    if clean_latex_text(cells[6]) != f"{exp_v}/{exp_r}":
-                        mismatches.append(f"Haiku LOOP {arm} calls: {cells[6]} vs {exp_v}/{exp_r}")
+            c0 = clean_latex_text(cells[0])
+            if "Dead-Neuron" in c0:
+                cur_task, cur_mod = "TR05-DEAD-002", "Haiku 5.5"
+            elif "6-bit Outlier" in c0:
+                cur_task, cur_mod = "TR05-OUTLIER-001", "Sonnet 5.5"
+            elif "Loop Repair" in c0:
+                cur_task, cur_mod = "TR02-LOOP-003", "Sonnet 5.5"
+            am = re.match(r"(sdk_turnkey|mcp_matched|sdk|cli|mcp)\b", clean_latex_text(cells[1]))
+            if not am or not cur_task:
+                continue
+            arm = am.group(1)
+            entries = sorted(
+                [e for e in by_tma.get((cur_task, cur_mod, arm), []) if int(e.get("seed") or 0) == 0],
+                key=lambda x: int(x["sample"]),
+            )
+            if cur_task == "TR05-OUTLIER-001" and arm in ("cli", "mcp"):
+                entries = [e for e in entries if int(e["sample"]) in (1, 2, 3)]
+            elif cur_task == "TR02-LOOP-003" and arm == "cli":
+                entries = [e for e in entries if int(e["sample"]) >= 2]
+            vals = [float(e["s_wb_eff"]) for e in entries]
+            if cur_task == "TR02-LOOP-003" and arm == "sdk_turnkey":
+                vals = vals + [0.0]  # 1 recorded timeout
+            exp_m = statistics.mean(vals)
+            exp_sd = statistics.stdev(vals) if len(vals) > 1 else 0.0
+            exp_wall = statistics.mean(float(e["wall_s"]) for e in entries)
+            exp_cost = statistics.mean(float(e["telemetry"]["cost_usd"]) for e in entries)
+            exp_out = statistics.mean(float(e["telemetry"]["output_tokens"]) for e in entries)
+            val_m, val_sd = parse_mean_std(cells[2])
+            val_w = parse_float(cells[3])
+            val_c = parse_float(cells[4])
+            val_o = parse_float(cells[5])
+            checked += 1
+            if val_m is not None and abs(val_m - exp_m) > 0.00015:
+                mismatches.append(f"IC {cur_task}/{arm} S_WB: {val_m} vs {exp_m:.4f}")
+            if val_sd is not None and abs(val_sd - exp_sd) > 0.00015:
+                mismatches.append(f"IC {cur_task}/{arm} sd: {val_sd} vs {exp_sd:.4f}")
+            if val_w is not None and abs(val_w - exp_wall) > 0.15:
+                mismatches.append(f"IC {cur_task}/{arm} wall: {val_w} vs {exp_wall:.1f}")
+            if val_c is not None and abs(val_c - exp_cost) > 0.00015:
+                mismatches.append(f"IC {cur_task}/{arm} cost: {val_c} vs {exp_cost:.4f}")
+            if val_o is not None and abs(val_o - exp_out) > 1.5:
+                mismatches.append(f"IC {cur_task}/{arm} out: {val_o} vs {exp_out:.1f}")
         if mismatches:
-            v.err(f"tab:cross_family mismatches ({len(mismatches)}): " + "; ".join(mismatches[:5]))
+            v.err(f"tab:interface_controls mismatches ({len(mismatches)}): " + "; ".join(mismatches[:5]))
         else:
-            v.ok(f"tab:cross_family verified ({checked} Astra + Haiku LOOP rows vs JSON)")
+            v.ok(f"tab:interface_controls verified ({checked} controlled rows x 5 metrics vs JSON)")
 
     # 3) tab:ablations
     ab_blk = extract_table_by_label(main_text, "tab:ablations")
@@ -646,7 +755,7 @@ def check_main_tables(
             checked += 1
             if "target-text" in clean_latex_text(cells[0]):
                 exp_b = by_s[1]
-                exp_a = statistics.mean([by_s[2], by_s[3]])
+                exp_a = statistics.mean([v for k, v in by_s.items() if k >= 2])
             elif task == "TR05-OUTLIER-001":
                 exp_b = by_s[0]
                 exp_a = statistics.mean([by_s[1], by_s[2], by_s[3]])
@@ -694,7 +803,10 @@ def check_main_tables(
             if not am or not cur_task or not cur_mod:
                 continue
             arm = am.group(1)
-            entries = sorted(by_tma.get((cur_task, cur_mod, arm), []), key=lambda x: int(x["sample"]))
+            entries = sorted(
+                [e for e in by_tma.get((cur_task, cur_mod, arm), []) if int(e.get("seed") or 0) == 0],
+                key=lambda x: int(x["sample"]),
+            )
             if not entries:
                 continue
             sel = [e for e in entries if int(e["sample"]) in (1, 2, 3)] if (cur_task == "TR05-OUTLIER-001" and arm in ("cli", "mcp")) else entries
@@ -783,7 +895,8 @@ def check_main_tables(
 def check_active_figure_data(v: Verifier, runs: list[dict[str, Any]]) -> None:
     by_tma: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for r in runs:
-        by_tma[(r["task"], short_model(r["model"]), r["arm"])].append(r)
+        if int(r.get("seed") or 0) == 0:
+            by_tma[(r["task"], short_model(r["model"]), r["arm"])].append(r)
 
     if not ACTIVE_PGF_FIG.is_file():
         v.err(f"Missing {ACTIVE_PGF_FIG}")
@@ -825,34 +938,67 @@ def check_active_figure_data(v: Verifier, runs: list[dict[str, Any]]) -> None:
         v.ok("Figure 4 (fig3_cost_latency_pareto.tex) verified (Dead-Neuron walls + 20 Outlier Migration Pareto points)")
 
 
-def check_anon_pdf(v: Verifier) -> None:
-    if not ANON_PDF.is_file():
-        v.err(f"{ANON_PDF.name} not present")
+def check_anon_pdf(v: Verifier, pdf_path: Path, enforce_8page: bool = False) -> None:
+    if not pdf_path.is_file():
+        v.err(f"{pdf_path.name} not present")
         return
     text, tool = None, None
     try:
-        proc = subprocess.run(["pdftotext", str(ANON_PDF), "-"], capture_output=True, text=True, check=False)
+        proc = subprocess.run(["pdftotext", str(pdf_path), "-"], capture_output=True, text=True, check=False)
         if proc.returncode == 0:
             text, tool = proc.stdout, "pdftotext"
     except FileNotFoundError:
         pass
     if text is None:
         try:
-            import pypdf  # fallback when poppler's pdftotext is not installed
-            text = "\n".join(page.extract_text() or "" for page in pypdf.PdfReader(str(ANON_PDF)).pages)
+            import pypdf
+            text = "\n".join(page.extract_text() or "" for page in pypdf.PdfReader(str(pdf_path)).pages)
             tool = "pypdf"
         except ImportError:
-            v.warn(f"Skipped {ANON_PDF.name} anonymity check: install poppler (pdftotext) or pypdf")
+            v.warn(f"Skipped {pdf_path.name} anonymity check: install poppler (pdftotext) or pypdf")
             return
-    forbidden = ["Aroori", "Sapong", "chandrahas", "ksapong", "upenn.edu"]
+    forbidden = ["Aroori", "Sapong", "chandrahas", "ksapong", "upenn.edu", "Exorust", "weightspacetools", "2612.22773"]
     found = [s for s in forbidden if re.search(re.escape(s), text, re.IGNORECASE)]
     if found:
-        v.err(f"{ANON_PDF.name} leaks author strings: {found}")
+        v.err(f"{pdf_path.name} leaks identifying strings: {found}")
     else:
-        v.ok(f"{ANON_PDF.name} anonymized cleanly (0 author strings via {tool})")
+        v.ok(f"{pdf_path.name} anonymized cleanly (0 identifying strings via {tool})")
+
+    if enforce_8page and "\x0c" in text:
+        pages = text.split("\x0c")
+        ai_stmt_page = None
+        for idx, p in enumerate(pages, 1):
+            if "AI Use Statement" in p or "Impact Statement" in p:
+                ai_stmt_page = idx
+                break
+        # Check that Conclusion finishes on or before page 8
+        conc_pages = [idx for idx, p in enumerate(pages, 1) if "7. Conclusion" in p]
+        p9 = pages[8] if len(pages) > 8 else ""
+        p9_head = p9.strip()[:200]
+        if conc_pages and conc_pages[0] <= 8 and (p9_head.startswith("AI Use Statement") or p9_head.startswith("Impact Statement") or p9_head.startswith("Weight-Space Programming Needs a Standard Library\n\nAI Use") or (ai_stmt_page is not None and ai_stmt_page <= 9 and "7. Conclusion" not in p9)):
+            # Verify no Conclusion prose spills onto top of page 9 before AI Use Statement
+            pre_stmt = p9.split("AI Use Statement")[0] if "AI Use Statement" in p9 else p9
+            non_hdr = [ln.strip() for ln in pre_stmt.splitlines() if ln.strip() and "Weight-Space Programming" not in ln and not re.fullmatch(r"\d+", ln.strip())]
+            if not non_hdr:
+                v.ok(f"{pdf_path.name} fits strictly within ICML 8-page main-body limit")
+            else:
+                v.err(f"{pdf_path.name} main body spills onto Page 9 ({len(non_hdr)} lines before AI Use Statement): {non_hdr[:2]}")
+        else:
+            v.err(f"{pdf_path.name} main body exceeds ICML 8-page limit (Conclusion page={conc_pages}, AI Use page={ai_stmt_page})")
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target", choices=["arxiv", "icml"], default="icml")
+    args = ap.parse_args()
+
+    global MAIN_TEX
+    if args.target == "icml":
+        MAIN_TEX = ICML_TEX
+        pdf_target = ICML_PDF
+    else:
+        pdf_target = ANON_PDF
+
     v = Verifier()
     main_text = MAIN_TEX.read_text()
     master = json.loads(MASTER_JSON.read_text())
@@ -872,9 +1018,9 @@ def main() -> int:
     check_ledger(v, runs)
     check_main_tables(v, main_text, runs, pub_means, bench)
     check_active_figure_data(v, runs)
-    check_anon_pdf(v)
+    check_anon_pdf(v, pdf_target, enforce_8page=(args.target == "icml"))
 
-    print("=== Paper 2 Automated Numerical, Structural, Naming & Prose Verification ===")
+    print(f"=== Paper 2 Automated Verification ({args.target.upper()}: {MAIN_TEX.name}) ===")
     for p in v.passed:
         print(f"  [PASS] {p}")
     for w in v.warnings:

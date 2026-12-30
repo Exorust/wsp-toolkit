@@ -1,0 +1,71 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "layers_tested": [
+    0,
+    4,
+    12,
+    18,
+    22,
+    23
+  ],
+  "n_pairs": 24,
+  "empirical_ls_slope_mean": 0.4833471981481852,
+  "empirical_ls_slope_std": 0.022191285198824438,
+  "neg_gate_frac_mean": 0.5188802083333334,
+  "methods": {
+    "linear_0.25": {
+      "cos_to_target_mean": 0.8778777690620054,
+      "cos_to_target_std": 0.03356706791237292,
+      "proj_ratio_mean": 2.1301065313766876,
+      "proj_ratio_std": 0.0970851086262505,
+      "leak_ratio_mean": 0.07531262416342098,
+      "u_cos_vs_072": 0.9999998690064237,
+      "u_norm_ratio_vs_072": 2.879164633747154
+    },
+    "linear_0.50": {
+      "cos_to_target_mean": 0.8779254769810011,
+      "cos_to_target_std": 0.03358472580292114,
+      "proj_ratio_mean": 1.0650575765733135,
+      "proj_ratio_std": 0.048541661791309546,
+      "leak_ratio_mean": 0.07531720767451157,
+      "u_cos_vs_072": 0.9999999971542332,
+      "u_norm_ratio_vs_072": 1.4399384307686243
+    },
+    "linear_0.72": {
+      "cos_to_target_mean": 0.8779337139907423,
+      "cos_to_target_std": 0.03358777795785274,
+      "proj_ratio_mean": 0.7396238343517547,
+      "proj_ratio_std": 0.033709381247499726,
+      "leak_ratio_mean": 0.07531800000132229,
+      "u_cos_vs_072": 1.0,
+      "u_norm_ratio_vs_072": 1.0
+    },
+    "linear_1.00": {
+      "cos_to_target_mean": 0.8779374090673805,
+      "cos_to_target_std": 0.03358914775997839,
+      "proj_ratio_mean": 0.5325293273786815,
+      "proj_ratio_std": 0.024270720447780846,
+      "leak_ratio_mean": 0.07531835557970927,
+      "u_cos_vs_072": 0.9999999994269401,
+      "u_norm_ratio_vs_072": 0.7200138140465174
+    },
+    "exact_silu_oracle": {
+      "cos_to_target_mean": 0.9324163582573958,
+      "cos_to_target_std": 0.020653300161970506,
+      "proj_ratio_mean": 1.0873157943322935,
+      "proj_ratio_std": 0.0037230506304239616,
+      "leak_ratio_mean": 0.07725378067998658,
+      "u_cos_vs_072": null,
+      "u_norm_ratio_vs_072": null
+    },
+    "relu_threshold_unsafe": {
+      "cos_to_target_mean": 0.8778475758868517,
+      "cos_to_target_std": 0.015653988981488273,
+      "proj_ratio_mean": 0.7541272712855833,
+      "proj_ratio_std": 0.047180683325611615,
+      "leak_ratio_mean": 0.08192275601107164,
+      "u_cos_vs_072": null,
+      "u_norm_ratio_vs_072": null
+    }
+  }
+}

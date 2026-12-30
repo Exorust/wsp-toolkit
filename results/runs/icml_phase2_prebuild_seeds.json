@@ -1,0 +1,4 @@
+[
+  {"task_id": "TR05-DEAD-002", "seed": 1, "worker": "cpu"},
+  {"task_id": "TR05-DEAD-002", "seed": 2, "worker": "cpu"}
+]

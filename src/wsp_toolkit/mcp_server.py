@@ -8,6 +8,7 @@ trace reporting on exit.
 from __future__ import annotations
 
 import json
+import signal
 import sys
 from typing import Any
 
@@ -274,6 +275,9 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
 
 def serve_stdio() -> None:
     """Run newline-delimited JSON-RPC 2.0 MCP loop on stdin/stdout."""
+    # Convert SIGTERM from host shutdown into normal SystemExit so atexit hooks
+    # (including runtime guard trace flushing) always run cleanly.
+    signal.signal(signal.SIGTERM, lambda _signum, _frame: sys.exit(0))
     for raw in sys.stdin:
         line = raw.strip()
         if not line:

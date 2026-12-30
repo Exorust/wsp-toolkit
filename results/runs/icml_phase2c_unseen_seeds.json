@@ -1,0 +1,14 @@
+[
+  {"task_id": "TR05-DEAD-002", "seed": 1, "arm": "raw", "cli": "claude", "model": "claude-haiku-5-5", "sample": 0, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 1, "arm": "raw", "cli": "claude", "model": "claude-haiku-5-5", "sample": 1, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 1, "arm": "hints", "cli": "claude", "model": "claude-haiku-5-5", "sample": 0, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 1, "arm": "hints", "cli": "claude", "model": "claude-haiku-5-5", "sample": 1, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 1, "arm": "cli", "cli": "claude", "model": "claude-haiku-5-5", "sample": 0, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 1, "arm": "cli", "cli": "claude", "model": "claude-haiku-5-5", "sample": 1, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 2, "arm": "raw", "cli": "claude", "model": "claude-haiku-5-5", "sample": 0, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 2, "arm": "raw", "cli": "claude", "model": "claude-haiku-5-5", "sample": 1, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 2, "arm": "hints", "cli": "claude", "model": "claude-haiku-5-5", "sample": 0, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 2, "arm": "hints", "cli": "claude", "model": "claude-haiku-5-5", "sample": 1, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 2, "arm": "cli", "cli": "claude", "model": "claude-haiku-5-5", "sample": 0, "max_turns": 40, "worker": "cpu", "timeout_s": 420},
+  {"task_id": "TR05-DEAD-002", "seed": 2, "arm": "cli", "cli": "claude", "model": "claude-haiku-5-5", "sample": 1, "max_turns": 40, "worker": "cpu", "timeout_s": 420}
+]

@@ -1,0 +1,16 @@
+[
+  {"task_id": "TR02-LOOP-003", "arm": "hints", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 2, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-003", "arm": "hints", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 3, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-003", "arm": "sdk", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 2, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-003", "arm": "sdk", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 3, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-003", "arm": "cli", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 4, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-003", "arm": "mcp", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 4, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-003", "arm": "mcp", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 5, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-003", "arm": "mcp", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 6, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-001", "arm": "raw", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 1, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-001", "arm": "raw", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 2, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-001", "arm": "hints", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 1, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-001", "arm": "hints", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 2, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-001", "arm": "cli", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 1, "max_turns": 80, "worker": "gpu", "timeout_s": 1800},
+  {"task_id": "TR02-LOOP-001", "arm": "cli", "cli": "claude", "model": "claude-sonnet-5-5", "sample": 2, "max_turns": 80, "worker": "gpu", "timeout_s": 1800}
+]

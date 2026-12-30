@@ -24,7 +24,7 @@ from typing import Any, Dict, List
 
 import modal
 
-REPO_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[1]
 WEIGHTBENCH_DIR = Path(
     os.environ.get("WEIGHTBENCH_DIR", str(REPO_ROOT.parent / "weightbench"))
 ).resolve()
@@ -94,8 +94,8 @@ image = (
         copy=True,
     )
     .add_local_dir(
-        str(REPO_ROOT / "src" / "wsp_stdlib"),
-        remote_path="/opt/wb-agent-venv-stdlib/lib/python3.12/site-packages/wsp_stdlib",
+        str(REPO_ROOT / "src" / "wsp_toolkit"),
+        remote_path="/opt/wb-agent-venv-stdlib/lib/python3.12/site-packages/wsp_toolkit",
         ignore=["__pycache__", "*.pyc"],
         copy=True,
     )
@@ -108,12 +108,14 @@ image = (
     .run_commands(
         "pip install --no-cache-dir --no-deps -e /srv/weightbench",
         "python3 -c \"from pathlib import Path; from weightbench.harness import sandbox; sandbox.ensure_guard_pth(Path('/opt/wb-agent-venv-raw')); sandbox.ensure_guard_pth(Path('/opt/wb-agent-venv-stdlib'))\"",
-        # Export all 4 matched prompt guides cleanly into /opt/wb-wrappers
-        "/opt/wb-agent-venv-stdlib/bin/python -c \"import wsp_stdlib, pathlib; p = pathlib.Path('/opt/wb-wrappers'); "
-        "(p / 'hints.md').write_text(wsp_stdlib.HINTS_ONLY_GUIDE); "
-        "(p / 'sdk.md').write_text(wsp_stdlib.WSP_STDLIB_GUIDE); "
-        "(p / 'cli.md').write_text(wsp_stdlib.WSP_CLI_GUIDE); "
-        "(p / 'mcp.md').write_text(wsp_stdlib.WSP_MCP_GUIDE)\"",
+        # Export all matched prompt guides cleanly into /opt/wb-wrappers
+        "/opt/wb-agent-venv-stdlib/bin/python -c \"import wsp_toolkit, pathlib; p = pathlib.Path('/opt/wb-wrappers'); "
+        "(p / 'hints.md').write_text(wsp_toolkit.HINTS_ONLY_GUIDE); "
+        "(p / 'sdk.md').write_text(wsp_toolkit.WSP_STDLIB_GUIDE); "
+        "(p / 'sdk_turnkey.md').write_text(wsp_toolkit.WSP_SDK_TURNKEY_GUIDE); "
+        "(p / 'cli.md').write_text(wsp_toolkit.WSP_CLI_GUIDE); "
+        "(p / 'mcp.md').write_text(wsp_toolkit.WSP_MCP_GUIDE); "
+        "(p / 'mcp_matched.md').write_text(wsp_toolkit.WSP_MCP_MATCHED_GUIDE)\"",
         # Install `wsp` executable ONLY under /opt/wb-cli-bin (on PATH strictly for the `cli` arm)
         "cp /opt/wb-wrappers/wsp /opt/wb-cli-bin/wsp && chmod 755 /opt/wb-cli-bin/wsp",
         "printf 'if [ -n \"${WB_AGENT_VENV:-}\" ] && [ -d \"${WB_AGENT_VENV}/bin\" ]; then export PATH=\"${WB_AGENT_VENV}/bin:$PATH\"; fi\\nif [ \"${WB_CLI_ENABLED:-0}\" = \"1\" ]; then export PATH=\"/opt/wb-cli-bin:$PATH\"; fi\\n' > /etc/profile.d/wb_cli_path.sh && chmod 644 /etc/profile.d/wb_cli_path.sh",
@@ -245,10 +247,10 @@ def _parse_transcript_telemetry(transcript_path: Path) -> Dict[str, Any]:
         return tel
 
     cli_rx = re.compile(
-        r"(?:^|[\s;&|('\"])(?:wsp|python3?\s+-m\s+wsp_stdlib\.cli)\s+(--help|-h|inspect|forensics|rank-layers|rank1-steer|head-patch|crown-prune|migrate-outliers|obs-prune|check-patch)\b"
+        r"(?:^|[\s;&|('\"])(?:wsp|python3?\s+-m\s+(?:wsp_toolkit|wsp_stdlib)\.cli)\s+(--help|-h|inspect|forensics|rank-layers|rank1-steer|head-patch|crown-prune|migrate-outliers|obs-prune|check-patch)\b"
     )
-    sdk_fn_rx = re.compile(r"\b(?:wsp|wsp_stdlib)\.([a-zA-Z_][a-zA-Z0-9_]*)")
-    sdk_imp_rx = re.compile(r"\b(?:import\s+wsp_stdlib|from\s+wsp_stdlib\s+import)\b")
+    sdk_fn_rx = re.compile(r"\b(?:wsp|wsp_toolkit|wsp_stdlib)\.([a-zA-Z_][a-zA-Z0-9_]*)")
+    sdk_imp_rx = re.compile(r"\b(?:import\s+(?:wsp_toolkit|wsp_stdlib)|from\s+(?:wsp_toolkit|wsp_stdlib)\s+import)\b")
     py_run_rx = re.compile(r"\bpython3?\b[^\n;&|]*\b([A-Za-z0-9_./-]+\.py)\b")
     rl_rx = re.compile(
         r"(insufficient_quota|exceeded your current quota|rate_limit_exceeded|usage_limit_reached|hit your usage limit|usage limit|too many requests|status\s*429|\"code\"\s*:\s*\"rate_limit)",
@@ -481,7 +483,7 @@ def _execute_agent_job(cfg: Dict[str, Any]) -> Dict[str, Any]:
     sample = int(cfg.get("sample", 0))
     max_turns = int(cfg.get("max_turns", 80))
 
-    agent_venv = "/opt/wb-agent-venv-stdlib" if arm in ("sdk", "stdlib", "cli", "mcp") else "/opt/wb-agent-venv-raw"
+    agent_venv = "/opt/wb-agent-venv-stdlib" if arm in ("sdk", "stdlib", "sdk_turnkey", "cli", "mcp", "mcp_matched") else "/opt/wb-agent-venv-raw"
     model_tag = f"{model}__{arm}"
     safe_tag = model_tag.replace("/", "_").replace(":", "_")
     runs_dir = Path("/vol/wb_paper2_runs")
@@ -793,7 +795,7 @@ def collect_paper2_summary(vol_out_rel: str = "wb_paper2_batches/paper2_master_s
                 base_model, arm = mtag.rsplit("__", 1)
             else:
                 base_model, arm = mtag, "unknown"
-            agent_venv = "/opt/wb-agent-venv-stdlib" if arm in ("sdk", "stdlib", "cli", "mcp") else "/opt/wb-agent-venv-raw"
+            agent_venv = "/opt/wb-agent-venv-stdlib" if arm in ("sdk", "stdlib", "sdk_turnkey", "cli", "mcp", "mcp_matched") else "/opt/wb-agent-venv-raw"
             ver = _run_as_wbuser(
                 ["python3", "-m", "weightbench.verify", str(rdir), "--json"],
                 {"WB_AGENT_VENV": agent_venv},

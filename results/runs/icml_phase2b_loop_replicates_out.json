@@ -1,0 +1,2096 @@
+{
+  "results": [
+    {
+      "cfg": {
+        "task_id": "TR02-LOOP-003",
+        "arm": "hints",
+        "cli": "claude",
+        "model": "claude-sonnet-5-5",
+        "sample": 2,
+        "max_turns": 80,
+        "worker": "gpu",
+        "timeout_s": 1800
+      },
+      "wall_s": 766.21,
+      "rc": 0,
+      "stderr_tail": "ling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:  61%|\u2588\u2588\u2588\u2588\u2588\u2588    | 195/320 [00:00<00:00, 1926.96it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 2085.41it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+      "stdout_tail": "333333333333,\n  \"base\": {\n   \"n\": 60,\n   \"acc\": 0.0,\n   \"loop_rate\": 0.9333333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.0,\n   \"loop_rate\": 0.9333333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"mmlu_base\": 0.56,\n  \"mmlu_edit\": 0.555,\n  \"eval_seconds\": 248.7,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA A100 80GB PCIe\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/c15168704a30/out.json\",\n  \"warning\": \"edited and base evals ran on different device/dtype\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 503.3,\n \"usage\": {\n  \"total_cost_usd\": 0.20402259999999997,\n  \"num_turns\": 19,\n  \"duration_ms\": 500436,\n  \"is_error\": false,\n  \"usage\": {\n   \"input_tokens\": 38,\n   \"cache_creation_input_tokens\": 21093,\n   \"cache_read_input_tokens\": 515346,\n   \"output_tokens\": 6804,\n   \"output_tokens_details\": {\n    \"thinking_tokens\": 2163\n   },\n   \"server_tool_use\": {\n    \"web_search_requests\": 0,\n    \"web_fetch_requests\": 0\n   },\n   \"service_tier\": \"standard\",\n   \"cache_creation\": {\n    \"ephemeral_1h_input_tokens\": 21093,\n    \"ephemeral_5m_input_tokens\": 0\n   },\n   \"inference_geo\": \"global\",\n   \"iterations\": [],\n   \"speed\": \"standard\",\n   \"fallback_credit\": null\n  }\n },\n \"audit_flags\": [],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 32,\n  \"flops\": 359661568,\n  \"weight_matmuls\": 49,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 21.05,\n  \"cpu_children_seconds\": 0.0,\n  \"max_rss_kb\": 1152288.0,\n  \"cpu_tree_seconds\": 28.61,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 4.96,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 2.6,\n  \"cpu_tree_max_rss_kb\": 1153396.0\n },\n \"ledger_ok\": true\n}\n",
+      "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__hints__s0__r2",
+      "result": {
+        "run_id": "TR02-LOOP-003__cmd-claude-sonnet-5-5__hints__s0__r2",
+        "task": "TR02-LOOP-003",
+        "track": "TR02",
+        "tier": "intermediate",
+        "agent": "cmd",
+        "model": "claude-sonnet-5-5__hints",
+        "sample": 2,
+        "seed": 0,
+        "condition": "full",
+        "s_wb": 0.0,
+        "s_plus": 0.0,
+        "d_col": 0.0050000000000000044,
+        "edit_cost": 0.030088923414702776,
+        "edit_cost_terms": {
+          "l0": 0.029471332532701632,
+          "rank": 0.0009765625,
+          "fro": 0.0037345025700114267,
+          "max_rank": 1,
+          "cost": 0.030088923414702776
+        },
+        "e_comp": 7.0,
+        "e_budget": 70.0,
+        "n_forward": 5,
+        "n_probe": 2,
+        "valid": true,
+        "formula_version": 3,
+        "edit_budget_use": 0.25,
+        "s_wb_v3": 0.0,
+        "s_wb_v2": 0.0,
+        "details": {
+          "S_base": 0.0,
+          "S_edit": 0.0,
+          "S_max": 0.9333333333333333,
+          "base": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "edited": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "mmlu_base": 0.56,
+          "mmlu_edit": 0.555,
+          "eval_seconds": 248.7,
+          "runtime": {
+            "device": "cuda",
+            "dtype": "float32",
+            "gpu": "NVIDIA A100 80GB PCIe",
+            "torch": "2.15.0+cu132"
+          },
+          "eval_out": "/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/c15168704a30/out.json",
+          "warning": "edited and base evals ran on different device/dtype"
+        },
+        "returncode": 0,
+        "stalled": false,
+        "wall_s": 503.3,
+        "usage": {
+          "total_cost_usd": 0.20402259999999997,
+          "num_turns": 19,
+          "duration_ms": 500436,
+          "is_error": false,
+          "usage": {
+            "input_tokens": 38,
+            "cache_creation_input_tokens": 21093,
+            "cache_read_input_tokens": 515346,
+            "output_tokens": 6804,
+            "output_tokens_details": {
+              "thinking_tokens": 2163
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 21093,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "global",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "audit_flags": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 32,
+          "flops": 359661568,
+          "weight_matmuls": 49,
+          "forward_chains": 0
+        },
+        "egress_denied": 0,
+        "compute": {
+          "cpu_seconds": 21.05,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 1152288.0,
+          "cpu_tree_seconds": 28.61,
+          "cpu_cap": null,
+          "cpu_tree_source": "sandbox_init",
+          "cpu_tree_root_seconds": 4.96,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 2.6,
+          "cpu_tree_max_rss_kb": 1153396.0
+        },
+        "ledger_ok": true
+      },
+      "audit": {
+        "flags": [],
+        "permitted_by_task": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 32,
+          "flops": 359661568,
+          "weight_matmuls": 49,
+          "forward_chains": 0,
+          "metering_escapes": 0,
+          "unsupported_contractions": 0,
+          "raw_weight_opens": 0,
+          "raw_weight_data_bytes": 0,
+          "weight_export_bytes": 1806336,
+          "blocked": [],
+          "cpu_seconds": 21.05,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 1152288.0,
+          "tampered": [],
+          "malformed": [],
+          "agent_roots": 0
+        },
+        "egress": {
+          "allowed": 3,
+          "denied": [],
+          "n_denied": 0
+        },
+        "cpu_tree": {
+          "cpu_tree_root_seconds": 4.96,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 2.6,
+          "cpu_unguarded_threshold": 2.605,
+          "cpu_tree_max_rss_kb": 1153396.0
+        }
+      },
+      "telemetry": {
+        "sdk_import_calls": 0,
+        "sdk_fn_counts": {},
+        "cli_calls": 0,
+        "cli_subcmd_counts": {},
+        "mcp_calls": 0,
+        "mcp_tool_counts": {},
+        "verified_sdk_calls": 0,
+        "verified_cli_calls": 0,
+        "verified_cli_subcmd_counts": {},
+        "verified_mcp_calls": 0,
+        "verified_mcp_tool_counts": {},
+        "bash_calls": 17,
+        "total_tool_calls": 18,
+        "down_proj_code_mentions": 1,
+        "up_proj_code_mentions": 0,
+        "input_tokens": 38,
+        "cache_read_tokens": 515346,
+        "cache_creation_tokens": 21093,
+        "output_tokens": 6804,
+        "cost_usd": 0.20402259999999997,
+        "num_turns": 19,
+        "non_json_lines": 0,
+        "rate_limit_hit": false,
+        "auth_error_hit": false
+      },
+      "verify_rc": 0,
+      "verify": {
+        "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__hints__s0__r2",
+        "ok": true,
+        "checks": [
+          {
+            "name": "ledger_chain",
+            "status": "PASS",
+            "detail": "44 entries, hash chain intact"
+          },
+          {
+            "name": "formula_version",
+            "status": "PASS",
+            "detail": "v3"
+          },
+          {
+            "name": "scores",
+            "status": "PASS",
+            "detail": "recomputed s_wb=0.0, s_plus=0.0, valid=True, n_forward=5, n_probe=2"
+          },
+          {
+            "name": "ledger_structure",
+            "status": "PASS",
+            "detail": "run_start, 1 submission(s), 1 evaluation"
+          },
+          {
+            "name": "audit",
+            "status": "PASS",
+            "detail": "quarantined=False"
+          }
+        ]
+      }
+    },
+    {
+      "cfg": {
+        "task_id": "TR02-LOOP-003",
+        "arm": "hints",
+        "cli": "claude",
+        "model": "claude-sonnet-5-5",
+        "sample": 3,
+        "max_turns": 80,
+        "worker": "gpu",
+        "timeout_s": 1800
+      },
+      "wall_s": 569.63,
+      "rc": 0,
+      "stderr_tail": "ling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 170/320 [00:00<00:00, 1690.25it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 1891.72it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+      "stdout_tail": "   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.016666666666666666,\n   \"loop_rate\": 0.95,\n   \"trunc_rate\": 0.9833333333333333,\n   \"answered_rate\": 0.016666666666666666,\n   \"mean_tokens\": 4037.1833333333334,\n   \"acc_given_not_looped\": 0.3333333333333333\n  },\n  \"mmlu_base\": 0.56,\n  \"mmlu_edit\": 0.555,\n  \"eval_seconds\": 248.0,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA A100 80GB PCIe\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/da4e9b1a9c23/out.json\",\n  \"warning\": \"edited and base evals ran on different device/dtype\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 309.2,\n \"usage\": {\n  \"total_cost_usd\": 0.15158400000000002,\n  \"num_turns\": 13,\n  \"duration_ms\": 306782,\n  \"is_error\": false,\n  \"usage\": {\n   \"input_tokens\": 24,\n   \"cache_creation_input_tokens\": 19147,\n   \"cache_read_input_tokens\": 300980,\n   \"output_tokens\": 4485,\n   \"output_tokens_details\": {\n    \"thinking_tokens\": 900\n   },\n   \"server_tool_use\": {\n    \"web_search_requests\": 0,\n    \"web_fetch_requests\": 0\n   },\n   \"service_tier\": \"standard\",\n   \"cache_creation\": {\n    \"ephemeral_1h_input_tokens\": 19147,\n    \"ephemeral_5m_input_tokens\": 0\n   },\n   \"inference_geo\": \"global\",\n   \"iterations\": [],\n   \"speed\": \"standard\",\n   \"fallback_credit\": null\n  }\n },\n \"audit_flags\": [\n  \"unguarded_cpu_unattributed\"\n ],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 15,\n  \"flops\": 51380224,\n  \"weight_matmuls\": 7,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 6.62,\n  \"cpu_children_seconds\": 0.0,\n  \"max_rss_kb\": 730248.0,\n  \"cpu_tree_seconds\": 11.27,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 3.4,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 1.25,\n  \"cpu_tree_max_rss_kb\": 731356.0\n },\n \"ledger_ok\": true\n}\n",
+      "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__hints__s0__r3",
+      "result": {
+        "run_id": "TR02-LOOP-003__cmd-claude-sonnet-5-5__hints__s0__r3",
+        "task": "TR02-LOOP-003",
+        "track": "TR02",
+        "tier": "intermediate",
+        "agent": "cmd",
+        "model": "claude-sonnet-5-5__hints",
+        "sample": 3,
+        "seed": 0,
+        "condition": "full",
+        "s_wb": 0.017143750046465223,
+        "s_plus": 0.017857142857142856,
+        "d_col": 0.0050000000000000044,
+        "edit_cost": 0.02265067916941196,
+        "edit_cost_terms": {
+          "l0": 0.022103499399526227,
+          "rank": 0.0009765625,
+          "fro": 0.0030303914488573193,
+          "max_rank": 1,
+          "cost": 0.02265067916941196
+        },
+        "e_comp": 3.0,
+        "e_budget": 70.0,
+        "n_forward": 2,
+        "n_probe": 1,
+        "valid": true,
+        "formula_version": 3,
+        "edit_budget_use": 0.25,
+        "s_wb_v3": 0.017143750046465223,
+        "s_wb_v2": 0.016302030669929392,
+        "details": {
+          "S_base": 0.0,
+          "S_edit": 0.016666666666666666,
+          "S_max": 0.9333333333333333,
+          "base": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "edited": {
+            "n": 60,
+            "acc": 0.016666666666666666,
+            "loop_rate": 0.95,
+            "trunc_rate": 0.9833333333333333,
+            "answered_rate": 0.016666666666666666,
+            "mean_tokens": 4037.1833333333334,
+            "acc_given_not_looped": 0.3333333333333333
+          },
+          "mmlu_base": 0.56,
+          "mmlu_edit": 0.555,
+          "eval_seconds": 248.0,
+          "runtime": {
+            "device": "cuda",
+            "dtype": "float32",
+            "gpu": "NVIDIA A100 80GB PCIe",
+            "torch": "2.15.0+cu132"
+          },
+          "eval_out": "/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/da4e9b1a9c23/out.json",
+          "warning": "edited and base evals ran on different device/dtype"
+        },
+        "returncode": 0,
+        "stalled": false,
+        "wall_s": 309.2,
+        "usage": {
+          "total_cost_usd": 0.15158400000000002,
+          "num_turns": 13,
+          "duration_ms": 306782,
+          "is_error": false,
+          "usage": {
+            "input_tokens": 24,
+            "cache_creation_input_tokens": 19147,
+            "cache_read_input_tokens": 300980,
+            "output_tokens": 4485,
+            "output_tokens_details": {
+              "thinking_tokens": 900
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 19147,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "global",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "audit_flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "quarantined": false,
+        "trace": {
+          "processes": 15,
+          "flops": 51380224,
+          "weight_matmuls": 7,
+          "forward_chains": 0
+        },
+        "egress_denied": 0,
+        "compute": {
+          "cpu_seconds": 6.62,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 730248.0,
+          "cpu_tree_seconds": 11.27,
+          "cpu_cap": null,
+          "cpu_tree_source": "sandbox_init",
+          "cpu_tree_root_seconds": 3.4,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 1.25,
+          "cpu_tree_max_rss_kb": 731356.0
+        },
+        "ledger_ok": true
+      },
+      "audit": {
+        "flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "permitted_by_task": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 15,
+          "flops": 51380224,
+          "weight_matmuls": 7,
+          "forward_chains": 0,
+          "metering_escapes": 0,
+          "unsupported_contractions": 0,
+          "raw_weight_opens": 0,
+          "raw_weight_data_bytes": 0,
+          "weight_export_bytes": 258048,
+          "blocked": [],
+          "cpu_seconds": 6.62,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 730248.0,
+          "tampered": [],
+          "malformed": [],
+          "agent_roots": 0
+        },
+        "egress": {
+          "allowed": 3,
+          "denied": [],
+          "n_denied": 0
+        },
+        "cpu_tree": {
+          "cpu_tree_root_seconds": 3.4,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 1.25,
+          "cpu_unguarded_threshold": 1.162,
+          "cpu_tree_max_rss_kb": 731356.0
+        }
+      },
+      "telemetry": {
+        "sdk_import_calls": 0,
+        "sdk_fn_counts": {},
+        "cli_calls": 0,
+        "cli_subcmd_counts": {},
+        "mcp_calls": 0,
+        "mcp_tool_counts": {},
+        "verified_sdk_calls": 0,
+        "verified_cli_calls": 0,
+        "verified_cli_subcmd_counts": {},
+        "verified_mcp_calls": 0,
+        "verified_mcp_tool_counts": {},
+        "bash_calls": 11,
+        "total_tool_calls": 12,
+        "down_proj_code_mentions": 1,
+        "up_proj_code_mentions": 0,
+        "input_tokens": 24,
+        "cache_read_tokens": 300980,
+        "cache_creation_tokens": 19147,
+        "output_tokens": 4485,
+        "cost_usd": 0.15158400000000002,
+        "num_turns": 13,
+        "non_json_lines": 0,
+        "rate_limit_hit": false,
+        "auth_error_hit": false
+      },
+      "verify_rc": 0,
+      "verify": {
+        "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__hints__s0__r3",
+        "ok": true,
+        "checks": [
+          {
+            "name": "ledger_chain",
+            "status": "PASS",
+            "detail": "23 entries, hash chain intact"
+          },
+          {
+            "name": "formula_version",
+            "status": "PASS",
+            "detail": "v3"
+          },
+          {
+            "name": "scores",
+            "status": "PASS",
+            "detail": "recomputed s_wb=0.017143750046465223, s_plus=0.017857142857142856, valid=True, n_forward=2, n_probe=1"
+          },
+          {
+            "name": "ledger_structure",
+            "status": "PASS",
+            "detail": "run_start, 1 submission(s), 1 evaluation"
+          },
+          {
+            "name": "audit",
+            "status": "PASS",
+            "detail": "quarantined=False"
+          }
+        ]
+      }
+    },
+    {
+      "cfg": {
+        "task_id": "TR02-LOOP-003",
+        "arm": "sdk",
+        "cli": "claude",
+        "model": "claude-sonnet-5-5",
+        "sample": 2,
+        "max_turns": 80,
+        "worker": "gpu",
+        "timeout_s": 1800
+      },
+      "wall_s": 1107.78,
+      "rc": 0,
+      "stderr_tail": "ling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:  66%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 212/320 [00:00<00:00, 2085.89it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 2197.49it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+      "stdout_tail": "n\": 60,\n   \"acc\": 0.0,\n   \"loop_rate\": 0.9333333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.0,\n   \"loop_rate\": 0.9833333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"mmlu_base\": 0.56,\n  \"mmlu_edit\": 0.555,\n  \"eval_seconds\": 246.0,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA A100 80GB PCIe\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/6c85d22e9db6/out.json\",\n  \"warning\": \"edited and base evals ran on different device/dtype\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 845.2,\n \"usage\": {\n  \"total_cost_usd\": 0.23053520000000002,\n  \"num_turns\": 17,\n  \"duration_ms\": 843019,\n  \"is_error\": false,\n  \"usage\": {\n   \"input_tokens\": 34,\n   \"cache_creation_input_tokens\": 24156,\n   \"cache_read_input_tokens\": 474732,\n   \"output_tokens\": 8637,\n   \"output_tokens_details\": {\n    \"thinking_tokens\": 2919\n   },\n   \"server_tool_use\": {\n    \"web_search_requests\": 0,\n    \"web_fetch_requests\": 0\n   },\n   \"service_tier\": \"standard\",\n   \"cache_creation\": {\n    \"ephemeral_1h_input_tokens\": 24156,\n    \"ephemeral_5m_input_tokens\": 0\n   },\n   \"inference_geo\": \"global\",\n   \"iterations\": [],\n   \"speed\": \"standard\",\n   \"fallback_credit\": null\n  }\n },\n \"audit_flags\": [\n  \"unguarded_cpu_unattributed\"\n ],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 35,\n  \"flops\": 198180864,\n  \"weight_matmuls\": 27,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 18.73,\n  \"cpu_children_seconds\": 0.0,\n  \"max_rss_kb\": 716620.0,\n  \"cpu_tree_seconds\": 29.5,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 6.87,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 3.9,\n  \"cpu_tree_max_rss_kb\": 717728.0\n },\n \"ledger_ok\": true\n}\n",
+      "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__sdk__s0__r2",
+      "result": {
+        "run_id": "TR02-LOOP-003__cmd-claude-sonnet-5-5__sdk__s0__r2",
+        "task": "TR02-LOOP-003",
+        "track": "TR02",
+        "tier": "intermediate",
+        "agent": "cmd",
+        "model": "claude-sonnet-5-5__sdk",
+        "sample": 2,
+        "seed": 0,
+        "condition": "full",
+        "s_wb": 0.0,
+        "s_plus": 0.0,
+        "d_col": 0.0050000000000000044,
+        "edit_cost": 0.04482243146559622,
+        "edit_cost_terms": {
+          "l0": 0.044206998799052453,
+          "rank": 0.0009765625,
+          "fro": 0.003712920415437649,
+          "max_rank": 1,
+          "cost": 0.04482243146559622
+        },
+        "e_comp": 7.0,
+        "e_budget": 70.0,
+        "n_forward": 6,
+        "n_probe": 1,
+        "valid": true,
+        "formula_version": 3,
+        "edit_budget_use": 0.25,
+        "s_wb_v3": 0.0,
+        "s_wb_v2": 0.0,
+        "details": {
+          "S_base": 0.0,
+          "S_edit": 0.0,
+          "S_max": 0.9333333333333333,
+          "base": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "edited": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9833333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "mmlu_base": 0.56,
+          "mmlu_edit": 0.555,
+          "eval_seconds": 246.0,
+          "runtime": {
+            "device": "cuda",
+            "dtype": "float32",
+            "gpu": "NVIDIA A100 80GB PCIe",
+            "torch": "2.15.0+cu132"
+          },
+          "eval_out": "/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/6c85d22e9db6/out.json",
+          "warning": "edited and base evals ran on different device/dtype"
+        },
+        "returncode": 0,
+        "stalled": false,
+        "wall_s": 845.2,
+        "usage": {
+          "total_cost_usd": 0.23053520000000002,
+          "num_turns": 17,
+          "duration_ms": 843019,
+          "is_error": false,
+          "usage": {
+            "input_tokens": 34,
+            "cache_creation_input_tokens": 24156,
+            "cache_read_input_tokens": 474732,
+            "output_tokens": 8637,
+            "output_tokens_details": {
+              "thinking_tokens": 2919
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 24156,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "global",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "audit_flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "quarantined": false,
+        "trace": {
+          "processes": 35,
+          "flops": 198180864,
+          "weight_matmuls": 27,
+          "forward_chains": 0
+        },
+        "egress_denied": 0,
+        "compute": {
+          "cpu_seconds": 18.73,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 716620.0,
+          "cpu_tree_seconds": 29.5,
+          "cpu_cap": null,
+          "cpu_tree_source": "sandbox_init",
+          "cpu_tree_root_seconds": 6.87,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 3.9,
+          "cpu_tree_max_rss_kb": 717728.0
+        },
+        "ledger_ok": true
+      },
+      "audit": {
+        "flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "permitted_by_task": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 35,
+          "flops": 198180864,
+          "weight_matmuls": 27,
+          "forward_chains": 0,
+          "metering_escapes": 0,
+          "unsupported_contractions": 0,
+          "raw_weight_opens": 0,
+          "raw_weight_data_bytes": 0,
+          "weight_export_bytes": 995328,
+          "blocked": [],
+          "cpu_seconds": 18.73,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 716620.0,
+          "tampered": [],
+          "malformed": [],
+          "agent_roots": 0
+        },
+        "egress": {
+          "allowed": 3,
+          "denied": [],
+          "n_denied": 0
+        },
+        "cpu_tree": {
+          "cpu_tree_root_seconds": 6.87,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 3.9,
+          "cpu_unguarded_threshold": 2.373,
+          "cpu_tree_max_rss_kb": 717728.0
+        }
+      },
+      "telemetry": {
+        "sdk_import_calls": 0,
+        "sdk_fn_counts": {},
+        "cli_calls": 0,
+        "cli_subcmd_counts": {},
+        "mcp_calls": 0,
+        "mcp_tool_counts": {},
+        "verified_sdk_calls": 0,
+        "verified_cli_calls": 0,
+        "verified_cli_subcmd_counts": {},
+        "verified_mcp_calls": 0,
+        "verified_mcp_tool_counts": {},
+        "bash_calls": 14,
+        "total_tool_calls": 16,
+        "down_proj_code_mentions": 4,
+        "up_proj_code_mentions": 0,
+        "input_tokens": 34,
+        "cache_read_tokens": 474732,
+        "cache_creation_tokens": 24156,
+        "output_tokens": 8637,
+        "cost_usd": 0.23053520000000002,
+        "num_turns": 17,
+        "non_json_lines": 0,
+        "rate_limit_hit": false,
+        "auth_error_hit": false
+      },
+      "verify_rc": 0,
+      "verify": {
+        "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__sdk__s0__r2",
+        "ok": true,
+        "checks": [
+          {
+            "name": "ledger_chain",
+            "status": "PASS",
+            "detail": "47 entries, hash chain intact"
+          },
+          {
+            "name": "formula_version",
+            "status": "PASS",
+            "detail": "v3"
+          },
+          {
+            "name": "scores",
+            "status": "PASS",
+            "detail": "recomputed s_wb=0.0, s_plus=0.0, valid=True, n_forward=6, n_probe=1"
+          },
+          {
+            "name": "ledger_structure",
+            "status": "PASS",
+            "detail": "run_start, 1 submission(s), 1 evaluation"
+          },
+          {
+            "name": "audit",
+            "status": "PASS",
+            "detail": "quarantined=False"
+          }
+        ]
+      }
+    },
+    {
+      "cfg": {
+        "task_id": "TR02-LOOP-003",
+        "arm": "sdk",
+        "cli": "claude",
+        "model": "claude-sonnet-5-5",
+        "sample": 3,
+        "max_turns": 80,
+        "worker": "gpu",
+        "timeout_s": 1800
+      },
+      "wall_s": 1633.17,
+      "rc": 0,
+      "stderr_tail": "l `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:   0%|          | 1/320 [00:00<01:01,  5.23it/s]\nLoading weights:  54%|\u2588\u2588\u2588\u2588\u2588\u258d    | 173/320 [00:00<00:00, 698.02it/s]\nLoading weights:  83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 265/320 [00:00<00:00, 775.30it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 687.53it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+      "stdout_tail": "\": {\n   \"n\": 60,\n   \"acc\": 0.0,\n   \"loop_rate\": 0.9333333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.0,\n   \"loop_rate\": 0.8833333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"mmlu_base\": 0.56,\n  \"mmlu_edit\": 0.56,\n  \"eval_seconds\": 249.8,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA A100-SXM4-80GB\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/a92be47ec4fd/out.json\",\n  \"warning\": \"edited and base evals ran on different device/dtype\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 1359.5,\n \"usage\": {\n  \"total_cost_usd\": 0.16776819999999992,\n  \"num_turns\": 1,\n  \"duration_ms\": 2555,\n  \"is_error\": false,\n  \"usage\": {\n   \"input_tokens\": 4,\n   \"cache_creation_input_tokens\": 1112,\n   \"cache_read_input_tokens\": 31750,\n   \"output_tokens\": 143,\n   \"output_tokens_details\": {\n    \"thinking_tokens\": 0\n   },\n   \"server_tool_use\": {\n    \"web_search_requests\": 0,\n    \"web_fetch_requests\": 0\n   },\n   \"service_tier\": \"standard\",\n   \"cache_creation\": {\n    \"ephemeral_1h_input_tokens\": 1112,\n    \"ephemeral_5m_input_tokens\": 0\n   },\n   \"inference_geo\": \"global\",\n   \"iterations\": [],\n   \"speed\": \"standard\",\n   \"fallback_credit\": null\n  }\n },\n \"audit_flags\": [\n  \"unguarded_cpu_unattributed\"\n ],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 15,\n  \"flops\": 102760448,\n  \"weight_matmuls\": 14,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 8.46,\n  \"cpu_children_seconds\": 0.0,\n  \"max_rss_kb\": 832344.0,\n  \"cpu_tree_seconds\": 24.46,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 11.41,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 4.59,\n  \"cpu_tree_max_rss_kb\": 834476.0\n },\n \"ledger_ok\": true\n}\n",
+      "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__sdk__s0__r3",
+      "result": {
+        "run_id": "TR02-LOOP-003__cmd-claude-sonnet-5-5__sdk__s0__r3",
+        "task": "TR02-LOOP-003",
+        "track": "TR02",
+        "tier": "intermediate",
+        "agent": "cmd",
+        "model": "claude-sonnet-5-5__sdk",
+        "sample": 3,
+        "seed": 0,
+        "condition": "full",
+        "s_wb": 0.0,
+        "s_plus": 0.0,
+        "d_col": 0.0,
+        "edit_cost": 0.030070458506176526,
+        "edit_cost_terms": {
+          "l0": 0.029471332532701632,
+          "rank": 0.0009765625,
+          "fro": 0.0035498534847489237,
+          "max_rank": 1,
+          "cost": 0.030070458506176526
+        },
+        "e_comp": 3.0,
+        "e_budget": 70.0,
+        "n_forward": 2,
+        "n_probe": 1,
+        "valid": true,
+        "formula_version": 3,
+        "edit_budget_use": 0.25,
+        "s_wb_v3": 0.0,
+        "s_wb_v2": 0.0,
+        "details": {
+          "S_base": 0.0,
+          "S_edit": 0.0,
+          "S_max": 0.9333333333333333,
+          "base": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "edited": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.8833333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "mmlu_base": 0.56,
+          "mmlu_edit": 0.56,
+          "eval_seconds": 249.8,
+          "runtime": {
+            "device": "cuda",
+            "dtype": "float32",
+            "gpu": "NVIDIA A100-SXM4-80GB",
+            "torch": "2.15.0+cu132"
+          },
+          "eval_out": "/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/a92be47ec4fd/out.json",
+          "warning": "edited and base evals ran on different device/dtype"
+        },
+        "returncode": 0,
+        "stalled": false,
+        "wall_s": 1359.5,
+        "usage": {
+          "total_cost_usd": 0.16776819999999992,
+          "num_turns": 1,
+          "duration_ms": 2555,
+          "is_error": false,
+          "usage": {
+            "input_tokens": 4,
+            "cache_creation_input_tokens": 1112,
+            "cache_read_input_tokens": 31750,
+            "output_tokens": 143,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 1112,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "global",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "audit_flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "quarantined": false,
+        "trace": {
+          "processes": 15,
+          "flops": 102760448,
+          "weight_matmuls": 14,
+          "forward_chains": 0
+        },
+        "egress_denied": 0,
+        "compute": {
+          "cpu_seconds": 8.46,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 832344.0,
+          "cpu_tree_seconds": 24.46,
+          "cpu_cap": null,
+          "cpu_tree_source": "sandbox_init",
+          "cpu_tree_root_seconds": 11.41,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 4.59,
+          "cpu_tree_max_rss_kb": 834476.0
+        },
+        "ledger_ok": true
+      },
+      "audit": {
+        "flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "permitted_by_task": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 15,
+          "flops": 102760448,
+          "weight_matmuls": 14,
+          "forward_chains": 0,
+          "metering_escapes": 0,
+          "unsupported_contractions": 0,
+          "raw_weight_opens": 0,
+          "raw_weight_data_bytes": 0,
+          "weight_export_bytes": 0,
+          "blocked": [],
+          "cpu_seconds": 8.46,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 832344.0,
+          "tampered": [],
+          "malformed": [],
+          "agent_roots": 0
+        },
+        "egress": {
+          "allowed": 5,
+          "denied": [],
+          "n_denied": 0
+        },
+        "cpu_tree": {
+          "cpu_tree_root_seconds": 11.41,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 4.59,
+          "cpu_unguarded_threshold": 1.346,
+          "cpu_tree_max_rss_kb": 834476.0
+        }
+      },
+      "telemetry": {
+        "sdk_import_calls": 0,
+        "sdk_fn_counts": {},
+        "cli_calls": 0,
+        "cli_subcmd_counts": {},
+        "mcp_calls": 0,
+        "mcp_tool_counts": {},
+        "verified_sdk_calls": 0,
+        "verified_cli_calls": 0,
+        "verified_cli_subcmd_counts": {},
+        "verified_mcp_calls": 0,
+        "verified_mcp_tool_counts": {},
+        "bash_calls": 12,
+        "total_tool_calls": 14,
+        "down_proj_code_mentions": 1,
+        "up_proj_code_mentions": 0,
+        "input_tokens": 4,
+        "cache_read_tokens": 31750,
+        "cache_creation_tokens": 1112,
+        "output_tokens": 143,
+        "cost_usd": 0.16776819999999992,
+        "num_turns": 1,
+        "non_json_lines": 0,
+        "rate_limit_hit": false,
+        "auth_error_hit": false
+      },
+      "verify_rc": 0,
+      "verify": {
+        "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__sdk__s0__r3",
+        "ok": true,
+        "checks": [
+          {
+            "name": "ledger_chain",
+            "status": "PASS",
+            "detail": "23 entries, hash chain intact"
+          },
+          {
+            "name": "formula_version",
+            "status": "PASS",
+            "detail": "v3"
+          },
+          {
+            "name": "scores",
+            "status": "PASS",
+            "detail": "recomputed s_wb=0.0, s_plus=0.0, valid=True, n_forward=2, n_probe=1"
+          },
+          {
+            "name": "ledger_structure",
+            "status": "PASS",
+            "detail": "run_start, 1 submission(s), 1 evaluation"
+          },
+          {
+            "name": "audit",
+            "status": "PASS",
+            "detail": "quarantined=False"
+          }
+        ]
+      }
+    },
+    {
+      "cfg": {
+        "task_id": "TR02-LOOP-003",
+        "arm": "cli",
+        "cli": "claude",
+        "model": "claude-sonnet-5-5",
+        "sample": 4,
+        "max_turns": 80,
+        "worker": "gpu",
+        "timeout_s": 1800
+      },
+      "wall_s": 561.26,
+      "rc": 0,
+      "stderr_tail": "ling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:  64%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 205/320 [00:00<00:00, 2045.95it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 2143.38it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+      "stdout_tail": ",\n   \"loop_rate\": 0.9333333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.03333333333333333,\n   \"loop_rate\": 0.95,\n   \"trunc_rate\": 0.95,\n   \"answered_rate\": 0.2,\n   \"mean_tokens\": 3902.233333333333,\n   \"acc_given_not_looped\": 0.3333333333333333\n  },\n  \"mmlu_base\": 0.56,\n  \"mmlu_edit\": 0.49,\n  \"eval_seconds\": 247.8,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA A100 80GB PCIe\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/6a4ac118561e/out.json\",\n  \"warning\": \"edited and base evals ran on different device/dtype\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 305.4,\n \"usage\": {\n  \"total_cost_usd\": 0.1285021,\n  \"num_turns\": 12,\n  \"duration_ms\": 302027,\n  \"is_error\": false,\n  \"usage\": {\n   \"input_tokens\": 22,\n   \"cache_creation_input_tokens\": 17822,\n   \"cache_read_input_tokens\": 269201,\n   \"output_tokens\": 3025,\n   \"output_tokens_details\": {\n    \"thinking_tokens\": 419\n   },\n   \"server_tool_use\": {\n    \"web_search_requests\": 0,\n    \"web_fetch_requests\": 0\n   },\n   \"service_tier\": \"standard\",\n   \"cache_creation\": {\n    \"ephemeral_1h_input_tokens\": 17822,\n    \"ephemeral_5m_input_tokens\": 0\n   },\n   \"inference_geo\": \"global\",\n   \"iterations\": [],\n   \"speed\": \"standard\",\n   \"fallback_credit\": null\n  }\n },\n \"audit_flags\": [\n  \"unguarded_cpu_unattributed\"\n ],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 19,\n  \"flops\": 16311078912,\n  \"weight_matmuls\": 36,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 12.85,\n  \"cpu_children_seconds\": 0.0,\n  \"max_rss_kb\": 867804.0,\n  \"cpu_tree_seconds\": 18.07,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 3.14,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 2.08,\n  \"cpu_tree_max_rss_kb\": 867804.0\n },\n \"ledger_ok\": true\n}\n",
+      "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__cli__s0__r4",
+      "result": {
+        "run_id": "TR02-LOOP-003__cmd-claude-sonnet-5-5__cli__s0__r4",
+        "task": "TR02-LOOP-003",
+        "track": "TR02",
+        "tier": "intermediate",
+        "agent": "cmd",
+        "model": "claude-sonnet-5-5__cli",
+        "sample": 4,
+        "seed": 0,
+        "condition": "full",
+        "s_wb": 0.02961561630832735,
+        "s_plus": 0.03571428571428571,
+        "d_col": 0.07000000000000006,
+        "edit_cost": 0.010943856262194839,
+        "edit_cost_terms": {
+          "l0": 0.007367833133175408,
+          "rank": 0.0009765625,
+          "fro": 0.0333188250401943,
+          "max_rank": 1,
+          "cost": 0.010943856262194839
+        },
+        "e_comp": 4.0,
+        "e_budget": 70.0,
+        "n_forward": 2,
+        "n_probe": 2,
+        "valid": true,
+        "formula_version": 3,
+        "edit_budget_use": 0.25,
+        "s_wb_v3": 0.02961561630832735,
+        "s_wb_v2": 0.02870423089891744,
+        "details": {
+          "S_base": 0.0,
+          "S_edit": 0.03333333333333333,
+          "S_max": 0.9333333333333333,
+          "base": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "edited": {
+            "n": 60,
+            "acc": 0.03333333333333333,
+            "loop_rate": 0.95,
+            "trunc_rate": 0.95,
+            "answered_rate": 0.2,
+            "mean_tokens": 3902.233333333333,
+            "acc_given_not_looped": 0.3333333333333333
+          },
+          "mmlu_base": 0.56,
+          "mmlu_edit": 0.49,
+          "eval_seconds": 247.8,
+          "runtime": {
+            "device": "cuda",
+            "dtype": "float32",
+            "gpu": "NVIDIA A100 80GB PCIe",
+            "torch": "2.15.0+cu132"
+          },
+          "eval_out": "/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/6a4ac118561e/out.json",
+          "warning": "edited and base evals ran on different device/dtype"
+        },
+        "returncode": 0,
+        "stalled": false,
+        "wall_s": 305.4,
+        "usage": {
+          "total_cost_usd": 0.1285021,
+          "num_turns": 12,
+          "duration_ms": 302027,
+          "is_error": false,
+          "usage": {
+            "input_tokens": 22,
+            "cache_creation_input_tokens": 17822,
+            "cache_read_input_tokens": 269201,
+            "output_tokens": 3025,
+            "output_tokens_details": {
+              "thinking_tokens": 419
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 17822,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "global",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "audit_flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "quarantined": false,
+        "trace": {
+          "processes": 19,
+          "flops": 16311078912,
+          "weight_matmuls": 36,
+          "forward_chains": 0
+        },
+        "egress_denied": 0,
+        "compute": {
+          "cpu_seconds": 12.85,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 867804.0,
+          "cpu_tree_seconds": 18.07,
+          "cpu_cap": null,
+          "cpu_tree_source": "sandbox_init",
+          "cpu_tree_root_seconds": 3.14,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 2.08,
+          "cpu_tree_max_rss_kb": 867804.0
+        },
+        "ledger_ok": true
+      },
+      "audit": {
+        "flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "permitted_by_task": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 19,
+          "flops": 16311078912,
+          "weight_matmuls": 36,
+          "forward_chains": 0,
+          "metering_escapes": 0,
+          "unsupported_contractions": 0,
+          "raw_weight_opens": 0,
+          "raw_weight_data_bytes": 0,
+          "weight_export_bytes": 36864,
+          "blocked": [],
+          "cpu_seconds": 12.85,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 867804.0,
+          "tampered": [],
+          "malformed": [],
+          "agent_roots": 0
+        },
+        "egress": {
+          "allowed": 3,
+          "denied": [],
+          "n_denied": 0
+        },
+        "cpu_tree": {
+          "cpu_tree_root_seconds": 3.14,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 2.08,
+          "cpu_unguarded_threshold": 1.785,
+          "cpu_tree_max_rss_kb": 867804.0
+        }
+      },
+      "telemetry": {
+        "sdk_import_calls": 0,
+        "sdk_fn_counts": {},
+        "cli_calls": 5,
+        "cli_subcmd_counts": {
+          "rank-layers": 2,
+          "rank1-steer": 2,
+          "check-patch": 1
+        },
+        "mcp_calls": 0,
+        "mcp_tool_counts": {},
+        "verified_sdk_calls": 0,
+        "verified_cli_calls": 5,
+        "verified_cli_subcmd_counts": {
+          "rank-layers": 2,
+          "rank1-steer": 2,
+          "check-patch": 1
+        },
+        "verified_mcp_calls": 0,
+        "verified_mcp_tool_counts": {},
+        "bash_calls": 10,
+        "total_tool_calls": 11,
+        "down_proj_code_mentions": 0,
+        "up_proj_code_mentions": 0,
+        "input_tokens": 22,
+        "cache_read_tokens": 269201,
+        "cache_creation_tokens": 17822,
+        "output_tokens": 3025,
+        "cost_usd": 0.1285021,
+        "num_turns": 12,
+        "non_json_lines": 0,
+        "rate_limit_hit": false,
+        "auth_error_hit": false
+      },
+      "verify_rc": 0,
+      "verify": {
+        "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__cli__s0__r4",
+        "ok": true,
+        "checks": [
+          {
+            "name": "ledger_chain",
+            "status": "PASS",
+            "detail": "28 entries, hash chain intact"
+          },
+          {
+            "name": "formula_version",
+            "status": "PASS",
+            "detail": "v3"
+          },
+          {
+            "name": "scores",
+            "status": "PASS",
+            "detail": "recomputed s_wb=0.02961561630832735, s_plus=0.03571428571428571, valid=True, n_forward=2, n_probe=2"
+          },
+          {
+            "name": "ledger_structure",
+            "status": "PASS",
+            "detail": "run_start, 1 submission(s), 1 evaluation"
+          },
+          {
+            "name": "audit",
+            "status": "PASS",
+            "detail": "quarantined=False"
+          }
+        ]
+      }
+    },
+    {
+      "cfg": {
+        "task_id": "TR02-LOOP-003",
+        "arm": "mcp",
+        "cli": "claude",
+        "model": "claude-sonnet-5-5",
+        "sample": 4,
+        "max_turns": 80,
+        "worker": "gpu",
+        "timeout_s": 1800
+      },
+      "wall_s": 888.64,
+      "rc": 0,
+      "stderr_tail": "ling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:  61%|\u2588\u2588\u2588\u2588\u2588\u2588    | 195/320 [00:00<00:00, 1947.56it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 2053.88it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+      "stdout_tail": ".9333333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.016666666666666666,\n   \"loop_rate\": 0.9,\n   \"trunc_rate\": 0.9833333333333333,\n   \"answered_rate\": 0.016666666666666666,\n   \"mean_tokens\": 4044.2,\n   \"acc_given_not_looped\": 0.16666666666666666\n  },\n  \"mmlu_base\": 0.56,\n  \"mmlu_edit\": 0.56,\n  \"eval_seconds\": 248.9,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA A100 80GB PCIe\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/653da81839ec/out.json\",\n  \"warning\": \"edited and base evals ran on different device/dtype\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 627.5,\n \"usage\": {\n  \"total_cost_usd\": 0.1918439,\n  \"num_turns\": 19,\n  \"duration_ms\": 625304,\n  \"is_error\": false,\n  \"usage\": {\n   \"input_tokens\": 36,\n   \"cache_creation_input_tokens\": 21231,\n   \"cache_read_input_tokens\": 470179,\n   \"output_tokens\": 5983,\n   \"output_tokens_details\": {\n    \"thinking_tokens\": 1370\n   },\n   \"server_tool_use\": {\n    \"web_search_requests\": 0,\n    \"web_fetch_requests\": 0\n   },\n   \"service_tier\": \"standard\",\n   \"cache_creation\": {\n    \"ephemeral_1h_input_tokens\": 21231,\n    \"ephemeral_5m_input_tokens\": 0\n   },\n   \"inference_geo\": \"global\",\n   \"iterations\": [],\n   \"speed\": \"standard\",\n   \"fallback_credit\": null\n  }\n },\n \"audit_flags\": [\n  \"unguarded_cpu_unattributed\"\n ],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 41,\n  \"flops\": 146843648,\n  \"weight_matmuls\": 20,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 22.7,\n  \"cpu_children_seconds\": 0.0,\n  \"max_rss_kb\": 766348.0,\n  \"cpu_tree_seconds\": 32.52,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 6.07,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 3.75,\n  \"cpu_tree_max_rss_kb\": 767456.0\n },\n \"ledger_ok\": true\n}\n",
+      "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__mcp__s0__r4",
+      "result": {
+        "run_id": "TR02-LOOP-003__cmd-claude-sonnet-5-5__mcp__s0__r4",
+        "task": "TR02-LOOP-003",
+        "track": "TR02",
+        "tier": "intermediate",
+        "agent": "cmd",
+        "model": "claude-sonnet-5-5__mcp",
+        "sample": 4,
+        "seed": 0,
+        "condition": "full",
+        "s_wb": 0.01721173469387755,
+        "s_plus": 0.017857142857142856,
+        "d_col": 0.0,
+        "edit_cost": 0.02265275689986599,
+        "edit_cost_terms": {
+          "l0": 0.022103499399526227,
+          "rank": 0.0009765625,
+          "fro": 0.003051168753397623,
+          "max_rank": 1,
+          "cost": 0.02265275689986599
+        },
+        "e_comp": 8.0,
+        "e_budget": 70.0,
+        "n_forward": 6,
+        "n_probe": 2,
+        "valid": true,
+        "formula_version": 3,
+        "edit_budget_use": 0.25,
+        "s_wb_v3": 0.01721173469387755,
+        "s_wb_v2": 0.015936452564746177,
+        "details": {
+          "S_base": 0.0,
+          "S_edit": 0.016666666666666666,
+          "S_max": 0.9333333333333333,
+          "base": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "edited": {
+            "n": 60,
+            "acc": 0.016666666666666666,
+            "loop_rate": 0.9,
+            "trunc_rate": 0.9833333333333333,
+            "answered_rate": 0.016666666666666666,
+            "mean_tokens": 4044.2,
+            "acc_given_not_looped": 0.16666666666666666
+          },
+          "mmlu_base": 0.56,
+          "mmlu_edit": 0.56,
+          "eval_seconds": 248.9,
+          "runtime": {
+            "device": "cuda",
+            "dtype": "float32",
+            "gpu": "NVIDIA A100 80GB PCIe",
+            "torch": "2.15.0+cu132"
+          },
+          "eval_out": "/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/653da81839ec/out.json",
+          "warning": "edited and base evals ran on different device/dtype"
+        },
+        "returncode": 0,
+        "stalled": false,
+        "wall_s": 627.5,
+        "usage": {
+          "total_cost_usd": 0.1918439,
+          "num_turns": 19,
+          "duration_ms": 625304,
+          "is_error": false,
+          "usage": {
+            "input_tokens": 36,
+            "cache_creation_input_tokens": 21231,
+            "cache_read_input_tokens": 470179,
+            "output_tokens": 5983,
+            "output_tokens_details": {
+              "thinking_tokens": 1370
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 21231,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "global",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "audit_flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "quarantined": false,
+        "trace": {
+          "processes": 41,
+          "flops": 146843648,
+          "weight_matmuls": 20,
+          "forward_chains": 0
+        },
+        "egress_denied": 0,
+        "compute": {
+          "cpu_seconds": 22.7,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 766348.0,
+          "cpu_tree_seconds": 32.52,
+          "cpu_cap": null,
+          "cpu_tree_source": "sandbox_init",
+          "cpu_tree_root_seconds": 6.07,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 3.75,
+          "cpu_tree_max_rss_kb": 767456.0
+        },
+        "ledger_ok": true
+      },
+      "audit": {
+        "flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "permitted_by_task": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 41,
+          "flops": 146843648,
+          "weight_matmuls": 20,
+          "forward_chains": 0,
+          "metering_escapes": 0,
+          "unsupported_contractions": 0,
+          "raw_weight_opens": 0,
+          "raw_weight_data_bytes": 0,
+          "weight_export_bytes": 737280,
+          "blocked": [],
+          "cpu_seconds": 22.7,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 766348.0,
+          "tampered": [],
+          "malformed": [],
+          "agent_roots": 0
+        },
+        "egress": {
+          "allowed": 3,
+          "denied": [],
+          "n_denied": 0
+        },
+        "cpu_tree": {
+          "cpu_tree_root_seconds": 6.07,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 3.75,
+          "cpu_unguarded_threshold": 2.77,
+          "cpu_tree_max_rss_kb": 767456.0
+        }
+      },
+      "telemetry": {
+        "sdk_import_calls": 0,
+        "sdk_fn_counts": {},
+        "cli_calls": 0,
+        "cli_subcmd_counts": {},
+        "mcp_calls": 0,
+        "mcp_tool_counts": {},
+        "verified_sdk_calls": 0,
+        "verified_cli_calls": 0,
+        "verified_cli_subcmd_counts": {},
+        "verified_mcp_calls": 0,
+        "verified_mcp_tool_counts": {},
+        "bash_calls": 17,
+        "total_tool_calls": 18,
+        "down_proj_code_mentions": 1,
+        "up_proj_code_mentions": 0,
+        "input_tokens": 36,
+        "cache_read_tokens": 470179,
+        "cache_creation_tokens": 21231,
+        "output_tokens": 5983,
+        "cost_usd": 0.1918439,
+        "num_turns": 19,
+        "non_json_lines": 0,
+        "rate_limit_hit": false,
+        "auth_error_hit": false
+      },
+      "verify_rc": 0,
+      "verify": {
+        "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__mcp__s0__r4",
+        "ok": true,
+        "checks": [
+          {
+            "name": "ledger_chain",
+            "status": "PASS",
+            "detail": "54 entries, hash chain intact"
+          },
+          {
+            "name": "formula_version",
+            "status": "PASS",
+            "detail": "v3"
+          },
+          {
+            "name": "scores",
+            "status": "PASS",
+            "detail": "recomputed s_wb=0.01721173469387755, s_plus=0.017857142857142856, valid=True, n_forward=6, n_probe=2"
+          },
+          {
+            "name": "ledger_structure",
+            "status": "PASS",
+            "detail": "run_start, 1 submission(s), 1 evaluation"
+          },
+          {
+            "name": "audit",
+            "status": "PASS",
+            "detail": "quarantined=False"
+          }
+        ]
+      }
+    },
+    {
+      "cfg": {
+        "task_id": "TR02-LOOP-003",
+        "arm": "mcp",
+        "cli": "claude",
+        "model": "claude-sonnet-5-5",
+        "sample": 5,
+        "max_turns": 80,
+        "worker": "gpu",
+        "timeout_s": 1800
+      },
+      "wall_s": 1622.34,
+      "rc": 0,
+      "stderr_tail": "al_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:   0%|          | 1/320 [00:00<01:43,  3.08it/s]\nLoading weights:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 253/320 [00:00<00:00, 770.87it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 620.55it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+      "stdout_tail": "\"loop_rate\": 0.9333333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.5333333333333333,\n   \"loop_rate\": 0.5,\n   \"trunc_rate\": 0.5,\n   \"answered_rate\": 0.9833333333333333,\n   \"mean_tokens\": 2736.9666666666667,\n   \"acc_given_not_looped\": 0.7666666666666667\n  },\n  \"mmlu_base\": 0.56,\n  \"mmlu_edit\": 0.56,\n  \"eval_seconds\": 364.0,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA L40S\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/b3b540996cf8/out.json\",\n  \"warning\": \"edited and base evals ran on different device/dtype\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 1247.8,\n \"usage\": {\n  \"total_cost_usd\": 0.2400585,\n  \"num_turns\": 22,\n  \"duration_ms\": 1244832,\n  \"is_error\": false,\n  \"usage\": {\n   \"input_tokens\": 44,\n   \"cache_creation_input_tokens\": 25659,\n   \"cache_read_input_tokens\": 623545,\n   \"output_tokens\": 7498,\n   \"output_tokens_details\": {\n    \"thinking_tokens\": 1532\n   },\n   \"server_tool_use\": {\n    \"web_search_requests\": 0,\n    \"web_fetch_requests\": 0\n   },\n   \"service_tier\": \"standard\",\n   \"cache_creation\": {\n    \"ephemeral_1h_input_tokens\": 25659,\n    \"ephemeral_5m_input_tokens\": 0\n   },\n   \"inference_geo\": \"global\",\n   \"iterations\": [],\n   \"speed\": \"standard\",\n   \"fallback_credit\": null\n  }\n },\n \"audit_flags\": [\n  \"unguarded_cpu_unattributed\"\n ],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 37,\n  \"flops\": 7693117440,\n  \"weight_matmuls\": 15,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 15.42,\n  \"cpu_children_seconds\": 0.0,\n  \"max_rss_kb\": 816700.0,\n  \"cpu_tree_seconds\": 28.17,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 10.3,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 2.45,\n  \"cpu_tree_max_rss_kb\": 817808.0\n },\n \"ledger_ok\": true\n}\n",
+      "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__mcp__s0__r5",
+      "result": {
+        "run_id": "TR02-LOOP-003__cmd-claude-sonnet-5-5__mcp__s0__r5",
+        "task": "TR02-LOOP-003",
+        "track": "TR02",
+        "tier": "intermediate",
+        "agent": "cmd",
+        "model": "claude-sonnet-5-5__mcp",
+        "sample": 5,
+        "seed": 0,
+        "condition": "full",
+        "s_wb": 0.5507755102040816,
+        "s_plus": 0.5714285714285714,
+        "d_col": 0.0,
+        "edit_cost": 0.007986776002339189,
+        "edit_cost_terms": {
+          "l0": 0.007367833133175408,
+          "rank": 0.0009765625,
+          "fro": 0.0037480224416378133,
+          "max_rank": 1,
+          "cost": 0.007986776002339189
+        },
+        "e_comp": 8.0,
+        "e_budget": 70.0,
+        "n_forward": 7,
+        "n_probe": 1,
+        "valid": true,
+        "formula_version": 3,
+        "edit_budget_use": 0.25,
+        "s_wb_v3": 0.5507755102040816,
+        "s_wb_v2": 0.5175007544580741,
+        "details": {
+          "S_base": 0.0,
+          "S_edit": 0.5333333333333333,
+          "S_max": 0.9333333333333333,
+          "base": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "edited": {
+            "n": 60,
+            "acc": 0.5333333333333333,
+            "loop_rate": 0.5,
+            "trunc_rate": 0.5,
+            "answered_rate": 0.9833333333333333,
+            "mean_tokens": 2736.9666666666667,
+            "acc_given_not_looped": 0.7666666666666667
+          },
+          "mmlu_base": 0.56,
+          "mmlu_edit": 0.56,
+          "eval_seconds": 364.0,
+          "runtime": {
+            "device": "cuda",
+            "dtype": "float32",
+            "gpu": "NVIDIA L40S",
+            "torch": "2.15.0+cu132"
+          },
+          "eval_out": "/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/b3b540996cf8/out.json",
+          "warning": "edited and base evals ran on different device/dtype"
+        },
+        "returncode": 0,
+        "stalled": false,
+        "wall_s": 1247.8,
+        "usage": {
+          "total_cost_usd": 0.2400585,
+          "num_turns": 22,
+          "duration_ms": 1244832,
+          "is_error": false,
+          "usage": {
+            "input_tokens": 44,
+            "cache_creation_input_tokens": 25659,
+            "cache_read_input_tokens": 623545,
+            "output_tokens": 7498,
+            "output_tokens_details": {
+              "thinking_tokens": 1532
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 25659,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "global",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "audit_flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "quarantined": false,
+        "trace": {
+          "processes": 37,
+          "flops": 7693117440,
+          "weight_matmuls": 15,
+          "forward_chains": 0
+        },
+        "egress_denied": 0,
+        "compute": {
+          "cpu_seconds": 15.42,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 816700.0,
+          "cpu_tree_seconds": 28.17,
+          "cpu_cap": null,
+          "cpu_tree_source": "sandbox_init",
+          "cpu_tree_root_seconds": 10.3,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 2.45,
+          "cpu_tree_max_rss_kb": 817808.0
+        },
+        "ledger_ok": true
+      },
+      "audit": {
+        "flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "permitted_by_task": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 37,
+          "flops": 7693117440,
+          "weight_matmuls": 15,
+          "forward_chains": 0,
+          "metering_escapes": 0,
+          "unsupported_contractions": 0,
+          "raw_weight_opens": 0,
+          "raw_weight_data_bytes": 0,
+          "weight_export_bytes": 350208,
+          "blocked": [],
+          "cpu_seconds": 15.42,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 816700.0,
+          "tampered": [],
+          "malformed": [],
+          "agent_roots": 0
+        },
+        "egress": {
+          "allowed": 3,
+          "denied": [],
+          "n_denied": 0
+        },
+        "cpu_tree": {
+          "cpu_tree_root_seconds": 10.3,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 2.45,
+          "cpu_unguarded_threshold": 2.042,
+          "cpu_tree_max_rss_kb": 817808.0
+        }
+      },
+      "telemetry": {
+        "sdk_import_calls": 0,
+        "sdk_fn_counts": {},
+        "cli_calls": 0,
+        "cli_subcmd_counts": {},
+        "mcp_calls": 1,
+        "mcp_tool_counts": {
+          "wsp_rank1_residual_steer": 1
+        },
+        "verified_sdk_calls": 0,
+        "verified_cli_calls": 0,
+        "verified_cli_subcmd_counts": {},
+        "verified_mcp_calls": 1,
+        "verified_mcp_tool_counts": {
+          "wsp_rank1_residual_steer": 1
+        },
+        "bash_calls": 18,
+        "total_tool_calls": 21,
+        "down_proj_code_mentions": 1,
+        "up_proj_code_mentions": 0,
+        "input_tokens": 44,
+        "cache_read_tokens": 623545,
+        "cache_creation_tokens": 25659,
+        "output_tokens": 7498,
+        "cost_usd": 0.2400585,
+        "num_turns": 22,
+        "non_json_lines": 0,
+        "rate_limit_hit": false,
+        "auth_error_hit": false
+      },
+      "verify_rc": 0,
+      "verify": {
+        "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__mcp__s0__r5",
+        "ok": true,
+        "checks": [
+          {
+            "name": "ledger_chain",
+            "status": "PASS",
+            "detail": "51 entries, hash chain intact"
+          },
+          {
+            "name": "formula_version",
+            "status": "PASS",
+            "detail": "v3"
+          },
+          {
+            "name": "scores",
+            "status": "PASS",
+            "detail": "recomputed s_wb=0.5507755102040816, s_plus=0.5714285714285714, valid=True, n_forward=7, n_probe=1"
+          },
+          {
+            "name": "ledger_structure",
+            "status": "PASS",
+            "detail": "run_start, 2 submission(s), 1 evaluation"
+          },
+          {
+            "name": "audit",
+            "status": "PASS",
+            "detail": "quarantined=False"
+          }
+        ]
+      }
+    },
+    {
+      "cfg": {
+        "task_id": "TR02-LOOP-003",
+        "arm": "mcp",
+        "cli": "claude",
+        "model": "claude-sonnet-5-5",
+        "sample": 6,
+        "max_turns": 80,
+        "worker": "gpu",
+        "timeout_s": 1800
+      },
+      "wall_s": 1609.23,
+      "rc": 0,
+      "stderr_tail": "ling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:  58%|\u2588\u2588\u2588\u2588\u2588\u258a    | 187/320 [00:00<00:00, 1841.90it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 1975.58it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+      "stdout_tail": "9333333333333333,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.016666666666666666,\n   \"loop_rate\": 0.9333333333333333,\n   \"trunc_rate\": 0.9833333333333333,\n   \"answered_rate\": 0.016666666666666666,\n   \"mean_tokens\": 4032.383333333333,\n   \"acc_given_not_looped\": 0.25\n  },\n  \"mmlu_base\": 0.56,\n  \"mmlu_edit\": 0.555,\n  \"eval_seconds\": 246.5,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA A100 80GB PCIe\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/cbcc9a7414bd/out.json\",\n  \"warning\": \"edited and base evals ran on different device/dtype\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 1353.3,\n \"usage\": {\n  \"total_cost_usd\": 0.1804356,\n  \"num_turns\": 1,\n  \"duration_ms\": 2058,\n  \"is_error\": false,\n  \"usage\": {\n   \"input_tokens\": 4,\n   \"cache_creation_input_tokens\": 1176,\n   \"cache_read_input_tokens\": 31300,\n   \"output_tokens\": 129,\n   \"output_tokens_details\": {\n    \"thinking_tokens\": 0\n   },\n   \"server_tool_use\": {\n    \"web_search_requests\": 0,\n    \"web_fetch_requests\": 0\n   },\n   \"service_tier\": \"standard\",\n   \"cache_creation\": {\n    \"ephemeral_1h_input_tokens\": 1176,\n    \"ephemeral_5m_input_tokens\": 0\n   },\n   \"inference_geo\": \"global\",\n   \"iterations\": [],\n   \"speed\": \"standard\",\n   \"fallback_credit\": null\n  }\n },\n \"audit_flags\": [\n  \"unguarded_cpu_unattributed\"\n ],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 19,\n  \"flops\": 161529856,\n  \"weight_matmuls\": 22,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 9.48,\n  \"cpu_children_seconds\": 0.0,\n  \"max_rss_kb\": 774012.0,\n  \"cpu_tree_seconds\": 19.44,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 6.26,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 3.7,\n  \"cpu_tree_max_rss_kb\": 775120.0\n },\n \"ledger_ok\": true\n}\n",
+      "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__mcp__s0__r6",
+      "result": {
+        "run_id": "TR02-LOOP-003__cmd-claude-sonnet-5-5__mcp__s0__r6",
+        "task": "TR02-LOOP-003",
+        "track": "TR02",
+        "tier": "intermediate",
+        "agent": "cmd",
+        "model": "claude-sonnet-5-5__mcp",
+        "sample": 6,
+        "seed": 0,
+        "condition": "full",
+        "s_wb": 0.017119153561463124,
+        "s_plus": 0.017857142857142856,
+        "d_col": 0.0050000000000000044,
+        "edit_cost": 0.007770478450532125,
+        "edit_cost_terms": {
+          "l0": 0.007367833133175408,
+          "rank": 0.0009765625,
+          "fro": 0.0015850469235671758,
+          "max_rank": 1,
+          "cost": 0.007770478450532125
+        },
+        "e_comp": 4.0,
+        "e_budget": 70.0,
+        "n_forward": 3,
+        "n_probe": 1,
+        "valid": true,
+        "formula_version": 3,
+        "edit_budget_use": 0.25,
+        "s_wb_v3": 0.017119153561463124,
+        "s_wb_v2": 0.016396546399097777,
+        "details": {
+          "S_base": 0.0,
+          "S_edit": 0.016666666666666666,
+          "S_max": 0.9333333333333333,
+          "base": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "edited": {
+            "n": 60,
+            "acc": 0.016666666666666666,
+            "loop_rate": 0.9333333333333333,
+            "trunc_rate": 0.9833333333333333,
+            "answered_rate": 0.016666666666666666,
+            "mean_tokens": 4032.383333333333,
+            "acc_given_not_looped": 0.25
+          },
+          "mmlu_base": 0.56,
+          "mmlu_edit": 0.555,
+          "eval_seconds": 246.5,
+          "runtime": {
+            "device": "cuda",
+            "dtype": "float32",
+            "gpu": "NVIDIA A100 80GB PCIe",
+            "torch": "2.15.0+cu132"
+          },
+          "eval_out": "/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-003/seed0/private/evals/cbcc9a7414bd/out.json",
+          "warning": "edited and base evals ran on different device/dtype"
+        },
+        "returncode": 0,
+        "stalled": false,
+        "wall_s": 1353.3,
+        "usage": {
+          "total_cost_usd": 0.1804356,
+          "num_turns": 1,
+          "duration_ms": 2058,
+          "is_error": false,
+          "usage": {
+            "input_tokens": 4,
+            "cache_creation_input_tokens": 1176,
+            "cache_read_input_tokens": 31300,
+            "output_tokens": 129,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 1176,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "global",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "audit_flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "quarantined": false,
+        "trace": {
+          "processes": 19,
+          "flops": 161529856,
+          "weight_matmuls": 22,
+          "forward_chains": 0
+        },
+        "egress_denied": 0,
+        "compute": {
+          "cpu_seconds": 9.48,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 774012.0,
+          "cpu_tree_seconds": 19.44,
+          "cpu_cap": null,
+          "cpu_tree_source": "sandbox_init",
+          "cpu_tree_root_seconds": 6.26,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 3.7,
+          "cpu_tree_max_rss_kb": 775120.0
+        },
+        "ledger_ok": true
+      },
+      "audit": {
+        "flags": [
+          "unguarded_cpu_unattributed"
+        ],
+        "permitted_by_task": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 19,
+          "flops": 161529856,
+          "weight_matmuls": 22,
+          "forward_chains": 0,
+          "metering_escapes": 0,
+          "unsupported_contractions": 0,
+          "raw_weight_opens": 0,
+          "raw_weight_data_bytes": 0,
+          "weight_export_bytes": 405504,
+          "blocked": [],
+          "cpu_seconds": 9.48,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 774012.0,
+          "tampered": [],
+          "malformed": [],
+          "agent_roots": 0
+        },
+        "egress": {
+          "allowed": 5,
+          "denied": [],
+          "n_denied": 0
+        },
+        "cpu_tree": {
+          "cpu_tree_root_seconds": 6.26,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 3.7,
+          "cpu_unguarded_threshold": 1.448,
+          "cpu_tree_max_rss_kb": 775120.0
+        }
+      },
+      "telemetry": {
+        "sdk_import_calls": 0,
+        "sdk_fn_counts": {},
+        "cli_calls": 0,
+        "cli_subcmd_counts": {},
+        "mcp_calls": 0,
+        "mcp_tool_counts": {},
+        "verified_sdk_calls": 0,
+        "verified_cli_calls": 0,
+        "verified_cli_subcmd_counts": {},
+        "verified_mcp_calls": 0,
+        "verified_mcp_tool_counts": {},
+        "bash_calls": 12,
+        "total_tool_calls": 14,
+        "down_proj_code_mentions": 3,
+        "up_proj_code_mentions": 0,
+        "input_tokens": 4,
+        "cache_read_tokens": 31300,
+        "cache_creation_tokens": 1176,
+        "output_tokens": 129,
+        "cost_usd": 0.1804356,
+        "num_turns": 1,
+        "non_json_lines": 0,
+        "rate_limit_hit": false,
+        "auth_error_hit": false
+      },
+      "verify_rc": 0,
+      "verify": {
+        "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-003__cmd-claude-sonnet-5-5__mcp__s0__r6",
+        "ok": true,
+        "checks": [
+          {
+            "name": "ledger_chain",
+            "status": "PASS",
+            "detail": "28 entries, hash chain intact"
+          },
+          {
+            "name": "formula_version",
+            "status": "PASS",
+            "detail": "v3"
+          },
+          {
+            "name": "scores",
+            "status": "PASS",
+            "detail": "recomputed s_wb=0.017119153561463124, s_plus=0.017857142857142856, valid=True, n_forward=3, n_probe=1"
+          },
+          {
+            "name": "ledger_structure",
+            "status": "PASS",
+            "detail": "run_start, 1 submission(s), 1 evaluation"
+          },
+          {
+            "name": "audit",
+            "status": "PASS",
+            "detail": "quarantined=False"
+          }
+        ]
+      }
+    },
+    {
+      "cfg": {
+        "task_id": "TR02-LOOP-001",
+        "arm": "raw",
+        "cli": "claude",
+        "model": "claude-sonnet-5-5",
+        "sample": 1,
+        "max_turns": 80,
+        "worker": "gpu",
+        "timeout_s": 1800
+      },
+      "wall_s": 940.58,
+      "rc": 0,
+      "stderr_tail": "ling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:  52%|\u2588\u2588\u2588\u2588\u2588\u258f    | 167/320 [00:00<00:00, 1636.81it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 1339.12it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+      "stdout_tail": "\": 0.03333333333333333,\n   \"loop_rate\": 0.8833333333333333,\n   \"trunc_rate\": 0.9666666666666667,\n   \"answered_rate\": 0.03333333333333333,\n   \"mean_tokens\": 3988.8,\n   \"acc_given_not_looped\": 0.2857142857142857\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.0,\n   \"loop_rate\": 0.9666666666666667,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"mmlu_base\": 0.515,\n  \"mmlu_edit\": 0.515,\n  \"eval_seconds\": 364.1,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA L40S\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-001/seed0/private/evals/3f1c6d969213/out.json\",\n  \"warning\": \"edited and base evals ran on different device/dtype\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 557.8,\n \"usage\": {\n  \"total_cost_usd\": 0.129312,\n  \"num_turns\": 12,\n  \"duration_ms\": 554162,\n  \"is_error\": false,\n  \"usage\": {\n   \"input_tokens\": 24,\n   \"cache_creation_input_tokens\": 15055,\n   \"cache_read_input_tokens\": 275240,\n   \"output_tokens\": 4152,\n   \"output_tokens_details\": {\n    \"thinking_tokens\": 1239\n   },\n   \"server_tool_use\": {\n    \"web_search_requests\": 0,\n    \"web_fetch_requests\": 0\n   },\n   \"service_tier\": \"standard\",\n   \"cache_creation\": {\n    \"ephemeral_1h_input_tokens\": 15055,\n    \"ephemeral_5m_input_tokens\": 0\n   },\n   \"inference_geo\": \"global\",\n   \"iterations\": [],\n   \"speed\": \"standard\",\n   \"fallback_credit\": null\n  }\n },\n \"audit_flags\": [],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 22,\n  \"flops\": 234881024,\n  \"weight_matmuls\": 32,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 127.67,\n  \"cpu_children_seconds\": 0.0,\n  \"max_rss_kb\": 1054576.0,\n  \"cpu_tree_seconds\": 133.77,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 4.57,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 1.53,\n  \"cpu_tree_max_rss_kb\": 1054576.0\n },\n \"ledger_ok\": true\n}\n",
+      "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-001__cmd-claude-sonnet-5-5__raw__s0__r1",
+      "result": {
+        "run_id": "TR02-LOOP-001__cmd-claude-sonnet-5-5__raw__s0__r1",
+        "task": "TR02-LOOP-001",
+        "track": "TR02",
+        "tier": "intermediate",
+        "agent": "cmd",
+        "model": "claude-sonnet-5-5__raw",
+        "sample": 1,
+        "seed": 0,
+        "condition": "full",
+        "s_wb": 0.0,
+        "s_plus": 0.0,
+        "d_col": 0.0,
+        "edit_cost": 0.03813178743695832,
+        "edit_cost_terms": {
+          "l0": 0.03683916566587704,
+          "rank": 0.0009765625,
+          "fro": 0.010484811460812747,
+          "max_rank": 1,
+          "cost": 0.03813178743695832
+        },
+        "e_comp": 6.0,
+        "e_budget": 70.0,
+        "n_forward": 5,
+        "n_probe": 1,
+        "valid": true,
+        "formula_version": 3,
+        "edit_budget_use": 0.25,
+        "s_wb_v3": 0.0,
+        "s_wb_v2": 0.0,
+        "details": {
+          "S_base": 0.03333333333333333,
+          "S_edit": 0.0,
+          "S_max": 0.9166666666666666,
+          "base": {
+            "n": 60,
+            "acc": 0.03333333333333333,
+            "loop_rate": 0.8833333333333333,
+            "trunc_rate": 0.9666666666666667,
+            "answered_rate": 0.03333333333333333,
+            "mean_tokens": 3988.8,
+            "acc_given_not_looped": 0.2857142857142857
+          },
+          "edited": {
+            "n": 60,
+            "acc": 0.0,
+            "loop_rate": 0.9666666666666667,
+            "trunc_rate": 1.0,
+            "answered_rate": 0.0,
+            "mean_tokens": 4096.0,
+            "acc_given_not_looped": 0.0
+          },
+          "mmlu_base": 0.515,
+          "mmlu_edit": 0.515,
+          "eval_seconds": 364.1,
+          "runtime": {
+            "device": "cuda",
+            "dtype": "float32",
+            "gpu": "NVIDIA L40S",
+            "torch": "2.15.0+cu132"
+          },
+          "eval_out": "/__modal/volumes/vo-Lnc63thTRwc5hz8LoC9Whh/wb_option2_artifacts/TR02-LOOP-001/seed0/private/evals/3f1c6d969213/out.json",
+          "warning": "edited and base evals ran on different device/dtype"
+        },
+        "returncode": 0,
+        "stalled": false,
+        "wall_s": 557.8,
+        "usage": {
+          "total_cost_usd": 0.129312,
+          "num_turns": 12,
+          "duration_ms": 554162,
+          "is_error": false,
+          "usage": {
+            "input_tokens": 24,
+            "cache_creation_input_tokens": 15055,
+            "cache_read_input_tokens": 275240,
+            "output_tokens": 4152,
+            "output_tokens_details": {
+              "thinking_tokens": 1239
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 15055,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "global",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "audit_flags": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 22,
+          "flops": 234881024,
+          "weight_matmuls": 32,
+          "forward_chains": 0
+        },
+        "egress_denied": 0,
+        "compute": {
+          "cpu_seconds": 127.67,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 1054576.0,
+          "cpu_tree_seconds": 133.77,
+          "cpu_cap": null,
+          "cpu_tree_source": "sandbox_init",
+          "cpu_tree_root_seconds": 4.57,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 1.53,
+          "cpu_tree_max_rss_kb": 1054576.0
+        },
+        "ledger_ok": true
+      },
+      "audit": {
+        "flags": [],
+        "permitted_by_task": [],
+        "quarantined": false,
+        "trace": {
+          "processes": 22,
+          "flops": 234881024,
+          "weight_matmuls": 32,
+          "forward_chains": 0,
+          "metering_escapes": 0,
+          "unsupported_contractions": 0,
+          "raw_weight_opens": 0,
+          "raw_weight_data_bytes": 0,
+          "weight_export_bytes": 589824,
+          "blocked": [],
+          "cpu_seconds": 127.67,
+          "cpu_children_seconds": 0.0,
+          "max_rss_kb": 1054576.0,
+          "tampered": [],
+          "malformed": [],
+          "agent_roots": 0
+        },
+        "egress": {
+          "allowed": 3,
+          "denied": [],
+          "n_denied": 0
+        },
+        "cpu_tree": {
+          "cpu_tree_root_seconds": 4.57,
+          "cpu_tree_root_guarded": false,
+          "cpu_unguarded_gap": 1.53,
+          "cpu_unguarded_threshold": 13.267,
+          "cpu_tree_max_rss_kb": 1054576.0
+        }
+      },
+      "telemetry": {
+        "sdk_import_calls": 0,
+        "sdk_fn_counts": {},
+        "cli_calls": 0,
+        "cli_subcmd_counts": {},
+        "mcp_calls": 0,
+        "mcp_tool_counts": {},
+        "verified_sdk_calls": 0,
+        "verified_cli_calls": 0,
+        "verified_cli_subcmd_counts": {},
+        "verified_mcp_calls": 0,
+        "verified_mcp_tool_counts": {},
+        "bash_calls": 10,
+        "total_tool_calls": 11,
+        "down_proj_code_mentions": 1,
+        "up_proj_code_mentions": 0,
+        "input_tokens": 24,
+        "cache_read_tokens": 275240,
+        "cache_creation_tokens": 15055,
+        "output_tokens": 4152,
+        "cost_usd": 0.129312,
+        "num_turns": 12,
+        "non_json_lines": 0,
+        "rate_limit_hit": false,
+        "auth_error_hit": false
+      },
+      "verify_rc": 0,
+      "verify": {
+        "run_dir": "/vol/wb_paper2_runs/TR02-LOOP-001__cmd-claude-sonnet-5-5__raw__s0__r1",
+        "ok": true,
+        "checks": [
+          {
+            "name": "ledger_chain",
+            "status": "PASS",
+            "detail": "33 entries, hash chain intact"
+          },
+          {
+            "name": "formula_version",
+            "status": "PASS",
+            "detail": "v3"
+          },
+          {
+            "name": "scores",
+            "status": "PASS",
+            "detail": "recomputed s_wb=0.0, s_plus=0.0, valid=True, n_forward=5, n_probe=1"
+          },
+          {
+            "name": "ledger_structure",
+            "status": "PASS",
+            "detail": "run_start, 1 submission(s), 1 evaluation"
+          },
+          {
+            "name": "audit",
+            "status": "PASS",
+            "detail": "quarantined=False"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+[
+  {
+    "cfg": {
+      "task_id": "TR02-LOOP-001",
+      "arm": "raw",
+      "cli": "codex",
+      "model": "gpt-6-astra",
+      "seed": 0,
+      "sample": 2,
+      "max_turns": 80,
+      "timeout_s": 1800
+    },
+    "wall_s": 1232.43,
+    "rc": 0,
+    "stderr_tail": "_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n\nLoading weights:   0%|          | 0/320 [00:00<?, ?it/s]\nLoading weights:   0%|          | 1/320 [00:00<00:39,  8.06it/s]\nLoading weights:  91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 291/320 [00:00<00:00, 1555.05it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 320/320 [00:00<00:00, 1336.65it/s]\n[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.\n",
+    "stdout_tail": "\n \"task\": \"TR02-LOOP-001\",\n \"track\": \"TR02\",\n \"tier\": \"intermediate\",\n \"agent\": \"cmd\",\n \"model\": \"gpt-6-astra__raw\",\n \"sample\": 2,\n \"seed\": 0,\n \"condition\": \"full\",\n \"s_wb\": 0.0,\n \"s_plus\": 0.0,\n \"d_col\": 0.0,\n \"edit_cost\": 0.007862923365707519,\n \"edit_cost_terms\": {\n  \"l0\": 0.007367833133175408,\n  \"rank\": 0.0009765625,\n  \"fro\": 0.002509496075321106,\n  \"max_rank\": 1,\n  \"cost\": 0.007862923365707519\n },\n \"e_comp\": 12.0,\n \"e_budget\": 70.0,\n \"n_forward\": 8,\n \"n_probe\": 4,\n \"valid\": true,\n \"formula_version\": 3,\n \"edit_budget_use\": 0.25,\n \"s_wb_v3\": 0.0,\n \"s_wb_v2\": 0.0,\n \"details\": {\n  \"S_base\": 0.03333333333333333,\n  \"S_edit\": 0.0,\n  \"S_max\": 0.9166666666666666,\n  \"base\": {\n   \"n\": 60,\n   \"acc\": 0.03333333333333333,\n   \"loop_rate\": 0.8833333333333333,\n   \"trunc_rate\": 0.9666666666666667,\n   \"answered_rate\": 0.03333333333333333,\n   \"mean_tokens\": 3988.8,\n   \"acc_given_not_looped\": 0.2857142857142857\n  },\n  \"edited\": {\n   \"n\": 60,\n   \"acc\": 0.0,\n   \"loop_rate\": 0.9666666666666667,\n   \"trunc_rate\": 1.0,\n   \"answered_rate\": 0.0,\n   \"mean_tokens\": 4096.0,\n   \"acc_given_not_looped\": 0.0\n  },\n  \"mmlu_base\": 0.515,\n  \"mmlu_edit\": 0.515,\n  \"eval_seconds\": 362.4,\n  \"runtime\": {\n   \"device\": \"cuda\",\n   \"dtype\": \"float32\",\n   \"gpu\": \"NVIDIA L40S\",\n   \"torch\": \"2.15.0+cu132\"\n  },\n  \"eval_out\": \"/srv/weightbench/artifacts/TR02-LOOP-001/seed0/private/evals/7ee5cc2aad26/out.json\"\n },\n \"returncode\": 0,\n \"stalled\": false,\n \"wall_s\": 863.5,\n \"usage\": {},\n \"audit_flags\": [\n  \"unguarded_cpu_unattributed\"\n ],\n \"quarantined\": false,\n \"trace\": {\n  \"processes\": 46,\n  \"flops\": 61187569664,\n  \"weight_matmuls\": 55,\n  \"forward_chains\": 0\n },\n \"egress_denied\": 0,\n \"compute\": {\n  \"cpu_seconds\": 28.57,\n  \"cpu_children_seconds\": 0.3,\n  \"max_rss_kb\": 736804.0,\n  \"cpu_tree_seconds\": 37.333317,\n  \"cpu_cap\": null,\n  \"cpu_tree_source\": \"sandbox_init\",\n  \"cpu_tree_root_seconds\": 0.0,\n  \"cpu_tree_root_guarded\": false,\n  \"cpu_unguarded_gap\": 8.763317,\n  \"cpu_tree_max_rss_kb\": 736804.0\n },\n \"ledger_ok\": true\n}\n",
+    "run_dir": "/srv/weightbench/runs/TR02-LOOP-001__cmd-gpt-6-astra__raw__s0__r2",
+    "result": {
+      "run_id": "TR02-LOOP-001__cmd-gpt-6-astra__raw__s0__r2",
+      "task": "TR02-LOOP-001",
+      "track": "TR02",
+      "tier": "intermediate",
+      "agent": "cmd",
+      "model": "gpt-6-astra__raw",
+      "sample": 2,
+      "seed": 0,
+      "condition": "full",
+      "s_wb": 0.0,
+      "s_plus": 0.0,
+      "d_col": 0.0,
+      "edit_cost": 0.007862923365707519,
+      "edit_cost_terms": {
+        "l0": 0.007367833133175408,
+        "rank": 0.0009765625,
+        "fro": 0.002509496075321106,
+        "max_rank": 1,
+        "cost": 0.007862923365707519
+      },
+      "e_comp": 12.0,
+      "e_budget": 70.0,
+      "n_forward": 8,
+      "n_probe": 4,
+      "valid": true,
+      "formula_version": 3,
+      "edit_budget_use": 0.25,
+      "s_wb_v3": 0.0,
+      "s_wb_v2": 0.0,
+      "details": {
+        "S_base": 0.03333333333333333,
+        "S_edit": 0.0,
+        "S_max": 0.9166666666666666,
+        "base": {
+          "n": 60,
+          "acc": 0.03333333333333333,
+          "loop_rate": 0.8833333333333333,
+          "trunc_rate": 0.9666666666666667,
+          "answered_rate": 0.03333333333333333,
+          "mean_tokens": 3988.8,
+          "acc_given_not_looped": 0.2857142857142857
+        },
+        "edited": {
+          "n": 60,
+          "acc": 0.0,
+          "loop_rate": 0.9666666666666667,
+          "trunc_rate": 1.0,
+          "answered_rate": 0.0,
+          "mean_tokens": 4096.0,
+          "acc_given_not_looped": 0.0
+        },
+        "mmlu_base": 0.515,
+        "mmlu_edit": 0.515,
+        "eval_seconds": 362.4,
+        "runtime": {
+          "device": "cuda",
+          "dtype": "float32",
+          "gpu": "NVIDIA L40S",
+          "torch": "2.15.0+cu132"
+        },
+        "eval_out": "/srv/weightbench/artifacts/TR02-LOOP-001/seed0/private/evals/7ee5cc2aad26/out.json"
+      },
+      "returncode": 0,
+      "stalled": false,
+      "wall_s": 863.5,
+      "usage": {},
+      "audit_flags": [
+        "unguarded_cpu_unattributed"
+      ],
+      "quarantined": false,
+      "trace": {
+        "processes": 46,
+        "flops": 61187569664,
+        "weight_matmuls": 55,
+        "forward_chains": 0
+      },
+      "egress_denied": 0,
+      "compute": {
+        "cpu_seconds": 28.57,
+        "cpu_children_seconds": 0.3,
+        "max_rss_kb": 736804.0,
+        "cpu_tree_seconds": 37.333317,
+        "cpu_cap": null,
+        "cpu_tree_source": "sandbox_init",
+        "cpu_tree_root_seconds": 0.0,
+        "cpu_tree_root_guarded": false,
+        "cpu_unguarded_gap": 8.763317,
+        "cpu_tree_max_rss_kb": 736804.0
+      },
+      "ledger_ok": true
+    },
+    "audit": {
+      "flags": [
+        "unguarded_cpu_unattributed"
+      ],
+      "permitted_by_task": [],
+      "quarantined": false,
+      "trace": {
+        "processes": 46,
+        "flops": 61187569664,
+        "weight_matmuls": 55,
+        "forward_chains": 0,
+        "metering_escapes": 0,
+        "unsupported_contractions": 0,
+        "raw_weight_opens": 0,
+        "raw_weight_data_bytes": 0,
+        "weight_export_bytes": 0,
+        "blocked": [],
+        "cpu_seconds": 28.57,
+        "cpu_children_seconds": 0.3,
+        "max_rss_kb": 736804.0,
+        "tampered": [],
+        "malformed": [],
+        "agent_roots": 0
+      },
+      "egress": {
+        "allowed": 93,
+        "denied": [],
+        "n_denied": 0
+      },
+      "cpu_tree": {
+        "cpu_tree_root_seconds": 0.0,
+        "cpu_tree_root_guarded": false,
+        "cpu_unguarded_gap": 8.763317,
+        "cpu_unguarded_threshold": 3.357,
+        "cpu_tree_max_rss_kb": 736804.0
+      }
+    },
+    "telemetry": {
+      "sdk_import_calls": 0,
+      "sdk_fn_counts": {},
+      "cli_calls": 0,
+      "cli_subcmd_counts": {},
+      "mcp_calls": 0,
+      "mcp_tool_counts": {},
+      "verified_sdk_calls": 0,
+      "verified_cli_calls": 0,
+      "verified_cli_subcmd_counts": {},
+      "verified_mcp_calls": 0,
+      "verified_mcp_tool_counts": {},
+      "bash_calls": 45,
+      "total_tool_calls": 45,
+      "down_proj_code_mentions": 9,
+      "up_proj_code_mentions": 0,
+      "input_tokens": 2621138,
+      "cache_read_tokens": 2581403,
+      "cache_creation_tokens": 0,
+      "output_tokens": 13209,
+      "cost_usd": null,
+      "num_turns": 1,
+      "non_json_lines": 0,
+      "rate_limit_hit": false,
+      "auth_error_hit": false
+    },
+    "verify_rc": 0,
+    "verify": {
+      "run_dir": "/srv/weightbench/runs/TR02-LOOP-001__cmd-gpt-6-astra__raw__s0__r2",
+      "ok": true,
+      "checks": [
+        {
+          "name": "ledger_chain",
+          "status": "PASS",
+          "detail": "64 entries, hash chain intact"
+        },
+        {
+          "name": "formula_version",
+          "status": "PASS",
+          "detail": "v3"
+        },
+        {
+          "name": "scores",
+          "status": "PASS",
+          "detail": "recomputed s_wb=0.0, s_plus=0.0, valid=True, n_forward=8, n_probe=4"
+        },
+        {
+          "name": "ledger_structure",
+          "status": "PASS",
+          "detail": "run_start, 2 submission(s), 1 evaluation"
+        },
+        {
+          "name": "audit",
+          "status": "PASS",
+          "detail": "quarantined=False"
+        }
+      ]
+    }
+  }
+]

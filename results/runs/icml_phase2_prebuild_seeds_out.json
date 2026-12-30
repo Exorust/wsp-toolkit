@@ -1,0 +1,18 @@
+{
+  "prebuild_results": [
+    {
+      "task_id": "TR05-DEAD-002",
+      "seed": 1,
+      "rc": 0,
+      "stdout": "/srv/weightbench/artifacts/TR05-DEAD-002/seed1\n",
+      "stderr": ""
+    },
+    {
+      "task_id": "TR05-DEAD-002",
+      "seed": 2,
+      "rc": 0,
+      "stdout": "/srv/weightbench/artifacts/TR05-DEAD-002/seed2\n",
+      "stderr": ""
+    }
+  ]
+}

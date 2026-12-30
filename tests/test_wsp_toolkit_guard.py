@@ -138,6 +138,20 @@ def test_math_correctness() -> None:
     w3 = rng.normal(0, 0.5, (4, 6)).astype(np.float32)
     b3 = np.zeros(4, dtype=np.float32)
     layers = [(w1, b1), (w2, b2), (w3, b3)]
+
+    # Soundness regression test for tiny crossing intervals (width < 1e-12):
+    # Input x in [-1e-13, 1e-13], layer 1 identity -> pre_bounds [-1e-13, 1e-13],
+    # layer 2 weight 1e6, bias -5e-8 -> attainable output at x=+1e-13 is +5e-8 > 0 (LIVE).
+    tiny_layers = [
+        (np.array([[1.0]], dtype=np.float64), np.array([0.0], dtype=np.float64)),
+        (np.array([[1e6]], dtype=np.float64), np.array([-5e-8], dtype=np.float64)),
+        (np.array([[1.0]], dtype=np.float64), np.array([0.0], dtype=np.float64)),
+    ]
+    tiny_lo = np.array([-1e-13], dtype=np.float64)
+    tiny_hi = np.array([1e-13], dtype=np.float64)
+    for use_lp in (False, True):
+        cr_tiny = wsp.crown_dead_neurons(tiny_layers, tiny_lo, tiny_hi, use_lp=use_lp)
+        assert cr_tiny["dead_per_layer"][1] == [], f"Unsound tiny-interval certification (use_lp={use_lp}): {cr_tiny}"
     lo_in, hi_in = np.zeros(8), np.ones(8)
     ibp_res = wsp.ibp_dead_neurons(layers, lo_in, hi_in)
     assert 0 in ibp_res["dead_per_layer"][0] and 1 in ibp_res["dead_per_layer"][1]
