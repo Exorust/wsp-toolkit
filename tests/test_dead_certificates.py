@@ -133,6 +133,24 @@ def test_layer_without_bias_is_not_skipped(tmp_path: Path) -> None:
         tool_crown_dead_prune(str(f), str(tmp_path / "out.npz"))
 
 
+def test_layer_without_a_number_is_not_skipped(tmp_path: Path) -> None:
+    # fc2 fires (2x - 1.5 > 0 at x = 1), but without the middle layer it would look dead.
+    f = tmp_path / "mlp.npz"
+    one = np.float32([[1]])
+    np.savez(f, **{"fc1.weight": one, "fc1.bias": np.float32([0]), "middle.weight": 2 * one, "middle.bias": np.float32([0]),
+                   "fc2.weight": one, "fc2.bias": np.float32([-1.5]), "fc3.weight": one, "fc3.bias": np.float32([0])})
+    with pytest.raises(ValueError, match="middle.weight"):
+        tool_crown_dead_prune(str(f), str(tmp_path / "out.npz"))
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf])
+def test_weights_that_are_not_numbers_are_refused(bad) -> None:
+    layers = [(np.array([[bad], [1.0]]), np.array([-2.0, 0.0])), (np.ones((1, 2)), np.zeros(1))]
+    for fn in (ibp_dead_neurons, crown_dead_neurons):
+        with pytest.raises(ValueError, match="layer 1"):
+            fn(layers, np.zeros(1), np.ones(1))
+
+
 def test_bias_stored_as_a_column_is_refused() -> None:
     # NumPy would broadcast it into one bias per pair of neurons and certify a neuron that fires.
     w = np.array([[1.0], [1.0]])

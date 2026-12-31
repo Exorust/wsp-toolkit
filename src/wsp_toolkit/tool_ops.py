@@ -470,7 +470,7 @@ def tool_attention_head_patch(
 
 def _detect_sequential_mlp_layers(weights_path: str) -> tuple[list[tuple[np.ndarray, np.ndarray]], list[tuple[str, str]]]:
     """Detect ordered `(W_k, b_k)` linear layers inside an MLP `.npz` checkpoint."""
-    idx = list_weight_shapes(weights_path, limit=512)
+    idx = list_weight_shapes(weights_path, limit=20_000)
     names = [t["name"] for t in idx["tensors"]]
     pairs: list[tuple[int, str, str]] = []
     no_bias: list[str] = []
@@ -495,6 +495,10 @@ def _detect_sequential_mlp_layers(weights_path: str) -> tuple[list[tuple[np.ndar
                 no_bias.append(n)
     if no_bias:  # skipping them would certify a different network
         raise ValueError(f"These weights have no bias, so the network cannot be read reliably: {no_bias[:8]}")
+    placed = {wk for _, wk, _ in pairs}
+    unplaced = [t["name"] for t in idx["tensors"] if len(t["shape"]) >= 2 and t["name"] not in placed]
+    if pairs and unplaced:  # same reason: a layer with no number in its name has no known position
+        raise ValueError(f"Cannot tell where these weights belong in the network: {unplaced[:8]}")
     pairs.sort(key=lambda t: t[0])
     if len(pairs) < 2:
         raise ValueError(f"Could not detect >=2 sequential (W, b) layers in {weights_path}; keys={names[:16]}")

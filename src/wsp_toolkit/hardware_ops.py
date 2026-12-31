@@ -49,6 +49,8 @@ def _check_network(layers: Sequence[tuple[np.ndarray, np.ndarray]], lo: np.ndarr
     for k, (w, b) in enumerate(layers, 1):
         if np.ndim(w) != 2 or np.ndim(b) != 1 or np.shape(w) != (len(b), width):
             raise ValueError(f"layer {k}: expected W of shape (n, {width}) and b of shape (n,), got {np.shape(w)} and {np.shape(b)}")
+        if not (np.all(np.isfinite(w)) and np.all(np.isfinite(b))):
+            raise ValueError(f"layer {k}: weights contain NaN or infinity")
         width = len(b)
 
 
