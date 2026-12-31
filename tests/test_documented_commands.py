@@ -1,6 +1,8 @@
-"""Every `wsp ...` command and MCP call shown in the docs must be accepted by the real parser and tool definitions."""
+"""Every `wsp ...` command, MCP call and Python example shown in the docs must be accepted by the real code."""
 from __future__ import annotations
 
+import ast
+import inspect
 import json
 import re
 import shlex
@@ -8,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+import wsp_toolkit as wsp
 from wsp_toolkit.cli import build_parser
 from wsp_toolkit.mcp_server import TOOLS
 
@@ -60,3 +63,34 @@ def test_website_mcp_calls_match_the_tool_definitions():
         for name, value in c["arguments"].items():
             rule = schema["properties"][name]
             assert _fits(value, rule), f'{c["tool"]}: {name}={value!r} is not {rule}'
+
+
+def python_examples() -> list[tuple[str, str]]:
+    found = [("app.js", c) for c in re.findall(r"sdk: `(.*?)`", (ROOT / "website" / "app.js").read_text(encoding="utf-8"), re.S)]
+    for doc in DOCS[:-1]:
+        found += [(doc.name, c) for c in re.findall(r"```python\n(.*?)```", doc.read_text(encoding="utf-8"), re.S)]
+    return found
+
+
+@pytest.mark.parametrize("doc, code", python_examples())
+def test_python_example_matches_the_real_functions(doc, code):
+    calls = [n for n in ast.walk(ast.parse(code)) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+             and getattr(n.func.value, "id", None) == "wsp"]
+    assert calls
+    for c in calls:
+        params = inspect.signature(getattr(wsp, c.func.attr))
+        params.bind(*c.args, **{k.arg: k.value for k in c.keywords})
+        known = {n for n, p in params.parameters.items() if p.kind is not p.VAR_KEYWORD}
+        assert {k.arg for k in c.keywords} <= known, c.func.attr
+
+
+def test_website_python_calls_match_the_mcp_calls_beside_them():
+    text = (ROOT / "website" / "app.js").read_text(encoding="utf-8")
+    pairs = re.findall(r"mcp: `(\{[^`]*\})`,\s*sdk: `([^`]*)`", text)
+    assert len(pairs) == len(TOOLS)
+    for mcp, code in pairs:
+        call = json.loads(mcp)
+        for c in ast.walk(ast.parse(code)):
+            if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr.startswith("tool_"):
+                assert "wsp_" + c.func.attr.removeprefix("tool_") == call["tool"]
+                assert {k.arg: ast.literal_eval(k.value) for k in c.keywords} == call["arguments"]
