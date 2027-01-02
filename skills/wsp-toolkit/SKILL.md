@@ -24,10 +24,10 @@ Across 222 verified WeightBench runs, the Unix CLI (`wsp`) reached a **92.6%** p
 | `wsp forensics` | Static RoPE, OV/QK composition, Gram spectrum, or delta SVD forensics | `wsp forensics --weights model_dir/ --mode rope` |
 | `wsp rank-layers` | Rank layers by normalized residual separation and linear SwiGLU contrast | `wsp rank-layers --activations act.json --pos-range 1 --neg-range 0 --weights model_dir/` |
 | `wsp rank1-steer` | Background-protected `0.72z` linearized SwiGLU rank-1 `W_up` steering edit | `wsp rank1-steer --weights model_dir/ --activations act.json --layer 22 --pos-range 1 --neg-range 0 --target-text "</think>" --out steer_delta.npz` |
-| `wsp head-patch` | Per-head `o_proj` or `qkv_proj` slice update with zero bleed into sibling heads | `wsp head-patch --weights model_dir/ --layer 10 --head 4 --target o_proj --scale 0.0 --out head_delta.npz` |
-| `wsp crown-prune` | Sound IBP + CROWN + triangle-LP dead-ReLU certification and zeroing delta | `wsp crown-prune --weights mlp.npz --input-low 0.0 --input-high 1.0 --lp-margin 0.35 --out dead_delta.npz` |
+| `wsp head-patch` | Per-head `o_proj` or `qkv_proj` slice update with zero bleed into sibling heads | `wsp head-patch --weights model_dir/ --param model.layers.10.self_attn.o_proj.weight --heads 4 --n-heads 16 --head-dim 64 --mode o_proj --out head_delta.npz` |
+| `wsp crown-prune` | Sound IBP + CROWN + triangle-LP dead-ReLU certification and zeroing delta | `wsp crown-prune --weights mlp.npz --input-low 0.0 --input-high 1.0 --out dead_delta.npz` |
 | `wsp migrate-outliers` | Data-free SmoothQuant outlier scale migration across RMSNorm and MLP projections | `wsp migrate-outliers --weights model_dir/ --mode norm_to_mlp --alpha 0.85 --layers ALL --out scale_delta.npz` |
-| `wsp obs-prune` | Exact 6-mask block-4 Optimal Brain Surgeon 2:4 structured pruning | `wsp obs-prune --weights model_dir/ --layer 0 --target down_proj --out obs_delta.npz` |
+| `wsp obs-prune` | Exact 6-mask block-4 Optimal Brain Surgeon 2:4 structured pruning | `wsp obs-prune --weights model_dir/ --params model.layers.0.mlp.down_proj.weight --out obs_delta.npz` |
 | `wsp check-patch` | Mandatory pre-flight check for NaN/Inf, key/shape match, L0 fraction, rank, and norm ratio | `wsp check-patch --delta steer_delta.npz --weights model_dir/ --max-rank 1` |
 
 ## 3. Operating Rules

@@ -193,7 +193,7 @@ Every subcommand reads checkpoint or probe files from disk, writes any output de
 wsp inspect --weights model_dir/ --filter mlp --limit 32
 
 # 2. Certify provably dead ReLU neurons (IBP + CROWN + triangle LP) and emit zeroing delta
-wsp crown-prune --weights mlp.npz --input-low 0.0 --input-high 1.0 --lp-margin 0.35 --out dead_delta.npz
+wsp crown-prune --weights mlp.npz --input-low 0.0 --input-high 1.0 --out dead_delta.npz
 
 # 3. Run data-free SmoothQuant outlier migration across all decoder layers
 wsp migrate-outliers --weights model_dir/ --mode norm_to_mlp --alpha 0.85 \

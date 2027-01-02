@@ -163,7 +163,6 @@
       cli: `wsp crown-prune \\
   --weights mlp.npz \\
   --input-low 0.0 --input-high 1.0 \\
-  --lp-margin 0.35 \\
   --out dead_delta.npz`,
       mcp: `{
   "tool": "wsp_crown_dead_prune",
@@ -171,15 +170,15 @@
     "weights_path": "mlp.npz",
     "input_low": 0.0,
     "input_high": 1.0,
-    "lp_margin": 0.35,
     "out_path": "dead_delta.npz"
   }
 }`,
       sdk: `import wsp_toolkit as wsp
 
-cert = wsp.crown_dead_neurons(weights, x_low=0.0, x_high=1.0, lp_margin=0.35)
-deltas = wsp.build_dead_prune_deltas(weights, cert["dead_mask"])
-wsp.save_delta_npz("dead_delta.npz", deltas)`,
+rep = wsp.tool_crown_dead_prune(
+    weights_path="mlp.npz", input_low=0.0, input_high=1.0,
+    out_path="dead_delta.npz"
+)`,
       svg: `<svg viewBox="0 0 180 104" fill="none" stroke="currentColor" stroke-width="1.3">
         <line x1="12" y1="54" x2="168" y2="54" stroke-dasharray="3 3" opacity="0.45"/>
         <text x="142" y="48" font-family="JetBrains Mono, monospace" font-size="8" fill="currentColor" stroke="none">u=0</text>
@@ -222,15 +221,15 @@ wsp.save_delta_npz("dead_delta.npz", deltas)`,
     "mode": "norm_to_mlp",
     "alpha": 0.85,
     "outlier_threshold": 1.3,
-    "layers": "ALL",
     "out_path": "scale_delta.npz"
   }
 }`,
       sdk: `import wsp_toolkit as wsp
 
-rms = wsp.residual_channel_rms(layer_weights)
-res = wsp.analytical_scale_migrate(layer_weights, rms, alpha=0.85)
-wsp.check_scale_migration(res["scales"])`,
+rep = wsp.tool_migrate_outliers(
+    weights_path="model_dir/", mode="norm_to_mlp", alpha=0.85,
+    outlier_threshold=1.3, out_path="scale_delta.npz"
+)`,
       svg: `<svg viewBox="0 0 180 104" fill="none" stroke="currentColor" stroke-width="1.3">
         <line x1="14" y1="86" x2="166" y2="86" opacity="0.4"/>
         <rect x="22" y="60" width="10" height="26"/>
@@ -283,10 +282,10 @@ wsp.check_scale_migration(res["scales"])`,
 }`,
       sdk: `import wsp_toolkit as wsp
 
-tid = wsp.resolve_token_id_from_text("model_dir/", "</think>")
-edit = wsp.rank1_steering_from_states(
-    h_pos=pos[22], h_neg=neg[22],
-    layer_weights=weights_22, target_token_id=tid, alpha=0.90
+rep = wsp.tool_rank1_residual_steer(
+    weights_path="model_dir/", activations_path="act.json", layer=22,
+    pos_range=1, neg_range=0, target_text="</think>", alpha=0.9,
+    out_path="steer_delta.npz"
 )`,
       svg: `<svg viewBox="0 0 180 104" fill="none" stroke="currentColor" stroke-width="1.3">
         <rect x="20" y="18" width="13" height="68" fill="currentColor"/>
@@ -326,19 +325,20 @@ edit = wsp.rank1_steering_from_states(
       cli: `wsp forensics \\
   --weights model_dir/ \\
   --mode rope \\
-  --max-lag 32`,
+  --max-delta 32`,
       mcp: `{
   "tool": "wsp_static_forensics",
   "arguments": {
     "weights_path": "model_dir/",
     "mode": "rope",
-    "max_lag": 32
+    "max_delta": 32
   }
 }`,
       sdk: `import wsp_toolkit as wsp
 
-rope = wsp.rope_positional_kernel(q_proj, k_proj, n_heads=8, max_lag=32)
-gram = wsp.gram_spectral_profile(w_matrix)`,
+rep = wsp.tool_static_forensics(
+    weights_path="model_dir/", mode="rope", max_delta=32
+)`,
       svg: `<svg viewBox="0 0 180 104" fill="none" stroke="currentColor" stroke-width="1.45">
         <line x1="12" y1="56" x2="168" y2="56" opacity="0.35"/>
         <path class="cm-wave" d="M14 56 C26 16, 38 16, 50 56 C62 88, 74 88, 86 56 C98 32, 110 32, 122 56 C134 74, 146 74, 162 56"/>
@@ -417,23 +417,27 @@ ranked = wsp.rank_layers_by_contrast({l: (pos[l], neg[l]) for l in pos})`,
         "Phase 3 (Sparse Export): Emit float32 delta.npz nonzero strictly on the [:, h*d_h : (h+1)*d_h] slice."
       ],
       cli: `wsp head-patch \\
-  --weights model_dir/ --layer 14 \\
-  --head 3 --target o_proj \\
-  --scale 0.0 --out head_delta.npz`,
+  --weights model_dir/ \\
+  --param model.layers.14.self_attn.o_proj.weight \\
+  --heads 3 --n-heads 16 --head-dim 64 \\
+  --out head_delta.npz`,
       mcp: `{
   "tool": "wsp_attention_head_patch",
   "arguments": {
     "weights_path": "model_dir/",
-    "layer": 14,
-    "head": 3,
-    "target": "o_proj",
-    "scale": 0.0,
+    "param": "model.layers.14.self_attn.o_proj.weight",
+    "heads": [3],
+    "n_heads": 16,
+    "head_dim": 64,
     "out_path": "head_delta.npz"
   }
 }`,
       sdk: `import wsp_toolkit as wsp
 
-delta = wsp.attention_head_patch(o_proj, head_idx=3, n_heads=8, scale=0.0)`,
+rep = wsp.tool_attention_head_patch(
+    weights_path="model_dir/", param="model.layers.14.self_attn.o_proj.weight",
+    heads=[3], n_heads=16, head_dim=64, out_path="head_delta.npz"
+)`,
       svg: `<svg viewBox="0 0 180 104" fill="none" stroke="currentColor" stroke-width="1.3">
         <rect x="18" y="20" width="30" height="64"/>
         <rect x="56" y="20" width="30" height="64"/>
@@ -464,21 +468,22 @@ delta = wsp.attention_head_patch(o_proj, head_idx=3, n_heads=8, scale=0.0)`,
       ],
       cli: `wsp obs-prune \\
   --weights model_dir/ \\
-  --layer 0 --target down_proj \\
+  --params model.layers.0.mlp.down_proj.weight \\
   --out obs_delta.npz`,
       mcp: `{
   "tool": "wsp_obs_prune",
   "arguments": {
     "weights_path": "model_dir/",
-    "layer": 0,
-    "target": "down_proj",
+    "params": ["model.layers.0.mlp.down_proj.weight"],
     "out_path": "obs_delta.npz"
   }
 }`,
       sdk: `import wsp_toolkit as wsp
 
-cov = wsp.swiglu_block4_covariance(w_gate, w_up)
-res = wsp.block_2_4_obs_prune(w_down, block_cov=cov)`,
+rep = wsp.tool_obs_prune(
+    weights_path="model_dir/", params=["model.layers.0.mlp.down_proj.weight"],
+    out_path="obs_delta.npz"
+)`,
       svg: `<svg viewBox="0 0 180 104" fill="none" stroke="currentColor" stroke-width="1.3">
         <rect class="cm-obs-a" x="22" y="22" width="28" height="24" fill="currentColor"/>
         <rect class="cm-obs-b" x="56" y="22" width="28" height="24" fill="currentColor"/>
@@ -524,8 +529,9 @@ res = wsp.block_2_4_obs_prune(w_down, block_cov=cov)`,
 }`,
       sdk: `import wsp_toolkit as wsp
 
-info = wsp.list_weight_shapes("model_dir/", contains="mlp", limit=32)
-prefix = wsp.dominant_layer_prefix(info["shapes"].keys())`,
+rep = wsp.tool_inspect_weights(
+    weights_path="model_dir/", contains="mlp", limit=32
+)`,
       svg: `<svg viewBox="0 0 180 104" fill="none" stroke="currentColor" stroke-width="1.3">
         <rect x="18" y="20" width="144" height="18" fill="currentColor"/>
         <rect x="18" y="46" width="108" height="14"/>
@@ -1317,7 +1323,7 @@ assert rep["ok"]`,
       ],
       l2Logs: [
         "Turn 1: wsp inspect --weights mlp.npz",
-        "Turn 2: wsp crown-prune --lp-margin 0.35 --out dead_delta.npz",
+        "Turn 2: wsp crown-prune --weights mlp.npz --out dead_delta.npz",
         "Turn 3: wsp check-patch -> ok=true, zero forward passes",
         "21.8s VERIFIED -> 0.7576 ± 0.0000 (+85% over Opus 0.4091)"
       ]
@@ -1922,13 +1928,13 @@ assert rep["ok"]`,
      Rank layers by normalized residual separation and linear SwiGLU contrast.
    - wsp rank1-steer --weights <path> --activations <act.json> --layer <L> --pos-range 1 --neg-range 0 --target-text "<str>" --out steer_delta.npz
      Closed-form 0.72z linearized SwiGLU rank-1 W_up residual steering edit.
-   - wsp head-patch --weights <path> --layer <L> --head <H> --target o_proj --scale 0.0 --out head_delta.npz
+   - wsp head-patch --weights <path> --param <key> --heads <H> --n-heads <N> --head-dim <D> --out head_delta.npz
      Surgical per-head attention projection slice update.
-   - wsp crown-prune --weights <mlp.npz> --input-low 0.0 --input-high 1.0 --lp-margin 0.35 --out dead_delta.npz
+   - wsp crown-prune --weights <mlp.npz> --input-low 0.0 --input-high 1.0 --out dead_delta.npz
      Sound IBP + CROWN + HiGHS triangle-LP dead-ReLU certification and zeroing delta.
    - wsp migrate-outliers --weights <path> --mode norm_to_mlp --alpha 0.85 --layers ALL --out scale_delta.npz
      Data-free SmoothQuant outlier channel migration across RMSNorm and MLP projections.
-   - wsp obs-prune --weights <path> --layer <L> --target down_proj --out obs_delta.npz
+   - wsp obs-prune --weights <path> --params <key> --out obs_delta.npz
      Exact 6-mask block-4 Optimal Brain Surgeon 2:4 structured pruning.
    - wsp check-patch --delta <delta.npz> --weights <path>
      Pre-flight check (finite values, key/shape match, L0 sparsity, float32 SVD rank, Frobenius norm ratio).

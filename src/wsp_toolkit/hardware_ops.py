@@ -16,11 +16,50 @@ from typing import Any, Sequence
 import numpy as np
 
 
+FLOAT32_ROUNDOFF = 2.0**-24
+
+
+def _rounding_slack(w_pos: np.ndarray, w_neg: np.ndarray, b: np.ndarray, lo: np.ndarray, hi: np.ndarray, roundoff: float) -> np.ndarray:
+    """Most that rounding can move each entry of ``W h + b`` for ``h`` in ``[lo, hi]``, with the sum taken in any order.
+
+    Standard dot-product bound ``gamma_n (|W| |h| + |b|)`` with ``gamma_n = n u / (1 - n u)`` (Higham, ch. 3). The factor 2
+    covers the float64 rounding of the bound computations themselves and a cast of the stored weights to float32.
+    """
+    n_u = (w_pos.shape[1] + 2) * float(roundoff)
+    if n_u >= 1.0:
+        return np.full(len(w_pos), np.inf)
+    mag = np.maximum(-lo, hi)
+    mag = np.maximum(mag, 0.0).astype(np.float64)
+    return 2.0 * n_u / (1.0 - n_u) * ((w_pos - w_neg).astype(np.float64) @ mag + np.maximum(b, -b))
+
+
+def _check_tol(tol: float) -> float:
+    if not tol <= 0.0:  # also rejects NaN
+        raise ValueError(f"tol must be <= 0, got {tol}: a positive tolerance would certify neurons that can fire")
+    return float(tol)
+
+
+def _check_network(layers: Sequence[tuple[np.ndarray, np.ndarray]], lo: np.ndarray, hi: np.ndarray, roundoff: float) -> None:
+    """Refuse inputs the proofs do not cover, instead of letting NumPy broadcast them into a different network."""
+    if not roundoff >= FLOAT32_ROUNDOFF:
+        raise ValueError("roundoff must be at least 2**-24: a smaller allowance would not cover the rounding of the bound computation itself")
+    if lo.shape != hi.shape or not np.all(lo <= hi):
+        raise ValueError("input_low and input_high must have the same length, with input_low <= input_high")
+    width = len(lo)
+    for k, (w, b) in enumerate(layers, 1):
+        if np.ndim(w) != 2 or np.ndim(b) != 1 or np.shape(w) != (len(b), width):
+            raise ValueError(f"layer {k}: expected W of shape (n, {width}) and b of shape (n,), got {np.shape(w)} and {np.shape(b)}")
+        if not (np.all(np.isfinite(w)) and np.all(np.isfinite(b))):
+            raise ValueError(f"layer {k}: weights contain NaN or infinity")
+        width = len(b)
+
+
 def ibp_dead_neurons(
     layers: Sequence[tuple[np.ndarray, np.ndarray]],
     input_low: np.ndarray,
     input_high: np.ndarray,
     tol: float = 0.0,
+    roundoff: float = FLOAT32_ROUNDOFF,
 ) -> dict[str, Any]:
     """Certify provably dead hidden ReLU neurons via Interval Bound Propagation (IBP).
 
@@ -33,10 +72,15 @@ def ibp_dead_neurons(
         Box bounds on input ``x in [input_low, input_high]`` (shape ``(d_in,)``).
     tol:
         A hidden neuron is certified dead when its proven pre-activation upper bound
-        satisfies ``hi <= tol`` (default ``0.0``).
+        satisfies ``hi <= tol`` (default ``0.0``; must not be positive).
+    roundoff:
+        Unit roundoff of the arithmetic the network will run in. The bounds include the worst rounding error at every
+        layer, so the default (float32) also covers float64, and smaller values are refused. Overflow and underflow are not covered.
     """
+    tol = _check_tol(tol)
     lo = np.asarray(input_low, dtype=np.float64).reshape(-1)
     hi = np.asarray(input_high, dtype=np.float64).reshape(-1)
+    _check_network(layers, lo, hi, roundoff)
 
     n_hidden = max(0, len(layers) - 1)
     pre_bounds: list[tuple[np.ndarray, np.ndarray]] = []
@@ -46,8 +90,9 @@ def ibp_dead_neurons(
         w, b = layers[k]
         w_pos = np.maximum(w, 0.0)
         w_neg = np.minimum(w, 0.0)
-        z_hi = w_pos @ hi + w_neg @ lo + b
-        z_lo = w_pos @ lo + w_neg @ hi + b
+        eps = _rounding_slack(w_pos, w_neg, b, lo, hi, roundoff)
+        z_hi = w_pos @ hi + w_neg @ lo + b + eps
+        z_lo = w_pos @ lo + w_neg @ hi + b - eps
         pre_bounds.append((z_lo.astype(np.float64), z_hi.astype(np.float64)))
         dead = [int(i) for i in np.nonzero(z_hi <= float(tol))[0]]
         dead_per_layer.append(dead)
@@ -68,8 +113,12 @@ def _backsub_upper_bound(
     pre_bounds: Sequence[tuple[np.ndarray, np.ndarray]],
     input_low: np.ndarray,
     input_high: np.ndarray,
+    slacks: Sequence[np.ndarray],
 ) -> tuple[float, float]:
-    """CROWN linear back-substitution computing sound (lower, upper) bounds for one unit."""
+    """CROWN linear back-substitution computing sound (lower, upper) bounds for one unit.
+
+    ``slacks[m]`` bounds the rounding error of layer ``m``'s pre-activations; it enters through that layer's coefficients.
+    """
     w_k, b_k = layers[layer_idx]
     a_hi = np.asarray(w_k[unit_idx], dtype=np.float64).copy()
     c_hi = float(b_k[unit_idx])
@@ -105,8 +154,8 @@ def _backsub_upper_bound(
         eff_lo = a_lo_pos * alpha_l + a_lo_neg * lam
 
         w_m, b_m = layers[m]
-        c_hi = c_hi + float(np.dot(eff_hi, b_m))
-        c_lo = c_lo + float(np.dot(eff_lo, b_m))
+        c_hi = c_hi + float(np.dot(eff_hi, b_m)) + float(np.dot(np.maximum(eff_hi, -eff_hi), slacks[m]))
+        c_lo = c_lo + float(np.dot(eff_lo, b_m)) - float(np.dot(np.maximum(eff_lo, -eff_lo), slacks[m]))
 
         # Split weight matrix by sign so agent_guard recognizes bound propagation
         wm_pos = np.maximum(w_m, 0.0)
@@ -116,7 +165,50 @@ def _backsub_upper_bound(
 
     u_bound = float(np.dot(np.maximum(a_hi, 0.0), input_high) + np.dot(np.minimum(a_hi, 0.0), input_low) + c_hi)
     l_bound = float(np.dot(np.maximum(a_lo, 0.0), input_low) + np.dot(np.minimum(a_lo, 0.0), input_high) + c_lo)
-    return l_bound, u_bound
+    own = float(slacks[layer_idx][unit_idx])
+    return l_bound - own, u_bound + own
+
+
+def _dual_upper_bound(
+    c: np.ndarray,
+    a_ub: np.ndarray | None,
+    b_ub: np.ndarray | None,
+    a_eq: np.ndarray | None,
+    b_eq: np.ndarray | None,
+    bounds_var: Sequence[tuple[float, float]],
+    res: Any,
+    slack_ub: np.ndarray | None = None,
+    slack_eq: np.ndarray | None = None,
+) -> float:
+    """Upper bound on ``max c.x`` over the LP's feasible set, valid however inexact the solver was.
+
+    The solver's own optimum is only accurate to its feasibility tolerance (1e-7 by default), so it is not a proof.
+    By weak duality any multipliers ``y >= 0`` (inequalities) and ``v`` (equalities) give a true bound:
+    ``y.b_ub + v.b_eq + sum_j max_{l_j <= x_j <= u_j} r_j x_j`` with ``r = c - A_ub^T y - A_eq^T v``.
+    ``slack_ub`` and ``slack_eq`` say how far rounding may move each constraint, and the rounding error of evaluating
+    this formula in float64 is added at the end.
+    """
+    r = np.asarray(c, dtype=np.float64).copy()
+    total = 0.0
+    size, r_size = 0.0, np.maximum(r, -r)       # sums of absolute values, for the evaluation error
+    if a_ub is not None and b_ub is not None:
+        y = np.maximum(-np.asarray(res.ineqlin.marginals, dtype=np.float64), 0.0)
+        r -= a_ub.T @ y
+        total += float(np.dot(y, b_ub)) + (float(np.dot(y, slack_ub)) if slack_ub is not None else 0.0)
+        size += float(np.dot(y, np.maximum(b_ub, -b_ub)))
+        r_size += np.maximum(a_ub, -a_ub).T @ y
+    if a_eq is not None and b_eq is not None:
+        v = -np.asarray(res.eqlin.marginals, dtype=np.float64)
+        r -= a_eq.T @ v
+        v_size = np.maximum(v, -v)
+        total += float(np.dot(v, b_eq)) + (float(np.dot(v_size, slack_eq)) if slack_eq is not None else 0.0)
+        size += float(np.dot(v_size, np.maximum(b_eq, -b_eq)))
+        r_size += np.maximum(a_eq, -a_eq).T @ v_size
+    lo = np.array([bd[0] for bd in bounds_var], dtype=np.float64)
+    hi = np.array([bd[1] for bd in bounds_var], dtype=np.float64)
+    size += float(np.dot(r_size, np.maximum(np.maximum(-lo, hi), 0.0)))
+    n_ops = 2 * (len(r) + (0 if b_ub is None else len(b_ub)) + (0 if b_eq is None else len(b_eq))) + 8
+    return total + float(np.sum(np.maximum(r * lo, r * hi))) + 2.0 * n_ops * 2.0**-53 * size
 
 
 def crown_dead_neurons(
@@ -126,16 +218,21 @@ def crown_dead_neurons(
     use_lp: bool = False,
     lp_margin: float = 1e6,
     tol: float = -1e-9,
+    roundoff: float = FLOAT32_ROUNDOFF,
 ) -> dict[str, Any]:
     """Tighten IBP bounds with CROWN linear back-substitution (and optional triangle LP).
 
-    Soundly certifies dead ReLU neurons across deep MLPs where plain IBP loses tightness.
+    Soundly certifies dead ReLU neurons across deep MLPs where plain IBP loses tightness. ``tol`` must not be positive;
+    ``roundoff`` is the unit roundoff of the arithmetic the network will run in (see :func:`ibp_dead_neurons`).
     """
+    tol = _check_tol(tol)
     lo_in = np.asarray(input_low, dtype=np.float64).reshape(-1)
     hi_in = np.asarray(input_high, dtype=np.float64).reshape(-1)
+    _check_network(layers, lo_in, hi_in, roundoff)
     n_hidden = max(0, len(layers) - 1)
 
     pre_bounds: list[tuple[np.ndarray, np.ndarray]] = []
+    slacks: list[np.ndarray] = []
     dead_per_layer: list[list[int]] = []
 
     ibp_lo = lo_in.copy()
@@ -149,14 +246,15 @@ def crown_dead_neurons(
         w, b = layers[k]
         w_pos = np.maximum(w, 0.0)
         w_neg = np.minimum(w, 0.0)
-        z_hi = (w_pos @ ibp_hi + w_neg @ ibp_lo + b).astype(np.float64)
-        z_lo = (w_pos @ ibp_lo + w_neg @ ibp_hi + b).astype(np.float64)
+        slacks.append(_rounding_slack(w_pos, w_neg, b, ibp_lo, ibp_hi, roundoff))
+        z_hi = (w_pos @ ibp_hi + w_neg @ ibp_lo + b).astype(np.float64) + slacks[k]
+        z_lo = (w_pos @ ibp_lo + w_neg @ ibp_hi + b).astype(np.float64) - slacks[k]
 
         if k >= 1:
             for i in range(len(z_hi)):
                 if z_hi[i] <= float(tol):
                     continue
-                cl, cu = _backsub_upper_bound(k, i, layers, pre_bounds, lo_in, hi_in)
+                cl, cu = _backsub_upper_bound(k, i, layers, pre_bounds, lo_in, hi_in, slacks)
                 if cu < z_hi[i]:
                     z_hi[i] = cu
                 if cl > z_lo[i]:
@@ -172,6 +270,8 @@ def crown_dead_neurons(
             rhs_ub = []
             rows_eq = []
             rhs_eq = []
+            slack_ub: list[float] = []
+            slack_eq: list[float] = []
 
             for m in range(k):
                 wm, bm = layers[m]
@@ -189,6 +289,7 @@ def crown_dead_neurons(
                         row[prev_off : prev_off + dims[m]] = -np.asarray(wm[j], dtype=np.float64)
                         rows_eq.append(row)
                         rhs_eq.append(float(bm[j]))
+                        slack_eq.append(float(slacks[m][j]))
                     else:
                         bounds_var.append((0.0, uj))
                         wrow = np.asarray(wm[j], dtype=np.float64)
@@ -205,6 +306,7 @@ def crown_dead_neurons(
                         r2[prev_off : prev_off + dims[m]] = -lam * wrow
                         rows_ub.append(r2)
                         rhs_ub.append(lam * (float(bm[j]) - lj))
+                        slack_ub += [float(slacks[m][j]), lam * float(slacks[m][j])]
 
             A_ub = np.asarray(rows_ub, dtype=np.float64) if rows_ub else None
             b_ub = np.asarray(rhs_ub, dtype=np.float64) if rhs_ub else None
@@ -219,7 +321,9 @@ def crown_dead_neurons(
                 c_obj[last_off : last_off + dims[k]] = -np.asarray(w[i], dtype=np.float64)
                 res = linprog_fn(c_obj, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds_var, method="highs")
                 if res.success:
-                    lp_hi = -float(res.fun) + float(b[i])
+                    lp_hi = _dual_upper_bound(
+                        -c_obj, A_ub, b_ub, A_eq, b_eq, bounds_var, res, np.asarray(slack_ub), np.asarray(slack_eq)
+                    ) + float(b[i]) + float(slacks[k][i])
                     if lp_hi < z_hi[i]:
                         z_hi[i] = lp_hi
 
@@ -242,6 +346,9 @@ def build_dead_prune_deltas(
     weight_names: Sequence[tuple[str, str]],
 ) -> dict[str, np.ndarray]:
     """Build exact zeroing-only weight deltas removing certified dead hidden units."""
+    used = [n for pair in weight_names for n in pair]
+    if len(set(used)) != len(used):
+        raise ValueError("layers share a weight tensor: a unit that is dead in one use may be needed in another")
     deltas: dict[str, np.ndarray] = {}
     for k, dead in enumerate(dead_per_layer):
         if not dead:
