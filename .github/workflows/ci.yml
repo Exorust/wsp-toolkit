@@ -9,8 +9,16 @@ on:
 jobs:
   test-and-verify:
     runs-on: ubuntu-latest
+    env:
+      WEIGHTBENCH_DIR: ${{ github.workspace }}/.weightbench
     steps:
       - uses: actions/checkout@v4
+      - name: Get WeightBench, whose runtime guard the tests use
+        uses: actions/checkout@v4
+        with:
+          repository: Aayush-Marasini/WeightBench
+          ref: 8b6c71790a189a5f3482e10f3c270d0d74dd2723
+          path: .weightbench
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -19,7 +27,7 @@ jobs:
       - name: Check CLI and package exports
         run: |
           wsp --help
-          python -c "import wsp_toolkit as wsp; assert len(wsp.__all__) == 38"
+          python -c "import wsp_toolkit as wsp; assert len(wsp.__all__) == 49"
       - name: Run unit and guard tests
         run: pytest -v
       - name: Verify paper numbers and codebase consistency
